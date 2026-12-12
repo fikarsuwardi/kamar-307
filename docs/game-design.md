@@ -1,0 +1,128 @@
+# Kamar 307: Desain Game dan Keputusan Teknis
+
+## Identitas
+
+- **Judul**: Kamar 307
+- **Genre**: horor psikologis, detektif investigasi, eksplorasi naratif, puzzle investigasi
+- **Platform**: browser web (desktop dan HP)
+- **Perspektif**: pemandangan samping atmosferik (satu ruangan per layar, titik yang bisa diperiksa)
+- **Durasi target**: 3 sampai 4 jam setelah enam bab selesai
+- **Nada**: sunyi, gelap, emosional, penuh kecurigaan
+- **Cerita**: lihat `docs/story-bible.md`
+
+## Pilar desain
+
+1. **Bukti tidak selalu bisa dipercaya.** Pemain tidak hanya mengumpulkan petunjuk, tetapi menilai kualitasnya. Lihat `docs/evidence-system.md`.
+2. **Suara adalah horor.** Tanpa jumpscare visual, tanpa monster. Lihat `docs/audio-design.md`.
+3. **Kesimpulan bisa berubah.** Catatan Kasus adalah dokumen hidup, bukan checklist.
+4. **Tanpa pertarungan.** Eksplorasi, observasi, keputusan.
+5. **Setiap bab dewasa lewat konsekuensi.** Satu penemuan besar, satu event audio khas, satu keputusan, satu perubahan nyata pada hotel atau hubungan karakter.
+
+## Loop permainan
+
+1. Pemain memeriksa titik di sebuah ruangan (hotspot).
+2. Pemeriksaan menghasilkan narasi, dialog, bukti, atau perubahan ruangan.
+3. Bukti masuk ke panel Bukti dan memicu entri otomatis di Catatan Kasus.
+4. Pemain membandingkan bukti. Status berubah (Terverifikasi, Tidak stabil, Terkontaminasi, Palsu).
+5. Pemain menulis atau mengubah kesimpulan per misteri.
+6. Tujuan bab terpenuhi, hotel berubah, bab berikutnya terbuka.
+
+## Layar dan kontrol
+
+| Layar | Isi |
+|---|---|
+| Judul | Mulai, Lanjutkan (bila ada simpanan), Pengaturan |
+| Permainan | Bilah atas (judul bab, jam, tombol Bukti, Catatan, Pengaturan, Judul), tujuan, panggung dengan titik periksa, narasi dan dialog |
+| Panel Bukti | Daftar bukti dengan status, detail, tanda penting (bintang), perbandingan dua bukti |
+| Panel Catatan Kasus | Tab per misteri: entri otomatis, kesimpulan (pilihan hipotesis dan bukti yang diandalkan), riwayat revisi |
+| Panel Pengaturan | Volume, teks suara, kurangi gerakan, tunjukkan titik periksa, teks lebih besar, pintasan keyboard, hapus simpanan |
+
+| Masukan | Fungsi |
+|---|---|
+| Ketuk atau klik titik | Periksa |
+| Tab dan Enter atau Spasi | Berpindah dan memeriksa titik lewat keyboard |
+| Angka 1 sampai 9 | Memilih opsi dialog |
+| B | Buka panel Bukti |
+| C | Buka Catatan Kasus |
+| Esc | Tutup panel |
+
+Panel adalah elemen `<dialog>` asli, jadi fokus terkunci dengan benar, Esc berfungsi, dan fokus kembali ke tombol pemicunya. Semua target sentuh minimal 44 piksel. Lebar minimal yang didukung 360 piksel.
+
+## Teknologi yang dipilih dan alasannya
+
+**Vanilla JavaScript (ES modules), tanpa build, tanpa paket npm, tanpa unduhan.**
+
+- Aturan pemilik: gratis dan tanpa aset luar. Tidak ada yang perlu diunduh atau dilisensikan.
+- Proyek lain Ciptasa (warung-gosip, the-last-shift) juga vanilla. Bisa dibuka dengan server statis apa pun dan bisa dideploy ke Cloudflare Pages tanpa langkah build.
+- Inti game perlu bisa diuji dengan `node --test`. ES modules murni berjalan sama di Node dan browser.
+- Phaser tidak dipilih karena permainan ini investigasi berbasis teks, bukti, dan suara, bukan gerak real-time. Kanvas akan menambah beban tanpa memberi apa pun.
+- Pemandangan adalah **SVG inline** yang digambar kode (`src/ui/art.js`). Tidak ada berkas gambar, jadi aset gratis, ringan, tajam di layar apa pun, dan bisa dianimasikan dengan CSS (lampu berkedip, hujan).
+
+## Struktur kode
+
+```
+index.html                 pintu masuk, CSP, pesan muat
+src/
+  main.js                  merangkai Game, pengaturan, mesin audio, direktur audio, UI
+  core/                    logika murni, tanpa DOM, tanpa Web Audio (bisa diuji di Node)
+    game.js                kelas Game: seluruh aksi pemain dan siklus cerita
+    eventBus.js            bus peristiwa kecil (on/emit)
+    conditions.js          kondisi cerita sebagai data
+    effects.js             efek cerita sebagai data
+    scene.js               ruangan, hotspot, varian menurut progres
+    dialogue.js            mesin dialog bercabang
+    evidence.js            bukti, status, perbandingan
+    casebook.js            entri otomatis, kesimpulan, linimasa, tuduhan
+    progress.js            bab, tujuan, penyelesaian bab
+    state.js               bentuk state, normalisasi simpanan
+    save.js                localStorage (prefiks k307:), versi simpanan
+    settings.js            pengaturan pemain
+    rng.js                 pengacak yang bisa disemai (untuk uji)
+    validate.js            validasi seluruh konten saat uji
+  ui/                      DOM, tidak ada logika cerita
+    app.js, stage.js, narrative.js, evidencePanel.js, casebookPanel.js, settingsPanel.js,
+    art.js (SVG), model.js (fungsi murni untuk UI), dom.js
+  styles/main.css
+audio/                     data murni dan mesin Web Audio
+  events.js, ambience.js, scheduler.js, phonemes.js   data dan logika murni
+  engine.js, synth.js, director.js                    graf Web Audio, resep, direktur
+data/                      mysteries, characters, timeline, release
+story/                     chapters.js (kerangka 6 bab), index.js, bab1/ (isi lengkap)
+test/                      node --test
+tools/smoke.mjs            uji end-to-end memakai Chrome headless
+docs/                      dokumentasi
+assets/                    kosong (.gitkeep), disediakan bila nanti ada aset yang disetujui Fikar
+```
+
+## Keputusan teknis penting
+
+1. **Inti murni, UI tipis.** Semua aturan ada di `src/core` dan tidak menyentuh DOM. UI hanya mendengarkan bus dan memanggil metode `Game`. Akibatnya seluruh Bab 1 bisa dimainkan penuh di `test/chapter1.flow.test.js` tanpa browser.
+2. **Cerita sebagai data.** Kondisi (`{ flag }`, `{ has }`, `{ status }`, `{ all }`, `{ any }`, `{ not }`, dan lainnya) dan efek (`set`, `evidence`, `note`, `goto`, `say`, `sequence`, `audio`, `narrate`, `time`, `chapter`) adalah objek biasa. Menambah bab berarti menambah data. `validateContent` menolak referensi yang rusak, jadi kesalahan ketik tertangkap di uji, bukan saat bermain.
+3. **Bus peristiwa untuk audio.** Cerita hanya menyebut `{ audio: 'id' }`. Direktur audio menerjemahkannya. Cerita tidak tahu Web Audio ada.
+4. **Penjadwal disuntikkan.** Adegan berwaktu (urutan dengan `at` dalam milidetik) memakai penjadwal yang bisa diganti. Uji memakai penjadwal palsu sehingga adegan 27 detik selesai seketika dan tidak ada tes yang menunggu.
+5. **Adegan bisa dilewati dan ditinggalkan.** "Lewati adegan ini" menjalankan seluruh efek tersisa dengan hasil yang sama persis dengan menonton sampai habis (diuji: `skipSequence parity`). Meninggalkan layar di tengah adegan membersihkan keadaan sementara.
+6. **Autosave ditahan saat adegan dan dialog.** Simpanan hanya ditulis di keadaan stabil, jadi memuat tidak pernah mendarat di tengah adegan.
+7. **Simpanan berversi.** `k307:save` memuat `v` (SAVE_VERSION = 1). `normalizeState` memperbaiki simpanan lama atau rusak. Bila `localStorage` gagal (mode privat), penyimpanan jatuh ke memori tanpa galat.
+8. **Status bukti dihitung ulang, bukan disimpan sebagai fakta.** Setiap perubahan memicu `refreshStatuses`. Hubungan antarbukti hanya dihitung setelah pemain membandingkannya.
+9. **Kebenaran tersembunyi tidak pernah bocor ke UI.** `describe()` tidak mengirim `nature` atau `fakeReason` sebelum bukti terbongkar.
+10. **Lima bukti di Bab 1, bukan dua sampai empat.** Hanya lima yang memungkinkan keempat tingkat reliabilitas muncul bersamaan dengan satu contoh yang jelas per tingkat, dan membiarkan pemain melihat satu bukti naik dan satu runtuh dalam satu bab. Ini menyimpang dari saran awal (dua sampai empat) dan disengaja.
+11. **Gambar SVG tanpa atribut `style`.** CSP `style-src 'self'` menolak gaya inline. Semua animasi dan warna lewat kelas CSS. Posisi hotspot diatur lewat CSSOM (`el.style.left`, yang diizinkan CSP).
+12. **CSP ketat.** `index.html` memuat `default-src 'self'`, `script-src 'self'`, `connect-src 'self'`, `object-src 'none'`. Tidak ada permintaan jaringan keluar. Saat standar rilis Ciptasa diaktifkan, `connect-src` harus diperluas ke titik akhir laporan-game (lihat `docs/roadmap.md`).
+13. **Hotspot adalah `<button>` asli.** Fokus keyboard, pembaca layar, dan sentuh gratis. Posisi dari persen panggung (`hotspotBox`), label di bawah, kiri, atau kanan agar tidak keluar panggung.
+14. **Gerakan dikurangi.** Kelas `.reduce-motion` pada `#app` mengikuti `prefers-reduced-motion` atau pilihan pemain. Tidak ada kilatan, tidak ada jumpscare visual. Keheningan mendadak ditandai dengan tirai gelap halus yang tidak berkedip.
+15. **Teks suara untuk semua suara penting.** Suara bicara hasil sintesis tidak selalu terbaca, jadi setiap kalimat penting dan setiap peristiwa cerita bertuliskan di layar, termasuk peristiwa yang sengaja tidak dijelaskan.
+16. **Tempat standar rilis Ciptasa disiapkan, belum dipakai.** `data/release.js` memuat saklar `RELEASE.enabled = false`. Panel Pengaturan sudah memanggil `renderReleaseSlot`, yang **tidak menampilkan apa pun** selama saklar mati. Tidak ada tombol palsu atau tidak berfungsi. Lihat `docs/roadmap.md`, bagian "Syarat sebelum rilis".
+17. **Verifikasi tanpa alat browser.** Lingkungan pengembangan ini tidak punya akses ke alat browser, jadi `tools/smoke.mjs` mengendalikan Chrome headless lewat Chrome DevTools Protocol memakai Node 22 saja (tanpa paket). Ia memakai profil sementara sendiri, port acak, dan server statis sendiri, lalu mengirim klik dan tombol nyata, mengambil tangkapan layar ke `.scratch/smoke/` (tidak masuk git), dan memeriksa pemandangan, dialog, suara, panel, simpan dan muat, serta tata letak 360 piksel.
+
+## Batasan yang diketahui
+
+- Hanya Bab 1 yang bisa dimainkan. Bab 2 sampai 6 hanya kerangka data.
+- Tata letak HP dalam posisi mendatar (landscape) masih menggulir halaman, karena panggung dan narasi tidak muat bersamaan. Belum diperbaiki.
+- Gambar adalah ilustrasi SVG sederhana untuk tiga ruangan. Cukup untuk menguji fondasi, belum matang secara visual.
+- Kualitas suara belum dinilai oleh telinga manusia (lihat `docs/audio-design.md`).
+- Linimasa dan tuduhan baru berupa data dan API, belum ada UI.
+- Standar rilis Ciptasa belum dipasang (disengaja, sesuai tahap).
+
+## Aturan pemilik yang berlaku
+
+Tidak ada em dash atau en dash di mana pun (ada uji otomatis yang memeriksanya). Hanya aset gratis. Tidak ada deploy sebelum Fikar meminta. Folder game lain tidak disentuh. Lihat `docs/roadmap.md`.

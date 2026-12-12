@@ -2,7 +2,7 @@
  * Panel di bawah panggung: deskripsi ruangan, catatan narasi (log), kotak dialog, dan tombol
  * "Lewati" saat urutan cerita berjalan. Saat dialog aktif, log disembunyikan supaya layar kecil tidak penuh.
  */
-import { h } from './dom.js';
+import { h, append } from './dom.js';
 import { speakerName } from '../../data/characters.js';
 
 const LOG_LIMIT = 14;
@@ -55,7 +55,9 @@ export function createNarrative({ onAdvance, onChoose, onSkip }) {
       first = items[0];
       actions = h('div', { class: 'dlg-options', role: 'group', 'aria-label': 'Pilihan jawabanmu' }, items);
     }
-    dialogue.replaceChildren(...body, actions);
+    // append() melewati null; replaceChildren bawaan akan menulisnya sebagai teks "null".
+    dialogue.replaceChildren();
+    append(dialogue, [body, actions]);
     if (focus && first) first.focus({ preventScroll: true });
   }
 

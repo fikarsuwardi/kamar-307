@@ -3,7 +3,7 @@
  * dan jembatan dari event bus ke tampilan. Semua keputusan cerita tetap di Game; berkas ini hanya
  * menggambar dan meneruskan klik.
  */
-import { h } from './dom.js';
+import { h, append } from './dom.js';
 import { createStage } from './stage.js';
 import { createNarrative } from './narrative.js';
 import { createEvidencePanel } from './evidencePanel.js';
@@ -229,7 +229,9 @@ export function createApp({ root, game, bus, settings, director }) {
     }
     pendingEnd = null;
     const next = c.next;
-    endCard.replaceChildren(
+    // append() melewati null (bab terakhir tidak punya "next").
+    endCard.replaceChildren();
+    append(endCard, [
       h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, 'Akhir potongan Bab 1')),
       h('p', null, `Kamu menyelesaikan ${c.label}. Kamu sudah mendengar daftar nama itu, dan namamu ada di dalamnya.`),
       next
@@ -257,7 +259,7 @@ export function createApp({ root, game, bus, settings, director }) {
           'Ke layar judul',
         ),
       ),
-    );
+    ]);
     endCard.showModal();
   }
 

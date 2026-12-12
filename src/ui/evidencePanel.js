@@ -3,7 +3,7 @@
  * Pilih satu bukti untuk melihat detailnya. Pilih dua untuk dibandingkan. Hasil perbandingan baru
  * mengubah status bukti (lihat docs/evidence-system.md), jadi tombolnya benar-benar berpengaruh.
  */
-import { h, statusChip } from './dom.js';
+import { h, append, statusChip } from './dom.js';
 import { statusClass, toggleSelection, pruneSelection } from './model.js';
 
 const KIND_LABEL = { dokumen: 'Dokumen', benda: 'Benda', kunci: 'Benda', kesaksian: 'Kesaksian', rekaman: 'Rekaman', catatan: 'Catatan' };
@@ -133,7 +133,8 @@ export function createEvidencePanel({ game }) {
     }
     if (selected.length === 2) {
       const other = items.find((e) => e.id === selected[0]);
-      detail.append(
+      // renderResult() bisa null sebelum dibandingkan; append() melewatinya.
+      append(detail, [
         h(
           'div',
           { class: 'compare-box' },
@@ -142,7 +143,7 @@ export function createEvidencePanel({ game }) {
           h('button', { type: 'button', class: 'btn btn-primary', dataset: { role: 'compare' }, onclick: compare }, 'Bandingkan kedua bukti'),
         ),
         renderResult(),
-      );
+      ]);
     } else {
       detail.append(h('p', { class: 'muted' }, 'Pilih satu bukti lagi di daftar untuk membandingkannya dengan bukti ini.'));
     }

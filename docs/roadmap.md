@@ -15,7 +15,7 @@ Yang sudah ada:
 - Sistem audio: bus peristiwa, 21 resep sintesis Web Audio, ambience per bab, suara acak bervariasi, suara arah, keheningan mendadak, teks suara.
 - Kerangka enam bab. Bab 1 dimainkan penuh (tiga ruangan, lima bukti, satu keputusan, adegan malam pertama, akhir potongan).
 - Simpan dan muat (`k307:` di localStorage, berversi), Pengaturan (volume, teks suara, kurangi gerakan, dan lainnya).
-- Uji: `node --test` (77 tes) dan `node tools/smoke.mjs` (62 pemeriksaan di Chrome headless).
+- Uji: `node --test` (77 tes) dan `node tools/smoke.mjs` (63 pemeriksaan di Chrome headless, termasuk teks "null" atau "undefined" yang bocor ke layar).
 
 Yang belum: Bab 2 sampai 6, UI linimasa dan tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia, polesan visual, tata letak HP mendatar.
 

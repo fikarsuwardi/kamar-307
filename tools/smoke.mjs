@@ -26,7 +26,7 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 const results = [];
-const problems = { console: [], exceptions: [], network: [], failed: [] };
+const problems = { console: [], exceptions: [], network: [], failed: [], strayText: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function check(ok, message, extra) {
@@ -172,7 +172,13 @@ async function main() {
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
       await sleep(120);
     };
+    // Nilai kosong yang bocor ke layar (misalnya null yang ditulis sebagai teks) dicatat di setiap tangkapan layar dan langkah dialog.
+    const strayCheck = async (where) => {
+      const hit = await evalJs(`(document.body.innerText.match(/\\b(null|undefined|NaN)\\b|\\[object Object\\]/g) || []).join(',')`);
+      if (hit) problems.strayText.push(`${where}: ${hit}`);
+    };
     const shot = async (name) => {
+      await strayCheck(name);
       const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
       await writeFile(join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
     };
@@ -185,6 +191,7 @@ async function main() {
       for (let i = 0; i < 80; i++) {
         const open = await evalJs(`!document.querySelector('.dialogue').hidden`);
         if (!open) return;
+        await strayCheck('dialog');
         const opts = await evalJs(`[...document.querySelectorAll('.dialogue .btn-option')].map((b) => b.textContent)`);
         if (opts.length) {
           const pick = picks.shift();
@@ -410,6 +417,7 @@ async function main() {
     check(problems.exceptions.length === 0, 'Tidak ada pengecualian JavaScript', problems.exceptions);
     check(problems.network.length === 0, 'Tidak ada permintaan jaringan ke luar asal yang sama', problems.network);
     check(problems.failed.length === 0, 'Tidak ada permintaan yang gagal atau berstatus 4xx/5xx', problems.failed);
+    check(problems.strayText.length === 0, 'Tidak ada teks null, undefined, NaN, atau [object Object] di layar', problems.strayText);
   } catch (e) {
     check(false, 'Skrip uji berhenti karena galat: ' + (e && e.message));
     console.error(e);

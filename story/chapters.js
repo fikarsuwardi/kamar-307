@@ -1,0 +1,100 @@
+/*
+ * Kerangka enam bab. Hanya Bab 1 yang bisa dimainkan di tahap fondasi (playable: true);
+ * Bab 2 sampai 6 hanya kerangka data supaya sistem lain (audio, catatan kasus, progres) sudah tahu
+ * bentuk akhirnya.
+ *
+ * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
+ * satu perubahan nyata pada hotel atau hubungan karakter, dan mengarah ke salah satu empat misteri.
+ *
+ * Judul bab ditulis dengan titik dua: "Bab 1: Check-in".
+ * mystery: id misteri yang dituju (data/mysteries.js), yang pertama adalah fokus utama bab.
+ * audio: lihat audio/ambience.js (CHAPTER_AUDIO) untuk ambience, suara acak, dan keheningan bab itu.
+ */
+import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
+
+export const chapters = [
+  {
+    n: 1,
+    title: 'Check-in',
+    label: 'Bab 1: Check-in',
+    playable: true,
+    mystery: ['nara', 'tamu'],
+    summary:
+      'Nara tiba di Hotel Aruna dan meminta Kamar 307. Resepsionis mencoba menolak, tetapi Nara memaksa. Pada malam pertama ia mendengar ketukan dari dalam dinding dan suara perempuan membaca daftar nama.',
+    discovery: 'Nara menemukan namanya sendiri dalam daftar tamu lama.',
+    audioEvent: 'nara_masuk_307',
+    decision: 'Cara menghadapi Dimas: membujuk dengan sabar atau menekan dengan ancaman. Pilihan ini menentukan seberapa terbuka Dimas di Bab 4.',
+    hotelChange: 'Setelah malam pertama, Dimas tidak ada di mejanya, jam lobi berhenti pukul 03.13, dan kunci 307 menggantung lagi di papan.',
+    objectives: bab1Objectives,
+    completeWhen: bab1CompleteWhen,
+  },
+  {
+    n: 2,
+    title: 'Tiga Belas Menit',
+    label: 'Bab 2: Tiga Belas Menit',
+    playable: false,
+    mystery: ['tamu', 'bima', 'maya'],
+    summary:
+      'Nara menemukan buku tamu dan tujuh nama yang hilang. Nama kedelapan adalah Bima. Ia memutar rekaman pertama: percakapan Maya dan Pak Arya, lalu suara Maya tiba-tiba berubah menjadi suara Nara.',
+    discovery: 'Buku tamu dengan tujuh nama yang hilang dan nama kedelapan, Bima. Rekaman pertama: suara Maya berubah menjadi suara Nara.',
+    audioEvent: 'nara_putar_rekaman',
+    decision: 'Memutar rekaman sampai habis, atau menghentikannya saat suara berubah. Menghentikan menjaga ketenangan Nara tetapi memotong bukti.',
+    hotelChange: 'Lorong lantai 3 terasa lebih panjang dari seharusnya dan Dimas mulai menghindari Nara.',
+  },
+  {
+    n: 3,
+    title: 'Dinding yang Berbicara',
+    label: 'Bab 3: Dinding yang Berbicara',
+    playable: false,
+    mystery: ['maya', 'nara'],
+    summary:
+      'Nara membongkar panel dinding dan menemukan kaset, foto, dan dokumen. Kamar itu dipakai untuk merekam, bukan untuk membunuh. Salah satu kaset sengaja dihapus; labelnya: "Jangan biarkan Nara tahu."',
+    discovery: 'Ruang rekam di balik panel dinding, dan kaset terhapus berlabel "Jangan biarkan Nara tahu."',
+    audioEvent: 'nara_temukan_kaset',
+    decision: 'Menyalin isi ruang rekam dan menyimpannya sendiri, atau menyerahkannya kepada Bu Ratna yang menawarkan untuk menjaganya.',
+    hotelChange: 'Dinding di belakang ranjang Kamar 307 terbuka permanen dan lampu lorong mulai berkedip tidak teratur.',
+  },
+  {
+    n: 4,
+    title: 'Tamu yang Tidak Pernah Keluar',
+    label: 'Bab 4: Tamu yang Tidak Pernah Keluar',
+    playable: false,
+    mystery: ['tamu', 'maya'],
+    summary:
+      'Nara mewawancarai Bu Ratna dan Dimas. Keduanya memberi versi berbeda tentang malam kematian Maya. Dimas pernah mengirim surat ancaman kepada Pak Arya. Bu Ratna pernah menelepon polisi, tetapi panggilannya diputus.',
+    discovery: 'Surat ancaman Dimas kepada Pak Arya dan catatan panggilan Bu Ratna ke polisi yang diputus: dua versi malam kematian Maya.',
+    audioEvent: 'panggilan_terputus',
+    decision: 'Siapa yang dipercaya sebagai saksi utama, versi Bu Ratna atau versi Dimas, dan siapa yang diberi tahu tentang rekaman.',
+    hotelChange: 'Lift berhenti total. Dimas dan Bu Ratna mulai memperlakukan Nara secara berbeda, sesuai siapa yang ia percaya.',
+  },
+  {
+    n: 5,
+    title: 'Malam Ketujuh',
+    label: 'Bab 5: Malam Ketujuh',
+    playable: false,
+    mystery: ['bima', 'tamu'],
+    summary:
+      'Nara menemukan ruang bawah tanah. Di sana ada Bima, masih hidup, tetapi tidak mau menjelaskan mengapa ia berada di hotel. Bima berkata: "Aku datang karena kamu yang memintaku." Nara tidak pernah mengirim pesan itu.',
+    discovery: 'Ruang bawah tanah dan Bima yang masih hidup. Pesan yang membawa Bima ke hotel bukan dari Nara.',
+    audioEvent: 'nara_temukan_bima',
+    decision: 'Membawa Bima naik sekarang, atau mencari rekaman terakhir lebih dulu dan membiarkan Bima menunggu.',
+    hotelChange: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas terasa kosong dan dingin.',
+  },
+  {
+    n: 6,
+    title: 'Check-out',
+    label: 'Bab 6: Check-out',
+    playable: false,
+    mystery: ['maya', 'nara', 'bima'],
+    summary:
+      'Nara menemukan rekaman terakhir Maya: Maya membuka pintu Kamar 307 dan di luar ada Nara kecil. Maya berkata: "Kamu yang membuka pintu itu." Nara harus memilih: menyelamatkan Bima, menyebarkan bukti, menghapus rekaman, atau mengungkap masa lalunya sendiri.',
+    discovery: 'Rekaman terakhir Maya: Nara kecil berdiri di luar pintu Kamar 307. Nara pernah ada di hotel pada malam kematian Maya.',
+    audioEvent: 'nara_temukan_rekaman_kecil',
+    decision: 'Empat pilihan akhir: menyelamatkan Bima, menyebarkan bukti, menghapus rekaman, atau mengungkap masa lalunya sendiri.',
+    hotelChange: 'Hotel kosong menjelang subuh. Wujud akhir hotel mengikuti ending yang dipilih.',
+  },
+];
+
+export function chapterByN(n) {
+  return chapters.find((c) => c.n === n) || null;
+}

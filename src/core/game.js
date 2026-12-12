@@ -1,0 +1,549 @@
+/*
+ * Game: perakit semua sistem logika (tanpa DOM, tanpa Web Audio).
+ *
+ * UI dan mesin audio hanya berbicara dengan Game lewat metode publik dan event bus:
+ *   Game -> bus: 'game:new' 'game:loaded' 'game:stop' 'chapter:enter' 'chapter:complete' 'room:enter'
+ *                'narrate' 'toast' 'time:changed' 'flag:set' 'objective:changed' 'busy'
+ *                'dialogue:start' 'dialogue:update' 'dialogue:end'
+ *                'evidence:added' 'evidence:status' 'evidence:compared' 'evidence:important'
+ *                'casebook:entry' 'casebook:conclusion' 'casebook:review'
+ *                'audio:event' ({ id })   <- jalur logika ke direktur audio
+ *                'state:changed'          <- sinyal kasar "gambar ulang"
+ *
+ * Penjadwal (setTimeout) dan waktu disuntikkan supaya urutan berwaktu bisa diuji tanpa menunggu.
+ */
+import { createBus } from './eventBus.js';
+import { createRng } from './rng.js';
+import { check } from './conditions.js';
+import { effectKind } from './effects.js';
+import { createState } from './state.js';
+import * as Ev from './evidence.js';
+import * as Cb from './casebook.js';
+import { createDialogueRunner } from './dialogue.js';
+import { resolveRoom, hotspotAction, enterEffects } from './scene.js';
+import { currentObjective, isChapterComplete, chapterLabel, chapterOverview, chapterDef } from './progress.js';
+import { createSaveStore } from './save.js';
+
+const LOG_LIMIT = 40;
+
+export function realScheduler() {
+  return {
+    set: (fn, ms) => setTimeout(fn, ms),
+    clear: (id) => clearTimeout(id),
+  };
+}
+
+export class Game {
+  constructor({ content, storage = null, bus = createBus(), rng = createRng(), scheduler = realScheduler(), now = () => Date.now() }) {
+    this.content = content;
+    this.bus = bus;
+    this.rng = rng;
+    this.scheduler = scheduler;
+    this.registry = Ev.createRegistry(content.evidence);
+    this.store = createSaveStore(storage, content, this.registry, now);
+    this.state = createState(content);
+    this.dialogue = null; // runner dialog yang aktif
+    this.sequence = null; // urutan berwaktu yang aktif
+    this.busy = false;
+    this.started = false;
+    this.log = [];
+    this.depth = 0;
+    this.lastObjectiveId = undefined;
+    this.api = {
+      flag: (k) => this.state.flags[k],
+      has: (id) => Ev.isHeld(this.state.evidence, id),
+      status: (id) => this.state.evidence.status[id],
+      chapter: () => this.state.chapter,
+      visited: (id) => Boolean(this.state.visited[id]),
+      seen: (k) => Boolean(this.state.seen[k]),
+      important: (id) => Boolean(this.state.evidence.important[id]),
+      room: () => this.state.roomId,
+    };
+  }
+
+  // ---------- Dasar ----------
+
+  check(cond) {
+    return check(cond, this.api);
+  }
+
+  flag(key) {
+    return this.state.flags[key];
+  }
+
+  setFlag(key, value = true) {
+    this.state.flags[key] = value;
+    this.bus.emit('flag:set', { key, value });
+  }
+
+  emitAudio(id) {
+    this.bus.emit('audio:event', { id });
+  }
+
+  toast(text, kind = 'info') {
+    this.bus.emit('toast', { text, kind });
+  }
+
+  narrate(text, kind = 'aksi') {
+    const line = { text, kind };
+    this.log.push(line);
+    if (this.log.length > LOG_LIMIT) this.log.shift();
+    this.bus.emit('narrate', line);
+  }
+
+  setTime(time) {
+    this.state.time = time;
+    this.bus.emit('time:changed', { time });
+  }
+
+  // ---------- Efek ----------
+
+  apply(effects) {
+    this.depth += 1;
+    try {
+      for (const e of [].concat(effects || [])) this.applyOne(e);
+    } finally {
+      this.depth -= 1;
+    }
+    if (this.depth === 0) this.afterChange();
+  }
+
+  applyOne(e) {
+    if (e.when !== undefined && !this.check(e.when)) return;
+    const kind = effectKind(e);
+    switch (kind) {
+      case 'set':
+        return this.setFlag(e.set, 'to' in e ? e.to : true);
+      case 'clear':
+        delete this.state.flags[e.clear];
+        return this.bus.emit('flag:set', { key: e.clear, value: undefined });
+      case 'inc':
+        return this.setFlag(e.inc, (Number(this.state.flags[e.inc]) || 0) + (e.by ?? 1));
+      case 'evidence':
+        return void this.addEvidence(e.evidence);
+      case 'note':
+        return void this.addNote(e.note);
+      case 'goto':
+        return this.goTo(e.goto);
+      case 'chapter':
+        return this.enterChapter(e.chapter);
+      case 'audio':
+        return this.emitAudio(e.audio);
+      case 'say':
+        return this.startDialogue(e.say);
+      case 'narrate':
+        return this.narrate(e.narrate, e.kind);
+      case 'time':
+        return this.setTime(e.time);
+      case 'sequence':
+        return this.startSequence(e.sequence);
+      default:
+        throw new Error('Efek tidak dikenal: ' + JSON.stringify(e));
+    }
+  }
+
+  // Dipanggil setelah rangkaian efek terluar selesai.
+  afterChange() {
+    this.checkObjective();
+    this.checkChapterComplete();
+    this.autosave();
+    this.bus.emit('state:changed', {});
+  }
+
+  // ---------- Mulai, simpan, muat ----------
+
+  newGame() {
+    this.abortTransient();
+    this.state = createState(this.content);
+    this.log = [];
+    this.started = true;
+    this.lastObjectiveId = undefined;
+    this.bus.emit('game:new', {});
+    this.depth += 1;
+    try {
+      this.apply(this.content.intro);
+      this.enterChapter(1);
+      this.goTo(this.content.startRoom);
+    } finally {
+      this.depth -= 1;
+    }
+    this.afterChange();
+  }
+
+  hasSave() {
+    return this.store.exists();
+  }
+
+  loadGame() {
+    const res = this.store.read();
+    if (!res.ok) return { ok: false, reason: res.reason };
+    this.abortTransient();
+    this.state = res.state;
+    Ev.refreshStatuses(this.state.evidence, this.registry);
+    this.log = [];
+    this.started = true;
+    this.lastObjectiveId = undefined;
+    this.bus.emit('game:loaded', {});
+    this.bus.emit('chapter:enter', { chapter: this.state.chapter, label: chapterLabel(this.content, this.state.chapter), restored: true });
+    this.bus.emit('room:enter', { roomId: this.state.roomId, from: null, restored: true });
+    this.bus.emit('time:changed', { time: this.state.time });
+    this.checkObjective();
+    this.bus.emit('state:changed', {});
+    return { ok: true };
+  }
+
+  autosave() {
+    if (!this.started || this.busy || this.dialogue) return false;
+    this.store.write(this.state);
+    return true;
+  }
+
+  deleteSave() {
+    this.store.clear();
+  }
+
+  // Keluar ke layar judul: hentikan dialog dan urutan tanpa menerapkan sisa efeknya.
+  leave() {
+    this.abortTransient();
+    this.started = false;
+    this.bus.emit('game:stop', {});
+  }
+
+  abortTransient() {
+    if (this.sequence) {
+      for (const t of this.sequence.timers) this.scheduler.clear(t);
+      this.sequence = null;
+    }
+    const wasBusy = this.busy;
+    this.busy = false;
+    if (wasBusy) this.bus.emit('busy', { busy: false });
+    if (this.dialogue) {
+      this.dialogue = null;
+      this.bus.emit('dialogue:end', { id: null, aborted: true });
+    }
+  }
+
+  // ---------- Ruangan ----------
+
+  roomView() {
+    const view = resolveRoom(this.content, this.state.roomId, this.api);
+    return { ...view, time: this.state.time, chapter: this.state.chapter, chapterLabel: chapterLabel(this.content, this.state.chapter) };
+  }
+
+  goTo(roomId) {
+    if (!this.content.rooms[roomId]) throw new Error('Ruangan tidak ada: ' + roomId);
+    const from = this.state.roomId;
+    this.state.roomId = roomId;
+    this.state.visited[roomId] = true;
+    this.bus.emit('room:enter', { roomId, from });
+    this.apply(enterEffects(this.content, roomId, this.api));
+  }
+
+  interact(hotspotId) {
+    if (this.busy) return { ok: false, reason: 'sibuk' };
+    if (this.dialogue) return { ok: false, reason: 'dialog' };
+    const act = hotspotAction(this.content, this.state.roomId, hotspotId, this.api);
+    if (!act) return { ok: false, reason: 'tidak_ada' };
+    this.apply(act.effects);
+    return { ok: true };
+  }
+
+  // ---------- Bab dan tujuan ----------
+
+  enterChapter(n) {
+    this.state.chapter = n;
+    this.bus.emit('chapter:enter', { chapter: n, label: chapterLabel(this.content, n) });
+  }
+
+  objective() {
+    return currentObjective(this.content, this.state.chapter, this.api);
+  }
+
+  checkObjective() {
+    const o = this.objective();
+    const id = o ? o.id : null;
+    if (id !== this.lastObjectiveId) {
+      this.lastObjectiveId = id;
+      this.bus.emit('objective:changed', { objective: o });
+    }
+  }
+
+  checkChapterComplete() {
+    const n = this.state.chapter;
+    const key = `tuntas_bab${n}`;
+    if (this.state.flags[key]) return;
+    if (isChapterComplete(this.content, n, this.api)) {
+      this.state.flags[key] = true;
+      const next = chapterDef(this.content, n + 1);
+      this.bus.emit('chapter:complete', {
+        chapter: n,
+        label: chapterLabel(this.content, n),
+        next: next ? { n: next.n, label: next.label, playable: next.playable } : null,
+      });
+    }
+  }
+
+  chapterOverview() {
+    return chapterOverview(this.content, this.state.chapter, this.api);
+  }
+
+  // ---------- Dialog ----------
+
+  startDialogue(id) {
+    const def = this.content.dialogues[id];
+    if (!def) throw new Error('Dialog tidak ada: ' + id);
+    if (this.dialogue) return;
+    // Selama node pertama dimasuki, jangan simpan otomatis (dialog belum tercatat sebagai aktif).
+    let runner;
+    this.depth += 1;
+    try {
+      runner = createDialogueRunner(def, {
+        check: (c) => this.check(c),
+        apply: (e) => this.apply(e),
+        seen: (k) => Boolean(this.state.seen[k]),
+        markSeen: (k) => {
+          this.state.seen[k] = true;
+        },
+      });
+      this.dialogue = runner;
+    } finally {
+      this.depth -= 1;
+    }
+    this.bus.emit('dialogue:start', { id });
+    this.afterDialogueStep(runner);
+  }
+
+  afterDialogueStep(runner) {
+    if (this.dialogue !== runner) return; // dialog lain sudah mengambil alih
+    if (runner.isDone()) {
+      this.dialogue = null;
+      this.bus.emit('dialogue:end', { id: runner.id });
+      this.afterChange();
+    } else {
+      this.bus.emit('dialogue:update', { id: runner.id });
+      this.bus.emit('state:changed', {});
+    }
+  }
+
+  dialogueView() {
+    return this.dialogue ? this.dialogue.view() : null;
+  }
+
+  advanceDialogue() {
+    const r = this.dialogue;
+    if (!r) return;
+    r.advance();
+    this.afterDialogueStep(r);
+  }
+
+  chooseOption(index) {
+    const r = this.dialogue;
+    if (!r) return false;
+    const ok = r.choose(index);
+    this.afterDialogueStep(r);
+    return ok;
+  }
+
+  // ---------- Urutan berwaktu ----------
+
+  startSequence(id) {
+    const def = this.content.sequences[id];
+    if (!def) throw new Error('Urutan tidak ada: ' + id);
+    if (this.sequence) return;
+    const steps = [...def.steps].sort((a, b) => a.at - b.at);
+    const run = { id, steps, next: 0, timers: [] };
+    this.sequence = run;
+    this.busy = true;
+    this.bus.emit('busy', { busy: true, skippable: true, id });
+    steps.forEach((step, i) => {
+      run.timers.push(this.scheduler.set(() => this.runStep(run, i), step.at));
+    });
+  }
+
+  runStep(run, i) {
+    if (this.sequence !== run) return;
+    this.apply(run.steps[i].do);
+    run.next = i + 1;
+    if (run.next >= run.steps.length) this.finishSequence(run);
+  }
+
+  finishSequence(run) {
+    if (this.sequence !== run) return;
+    for (const t of run.timers) this.scheduler.clear(t);
+    this.sequence = null;
+    this.busy = false;
+    this.bus.emit('busy', { busy: false });
+    this.afterChange();
+  }
+
+  // Melewati sisa urutan: efek non-audio tetap dijalankan supaya hasil akhirnya sama.
+  skipSequence() {
+    const run = this.sequence;
+    if (!run) return false;
+    for (const t of run.timers) this.scheduler.clear(t);
+    for (let i = run.next; i < run.steps.length; i++) {
+      this.apply(run.steps[i].do.filter((e) => effectKind(e) !== 'audio'));
+    }
+    run.next = run.steps.length;
+    this.finishSequence(run);
+    return true;
+  }
+
+  // ---------- Bukti ----------
+
+  addEvidence(id) {
+    const es = this.state.evidence;
+    const res = Ev.addEvidence(es, this.registry, id);
+    if (!res.added) return false;
+    const def = this.registry.get(id);
+    this.bus.emit('evidence:added', { id, title: def.title });
+    this.toast(`Bukti baru: ${def.title}`, 'bukti');
+    if (def.entry) {
+      const mystery = (def.mysteries || [])[0];
+      const added = Cb.addEntry(this.state.casebook, {
+        id: `ev:${id}`,
+        mystery,
+        text: def.entry,
+        kind: 'temuan',
+        chapter: this.state.chapter,
+        ref: id,
+      });
+      if (added) this.bus.emit('casebook:entry', { id: `ev:${id}`, mystery });
+    }
+    this.handleStatusChanges(res.changes);
+    if (this.depth === 0) this.afterChange();
+    return true;
+  }
+
+  handleStatusChanges(changes) {
+    const real = changes.filter((c) => c.from !== null);
+    if (real.length === 0) return;
+    const es = this.state.evidence;
+    for (const c of real) {
+      const def = this.registry.get(c.id);
+      const label = Ev.STATUS_LABEL[c.to];
+      this.toast(`Status berubah: ${def.title} kini ${label}`, 'status');
+      this.bus.emit('evidence:status', { id: c.id, from: c.from, to: c.to });
+      Cb.addEntry(this.state.casebook, {
+        id: `st:${c.id}:${c.to}`,
+        mystery: (def.mysteries || [])[0],
+        text: `${def.title} kini berstatus ${label}. ${Ev.explainStatus(es, this.registry, c.id)}`,
+        kind: 'perubahan',
+        chapter: this.state.chapter,
+        ref: c.id,
+      });
+    }
+    const flagged = Cb.flagConclusionsForReview(this.state.casebook, real);
+    for (const mystery of flagged) {
+      this.toast('Salah satu kesimpulanmu bersandar pada bukti yang berubah. Tinjau lagi di Catatan Kasus.', 'status');
+      this.bus.emit('casebook:review', { mystery });
+    }
+  }
+
+  compareEvidence(a, b) {
+    const res = Ev.compare(this.state.evidence, this.registry, a, b);
+    if (!res.ok) return res;
+    this.handleStatusChanges(res.changes);
+    const out = {
+      ...res,
+      aTitle: this.registry.get(a).title,
+      bTitle: this.registry.get(b).title,
+      typeLabel: Ev.LINK_LABEL[res.type],
+    };
+    this.bus.emit('evidence:compared', out);
+    this.afterChange();
+    return out;
+  }
+
+  toggleImportant(id) {
+    const on = Ev.toggleImportant(this.state.evidence, id);
+    this.bus.emit('evidence:important', { id, important: on });
+    this.afterChange();
+    return on;
+  }
+
+  evidenceList() {
+    return Ev.list(this.state.evidence, this.registry);
+  }
+
+  evidenceView(id) {
+    return Ev.describe(this.state.evidence, this.registry, id);
+  }
+
+  // ---------- Catatan kasus ----------
+
+  addNote(id) {
+    const def = this.content.notes[id];
+    if (!def) throw new Error('Catatan tidak ada: ' + id);
+    const added = Cb.addEntry(this.state.casebook, {
+      id: `note:${id}`,
+      mystery: def.mystery,
+      text: def.text,
+      kind: def.kind || 'catatan',
+      chapter: def.chapter || this.state.chapter,
+      ref: id,
+    });
+    if (added) {
+      this.toast('Catatan kasus diperbarui.', 'catatan');
+      this.bus.emit('casebook:entry', { id: `note:${id}`, mystery: def.mystery });
+    }
+    return added;
+  }
+
+  mysteryDef(id) {
+    return this.content.mysteries.find((m) => m.id === id) || null;
+  }
+
+  casebookView() {
+    const cb = this.state.casebook;
+    const chapter = this.state.chapter;
+    return {
+      mysteries: this.content.mysteries.map((m) => ({
+        id: m.id,
+        no: m.no,
+        short: m.short,
+        question: m.question,
+        hypotheses: Cb.visibleHypotheses(m, chapter),
+        entries: Cb.entriesFor(cb, m.id),
+        conclusion: cb.conclusions[m.id] || null,
+        health: Cb.conclusionHealth(cb, this.state.evidence, m.id),
+        canAccuse: Cb.canAccuse(m, chapter),
+      })),
+      chapters: this.chapterOverview(),
+    };
+  }
+
+  setConclusion(mysteryId, { hypothesis, evidence = [] }) {
+    const def = this.mysteryDef(mysteryId);
+    if (!def) return { ok: false, reason: 'misteri_tidak_ada' };
+    const res = Cb.setConclusion(this.state.casebook, this.state.evidence, def, { hypothesis, evidence }, this.state.chapter);
+    if (res.ok) {
+      this.bus.emit('casebook:conclusion', { mystery: mysteryId, revision: res.revision, changed: res.changed });
+      this.afterChange();
+    }
+    return res;
+  }
+
+  // Linimasa dan tuduhan: API siap, antarmuka menyusul.
+  timelineEvents() {
+    return Cb.unlockedTimelineEvents(this.state.evidence, this.content.timeline);
+  }
+
+  setTimeline(ids) {
+    const res = Cb.setTimeline(this.state.casebook, this.state.evidence, this.content.timeline, ids);
+    if (res.ok) this.afterChange();
+    return res;
+  }
+
+  checkTimeline() {
+    return Cb.checkTimeline(this.state.casebook, this.state.evidence, this.content.timeline);
+  }
+
+  accuse(mysteryId, { suspect, evidence }) {
+    const def = this.mysteryDef(mysteryId);
+    if (!def) return { ok: false, reason: 'misteri_tidak_ada' };
+    const res = Cb.accuse(this.state.casebook, this.state.evidence, def, { suspect, evidence }, this.state.chapter);
+    if (res.ok) this.afterChange();
+    return res;
+  }
+}

@@ -1,0 +1,368 @@
+/*
+ * Perakit antarmuka: layar judul, layar bermain (HUD, panggung, narasi, dialog), panel, toast,
+ * dan jembatan dari event bus ke tampilan. Semua keputusan cerita tetap di Game; berkas ini hanya
+ * menggambar dan meneruskan klik.
+ */
+import { h } from './dom.js';
+import { createStage } from './stage.js';
+import { createNarrative } from './narrative.js';
+import { createEvidencePanel } from './evidencePanel.js';
+import { createCasebookPanel } from './casebookPanel.js';
+import { createSettingsPanel } from './settingsPanel.js';
+import { renderTitleArt } from './art.js';
+import { captionLine, shortcutFor } from './model.js';
+import { shouldReduceMotion } from '../core/settings.js';
+
+const TOAST_MS = 5200;
+const TOAST_MAX = 4;
+
+export function createApp({ root, game, bus, settings, director }) {
+  let screen = 'title';
+  let lastHotspot = null;
+  let roomChanged = false;
+  let pendingEnd = null;
+  let newEvidence = false;
+  let newNotes = false;
+
+  // ---------- Panel ----------
+  const evidence = createEvidencePanel({ game });
+  const casebook = createCasebookPanel({ game });
+  const settingsPanel = createSettingsPanel({ settings, director, game });
+  const endCard = h('dialog', { class: 'panel', 'aria-labelledby': 'end-title' });
+  const dialogs = [evidence.dialog, casebook.dialog, settingsPanel.dialog, endCard];
+  const anyDialogOpen = () => dialogs.some((d) => d.open);
+
+  // ---------- Komponen bermain ----------
+  const stage = createStage({ onHotspot });
+  const narrative = createNarrative({
+    onAdvance: () => game.advanceDialogue(),
+    onChoose: (i) => game.chooseOption(i),
+    onSkip: () => game.skipSequence(),
+  });
+  const toasts = h('div', { class: 'toasts', role: 'region', 'aria-label': 'Pemberitahuan', 'aria-live': 'polite' });
+
+  const hudChapter = h('p', { class: 'hud-chapter' });
+  const hudTime = h('p', { class: 'hud-time' });
+  const hudObjective = h('span', { class: 'obj-text' });
+  const btnEvidence = h('button', { type: 'button', class: 'btn hud-btn', 'aria-keyshortcuts': 'B', onclick: openEvidence }, 'Bukti');
+  const btnCasebook = h('button', { type: 'button', class: 'btn hud-btn', 'aria-keyshortcuts': 'C', onclick: openCasebook }, 'Catatan');
+  const btnSettingsPlay = h('button', { type: 'button', class: 'btn hud-btn', onclick: () => settingsPanel.open() }, 'Pengaturan');
+  const btnTitle = h('button', { type: 'button', class: 'btn hud-btn btn-quiet', onclick: () => game.leave() }, 'Judul');
+
+  const playScreen = h(
+    'section',
+    { class: 'screen play-screen', id: 'screen-play', hidden: true, 'aria-label': 'Permainan' },
+    h(
+      'header',
+      { class: 'hud' },
+      h('div', { class: 'hud-info' }, hudChapter, hudTime),
+      h('p', { class: 'hud-objective' }, h('span', { class: 'lbl' }, 'Tujuan: '), hudObjective),
+      h('nav', { class: 'hud-actions', 'aria-label': 'Menu permainan' }, btnEvidence, btnCasebook, btnSettingsPlay, btnTitle),
+    ),
+    h('main', { class: 'play-main', id: 'main' }, stage.el, narrative.el),
+  );
+
+  // ---------- Layar judul ----------
+  const titleMsg = h('p', { class: 'title-msg', role: 'status', 'aria-live': 'polite' });
+  const overwrite = h('div', { class: 'overwrite', hidden: true, role: 'alert' });
+  const btnStart = h('button', { type: 'button', class: 'btn btn-primary btn-big', onclick: onStart }, 'Mulai');
+  const btnContinue = h('button', { type: 'button', class: 'btn btn-big', onclick: onContinue }, 'Lanjutkan');
+  const btnSettingsTitle = h('button', { type: 'button', class: 'btn btn-big', onclick: () => settingsPanel.open() }, 'Pengaturan');
+  const titleArt = h('div', { class: 'title-art', 'aria-hidden': 'true' });
+  titleArt.innerHTML = renderTitleArt();
+  const titleScreen = h(
+    'section',
+    { class: 'screen title-screen', id: 'screen-title', 'aria-labelledby': 'game-title' },
+    titleArt,
+    h(
+      'div',
+      { class: 'title-copy' },
+      h('h1', { id: 'game-title' }, 'Kamar 307'),
+      h('p', { class: 'tagline' }, 'Tujuh orang menginap di sana. Tidak ada yang pernah check-out.'),
+      h('nav', { class: 'title-menu', 'aria-label': 'Menu utama' }, btnStart, btnContinue, btnSettingsTitle),
+      overwrite,
+      titleMsg,
+      h(
+        'p',
+        { class: 'title-note' },
+        'Game ini bermain dengan suara. Pakai headphone bila bisa. Ada bagian yang tiba-tiba hening. Cerita bernuansa horor psikologis, tanpa kejutan visual.',
+      ),
+    ),
+  );
+
+  root.append(titleScreen, playScreen, toasts, ...dialogs);
+
+  // ---------- Aksi ----------
+  function onStart() {
+    director.unlock();
+    titleMsg.textContent = '';
+    if (!game.hasSave()) return game.newGame();
+    overwrite.hidden = false;
+    overwrite.replaceChildren(
+      h('p', null, 'Mulai baru akan menimpa simpananmu yang sekarang.'),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-danger',
+          onclick: () => {
+            overwrite.hidden = true;
+            game.newGame();
+          },
+        },
+        'Timpa dan mulai baru',
+      ),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-quiet',
+          onclick: () => {
+            overwrite.hidden = true;
+            btnStart.focus();
+          },
+        },
+        'Batal',
+      ),
+    );
+    overwrite.querySelector('button').focus();
+  }
+
+  function onContinue() {
+    director.unlock();
+    overwrite.hidden = true;
+    const res = game.loadGame();
+    if (!res.ok) {
+      titleMsg.textContent = 'Simpanan tidak bisa dibaca. Mulai permainan baru, atau hapus simpanan di Pengaturan.';
+      refreshTitle();
+    }
+  }
+
+  function onHotspot(id) {
+    lastHotspot = id;
+    const res = game.interact(id);
+    if (!res.ok && res.reason === 'sibuk') toast('Waktu sedang berjalan. Dengarkan, atau lewati adegan ini.', 'info');
+  }
+
+  function openEvidence() {
+    newEvidence = false;
+    renderHud();
+    evidence.open();
+  }
+
+  function openCasebook(tab) {
+    newNotes = false;
+    renderHud();
+    casebook.open(typeof tab === 'string' ? tab : undefined);
+  }
+
+  // ---------- Tampilan ----------
+  function showScreen(name) {
+    screen = name;
+    titleScreen.hidden = name !== 'title';
+    playScreen.hidden = name !== 'play';
+  }
+
+  function refreshTitle() {
+    const has = game.hasSave();
+    btnContinue.hidden = !has;
+    btnStart.textContent = has ? 'Mulai baru' : 'Mulai';
+  }
+
+  function showTitle() {
+    showScreen('title');
+    refreshTitle();
+    stage.hideCaption();
+    (game.hasSave() ? btnContinue : btnStart).focus();
+  }
+
+  function renderHud() {
+    const view = game.roomView();
+    hudChapter.textContent = view.chapterLabel;
+    hudTime.textContent = view.time;
+    const o = game.objective();
+    hudObjective.textContent = o ? o.text : game.state.flags[`tuntas_bab${game.state.chapter}`] ? 'Potongan Bab 1 selesai.' : '-';
+    const count = game.evidenceList().length;
+    btnEvidence.textContent = count ? `Bukti (${count})` : 'Bukti';
+    btnEvidence.classList.toggle('has-new', newEvidence);
+    btnCasebook.classList.toggle('has-new', newNotes);
+    btnEvidence.setAttribute('aria-label', `Bukti, ${count} item${newEvidence ? ', ada yang baru' : ''}`);
+    btnCasebook.setAttribute('aria-label', `Catatan kasus${newNotes ? ', ada yang baru' : ''}`);
+  }
+
+  function render() {
+    if (screen !== 'play' || !game.started) return;
+    const view = game.roomView();
+    stage.render(view, { locked: game.busy || Boolean(game.dialogue) });
+    narrative.setDescription(view.description);
+    renderHud();
+    if (roomChanged) {
+      roomChanged = false;
+      if (!game.dialogue) stage.focusTitle();
+    }
+  }
+
+  function renderDialogue(focus = true) {
+    narrative.renderDialogue(game.dialogueView(), { focus });
+  }
+
+  function toast(text, kind = 'info') {
+    const t = h('p', { class: `toast k-${kind}` }, text);
+    toasts.append(t);
+    while (toasts.children.length > TOAST_MAX) toasts.firstElementChild.remove();
+    setTimeout(() => t.remove(), TOAST_MS);
+  }
+
+  function applySettings() {
+    const s = settings.get();
+    const prefers = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.toggle('reduce-motion', shouldReduceMotion(s, prefers));
+    root.classList.toggle('big-text', s.bigText);
+    root.classList.toggle('hint-hotspots', s.hintHotspots);
+    if (!s.captions) stage.hideCaption();
+  }
+
+  function openEndCard(c) {
+    if (anyDialogOpen()) {
+      pendingEnd = c;
+      return;
+    }
+    pendingEnd = null;
+    const next = c.next;
+    endCard.replaceChildren(
+      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, 'Akhir potongan Bab 1')),
+      h('p', null, `Kamu menyelesaikan ${c.label}. Kamu sudah mendengar daftar nama itu, dan namamu ada di dalamnya.`),
+      next
+        ? h('p', { class: 'muted' }, `${next.label} belum bisa dimainkan. Potongan ini dibuat untuk menguji fondasi: adegan, dialog, bukti, catatan kasus, dan suara.`)
+        : null,
+      h(
+        'p',
+        { class: 'muted' },
+        `Bukti terkumpul: ${game.evidenceList().length}. Entri catatan kasus: ${game.state.casebook.entries.length}. Kamu boleh terus menjelajah dan memperbaiki kesimpulanmu di Catatan Kasus.`,
+      ),
+      h(
+        'div',
+        { class: 'dlg-actions' },
+        h('button', { type: 'button', class: 'btn btn-primary', onclick: () => endCard.close() }, 'Terus menjelajah'),
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn-quiet',
+            onclick: () => {
+              endCard.close();
+              game.leave();
+            },
+          },
+          'Ke layar judul',
+        ),
+      ),
+    );
+    endCard.showModal();
+  }
+
+  // ---------- Event bus ke tampilan ----------
+  bus.on('game:new', () => {
+    narrative.clearLog();
+    stage.resetSignature();
+    newEvidence = false;
+    newNotes = false;
+    roomChanged = false;
+    showScreen('play');
+  });
+  bus.on('game:loaded', () => {
+    narrative.clearLog();
+    stage.resetSignature();
+    newEvidence = false;
+    newNotes = false;
+    roomChanged = false;
+    showScreen('play');
+  });
+  bus.on('game:stop', () => {
+    narrative.renderDialogue(null);
+    narrative.setBusy(false, false);
+    stage.setHush(false);
+    showTitle();
+  });
+  bus.on('room:enter', (e) => {
+    if (!e.restored) roomChanged = true;
+  });
+  bus.on('state:changed', () => {
+    render();
+    evidence.refresh();
+    casebook.refresh();
+  });
+  bus.on('narrate', (line) => narrative.addLine(line));
+  bus.on('toast', (t) => toast(t.text, t.kind));
+  bus.on('time:changed', () => renderHud());
+  bus.on('objective:changed', () => renderHud());
+  bus.on('busy', (b) => {
+    narrative.setBusy(b.busy, Boolean(b.skippable));
+    render();
+  });
+  bus.on('dialogue:start', () => {
+    render();
+    renderDialogue();
+  });
+  bus.on('dialogue:update', () => renderDialogue());
+  bus.on('dialogue:end', () => {
+    narrative.renderDialogue(null);
+    render();
+    if (lastHotspot) stage.focusHotspot(lastHotspot);
+  });
+  bus.on('evidence:added', () => {
+    if (!evidence.isOpen()) newEvidence = true;
+    renderHud();
+  });
+  bus.on('casebook:entry', () => {
+    if (!casebook.isOpen()) newNotes = true;
+    renderHud();
+  });
+  bus.on('casebook:review', () => {
+    newNotes = true;
+    renderHud();
+  });
+  bus.on('audio:caption', (c) => {
+    if (settings.get().captions && screen === 'play') stage.showCaption(captionLine(c), c.ms);
+  });
+  bus.on('audio:silence', (s) => stage.setHush(s.phase === 'start'));
+  bus.on('chapter:complete', (c) => setTimeout(() => openEndCard(c), 800));
+  bus.on('settings:changed', applySettings);
+
+  // ---------- Dokumen ----------
+  document.addEventListener('k307:save-deleted', refreshTitle);
+  for (const d of dialogs) {
+    d.addEventListener('close', () => {
+      if (pendingEnd && !anyDialogOpen()) openEndCard(pendingEnd);
+      if (screen === 'title') refreshTitle();
+    });
+  }
+
+  const unlock = () => director.unlock();
+  document.addEventListener('pointerdown', unlock, { capture: true });
+  document.addEventListener('keydown', unlock, { capture: true });
+  document.addEventListener('visibilitychange', () => (document.hidden ? director.pause() : director.resume()));
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    const typing = Boolean(t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes(t.type))));
+    const action = shortcutFor(e, { inGame: screen === 'play', typing, modalOpen: anyDialogOpen(), options: narrative.optionCount() });
+    if (!action) return;
+    e.preventDefault();
+    if (action.type === 'panel') (action.id === 'bukti' ? openEvidence : openCasebook)();
+    else if (action.type === 'option') narrative.chooseByIndex(action.index);
+  });
+
+  if (typeof matchMedia === 'function') {
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.addEventListener) mq.addEventListener('change', applySettings);
+  }
+
+  applySettings();
+  showTitle();
+
+  return {
+    // Untuk pemeriksaan otomatis (tools/smoke.mjs): keadaan UI yang bisa dibaca dari luar.
+    debug: () => ({ screen, hasSave: game.hasSave(), roomId: game.state.roomId }),
+  };
+}

@@ -2,8 +2,8 @@
  * Urutan berwaktu Bab 6, Tahap A. Bentuk: lihat story/bab1/sequences.js (tiap langkah { at: ms, do: [efek] }).
  * Waktu langkah yang tersambung ke audio dikunci oleh tes (test/bab6.flow.test.js).
  *
- * Kaset M.W. 5 diputar lewat dialog `dek_putar` (story/bab6/dialogues.js) di tiga dek: meja kerja ruang rekam, dek
- * perekam ruang utilitas, dan pemutar ruang arsip. Urutannya sama di semua dek.
+ * Kaset M.W. 5 diputar lewat dialog `dek_putar` (story/bab6/dialogues.js) di dua dek yang masih berfungsi: meja kerja
+ * ruang rekam dan dek perekam ruang utilitas (pemutar ruang arsip macet). Urutannya sama di kedua dek.
  *
  * putar_m5_asli (hanya jalur `salin`; Nara membawa kaset asli di tasnya)
  *

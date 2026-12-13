@@ -7,7 +7,7 @@
  *   bima_palka    jalur `cari_rekaman`: Bima hidup di poros di bawah palka lantai ruang rekam. Isinya sama dengan bima_lobi6,
  *                 tanpa ajakan turun: palka digembok dari atas dan Nara tidak punya kuncinya (ia belum bisa dibebaskan di
  *                 Tahap A, keputusan 46).
- *   dek_putar     memilih kaset yang diputar di dek (ruang rekam, ruang utilitas, ruang arsip): M.W. 5 asli (hanya jalur
+ *   dek_putar     memilih kaset yang diputar di dek (meja kerja ruang rekam atau dek perekam ruang utilitas; pemutar ruang arsip macet): M.W. 5 asli (hanya jalur
  *                 `salin`), M.W. 5 salinan rusak, kaset SAPAAN MALAM (hanya di ruang utilitas).
  *   hadi_bab6     Pak Hadi di tangga servis sesudah rekaman terakhir didengar: pengakuan soal gerendel dan kunci linen,
  *                 dan satu kali salah sebut "Nona" untuk Bu Ratna.

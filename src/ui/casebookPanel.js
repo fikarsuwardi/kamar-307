@@ -23,6 +23,8 @@ export function createCasebookPanel({ game }) {
   let dirty = false;
   let message = '';
   let accMessage = '';
+  // Pilihan di form tuduhan yang belum berhasil dicatat. Dipertahankan saat tuduhan ditolak supaya pemain tidak memilih ulang.
+  let accDraft = null;
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Isi catatan kasus' });
   const body = h('div', { class: 'tab-body', role: 'tabpanel', tabindex: '-1' });
   const dialog = h(
@@ -78,6 +80,7 @@ export function createCasebookPanel({ game }) {
     dirty = false;
     message = '';
     accMessage = '';
+    accDraft = null;
     render();
   }
 
@@ -88,7 +91,8 @@ export function createCasebookPanel({ game }) {
     const held = game.evidenceList();
     const latest = a.latest;
     const nameOf = (id) => (a.suspects.find((s) => s.id === id) || { name: id }).name;
-    const cited = new Set(latest ? latest.evidence : []);
+    const pickedSuspect = accDraft ? accDraft.suspect : latest ? latest.suspect : '';
+    const cited = new Set(accDraft ? accDraft.evidence : latest ? latest.evidence : []);
     const result = latest
       ? h(
           'div',
@@ -115,13 +119,20 @@ export function createCasebookPanel({ game }) {
           const suspect = fd.get('tersangka');
           const res = game.accuse(m.id, { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) });
           dirty = false;
+          accDraft = res.ok ? null : { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) };
           accMessage = res.ok ? `Tuduhan dicatat: ${nameOf(res.record.suspect)}. Kamu boleh mengubahnya kapan saja.` : accusationReason(res.reason, res.needed || a.minEvidence);
           render();
           const live = body.querySelector('.accusation-form .save-msg');
           if (live) live.textContent = accMessage;
+          // render() menggambar ulang panel; fokus dikembalikan ke tombol supaya keyboard dan pembaca layar tidak kehilangan tempat.
+          const again = body.querySelector('.accusation-form button[type="submit"]');
+          if (again) again.focus();
         },
         oninput: () => {
           dirty = true;
+          const fd = new FormData(form);
+          const suspect = fd.get('tersangka');
+          accDraft = { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) };
         },
       },
       h(
@@ -132,7 +143,7 @@ export function createCasebookPanel({ game }) {
           h(
             'label',
             { class: 'choice' },
-            h('input', { type: 'radio', name: 'tersangka', value: s.id, checked: Boolean(latest && latest.suspect === s.id) }),
+            h('input', { type: 'radio', name: 'tersangka', value: s.id, checked: pickedSuspect === s.id }),
             h('span', null, s.name),
           ),
         ),
@@ -416,6 +427,7 @@ export function createCasebookPanel({ game }) {
       if (initialTab) tab = initialTab;
       dirty = false;
       message = '';
+      accDraft = null;
       render();
       if (!dialog.open) dialog.showModal();
     },

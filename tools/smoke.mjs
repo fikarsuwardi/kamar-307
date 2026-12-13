@@ -2,7 +2,8 @@
 /*
  * Uji asap di peramban sungguhan: Chrome tanpa kepala dengan profil sementara sendiri (bukan profil
  * Chrome siapa pun) dan port debug acak. Server statis kecil dijalankan dari skrip ini. Skrip memainkan
- * potongan Bab 1, Bab 2, Bab 3, Bab 4, dan Bab 5 (sampai kartu akhir Bab 5) lewat klik dan tombol sungguhan, lalu memeriksa:
+ * potongan Bab 1, Bab 2, Bab 3, Bab 4, Bab 5, dan Bab 6 Tahap A (sampai kartu akhir "bagian pertama" Bab 6) lewat klik dan tombol
+ * sungguhan, lalu memeriksa:
  *   - tidak ada galat konsol, pengecualian, atau permintaan jaringan keluar
  *   - alur cerita, bukti, catatan kasus, pengaturan, simpan dan muat
  *   - suara benar-benar dibuat (AudioContext berjalan, kunci_berputar dimainkan) dan semua resep
@@ -20,6 +21,11 @@
  *     tiga percobaan), turun dengan keheningan 3 detik dan napas di belakang, lorong bawah, teka-teki pelat sel (salah, petunjuk
  *     bertingkat, simpan dan muat ulang di tengah teka-teki, benar lewat keyboard), Bima hidup dan pesan "dari Nara" yang palsu,
  *     bukti opsional di arsip, dua keputusan (bawa naik atau cari rekaman), linimasa lima belas peristiwa, kartu akhir Bab 5
+ *     (dengan tombol "Lanjut ke Bab 6")
+ *   - Bab 6 Tahap A: lobi pagi tanpa Dimas, Bima di sofa atau di balik palka (menurut keputusan Bab 5), salinan kaset dari laci kelima,
+ *     rekaman terakhir Maya (keheningan, bisikan Pak Hadi, kunci, suara anak pada salinan rusak), keputusan ingatan, pengakuan Pak Hadi,
+ *     gerendel pintu servis, modem jalur 3, kaset sapaan malam, Bu Ratna dan jalur 3, perbandingan bukti, linimasa, antarmuka tuduhan
+ *     di Catatan Kasus (klik dan keyboard), kartu akhir "Akhir potongan Bab 6 (bagian pertama)"
  *
  * Pakai:  node tools/smoke.mjs            (butuh Google Chrome; lokasi lain: CHROME=/path/ke/chrome)
  *         node tools/smoke.mjs --dari bab3                  mulai dari simpanan sungguhan akhir Bab 2 (test/fixtures), lewati Bab 1 dan 2
@@ -33,6 +39,9 @@
  *         node tools/smoke.mjs --dari bab5 --percaya-dimas --ancam --cari-rekaman   memilih simpanan akhir Bab 4 (jalur percaya, Dimas ancam
  *                                                           atau sabar) dan keputusan Bab 5 (bawaan: bawa Bima naik)
  *         node tools/smoke.mjs --cari-rekaman               di Bab 5 mengambil rekaman lebih dulu (bawaan: membawa Bima naik)
+ *         node tools/smoke.mjs --dari bab6                  mulai dari simpanan sungguhan akhir Bab 5 (test/fixtures), lewati Bab 1 sampai 5
+ *         node tools/smoke.mjs --dari bab6 --cari-rekaman --serahkan   memilih simpanan akhir Bab 5: Bima dibawa naik atau rekaman diambil lebih dulu
+ *                                                           (--cari-rekaman), kaset disalin atau diserahkan di Bab 3 (--serahkan). Bawaan: bawa naik, salin
  * Hasil tangkapan layar: .scratch/smoke/*.png (diabaikan git).
  */
 import { spawn } from 'node:child_process';
@@ -43,6 +52,8 @@ import { join, extname, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { PELAT } from '../data/pelat.js';
+import { content } from '../story/index.js';
+import { BUKTI_INTI, BUKTI_RATNA_MAYA } from '../data/ending.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const OUT = join(ROOT, '.scratch', 'smoke');
@@ -76,6 +87,9 @@ const FIXTURE_BAB5 =
     : ANCAM
       ? 'save-v1-bab4-selesai-dimas.json'
       : 'save-v1-bab4-selesai-dimas-salin.json';
+const DARI_BAB6 = argv.includes('--dari') && argv[argv.indexOf('--dari') + 1] === 'bab6';
+// Simpanan akhir Bab 5 menurut pilihan: (Bima dibawa naik atau rekaman diambil) x (kaset disalin atau diserahkan).
+const FIXTURE_BAB6 = `save-v1-bab5-selesai-${CARI_REKAMAN ? 'rekaman' : 'naik'}-${SERAHKAN ? 'serahkan' : 'salin'}.json`;
 const URUTAN_PAKU = [...PELAT].sort((a, b) => a.urut - b.urut).map((p) => p.id);
 
 const results = [];
@@ -302,7 +316,7 @@ async function main() {
     const installEvents = () =>
       evalJs(`window.__events = []; window.__k307.bus.onAny((t, p) => { if (['audio:played','audio:caption','audio:silence','toast','chapter:complete','evidence:status'].includes(t)) window.__events.push({ t, p }); })`);
 
-    if (!DARI_BAB3 && !DARI_BAB4 && !DARI_BAB5) {
+    if (!DARI_BAB3 && !DARI_BAB4 && !DARI_BAB5 && !DARI_BAB6) {
       // ===== 1. Layar judul =====
       await viewport(1100, 800);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
@@ -604,6 +618,23 @@ async function main() {
       await evalJs(`window.__events.length = 0`);
       await click('dialog[open] .btn-primary', 'Lanjut ke Bab 3');
 
+    } else if (DARI_BAB6) {
+      // Mulai dari simpanan sungguhan akhir Bab 5 (test/fixtures), lewati Bab 1 sampai Bab 5.
+      await viewport(1100, 800);
+      await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
+      await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'layar judul');
+      const raw6 = await readFile(join(ROOT, 'test', 'fixtures', FIXTURE_BAB6), 'utf8');
+      await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw6)})`);
+      await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
+      await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
+      await click('.title-menu .btn', 'Lanjutkan');
+      await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Bab 5');
+      await installEvents();
+      check(await game(`g.pendingChapter()?.n === 6 && g.state.chapter === 5`), `Simpanan ${FIXTURE_BAB6} (direkam sebelum Bab 6 ada) terbaca dan menawarkan Bab 6`);
+      check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bab 6 siap dimulai')`), 'Tujuan HUD menyebut Bab 6 siap dimulai', await evalJs(`document.querySelector('.hud-objective').textContent`));
+      await shot('20-bab5-selesai-dimuat');
+      await evalJs(`window.__events.length = 0`);
+      await click('.hud-actions .hud-btn', 'Lanjut ke Bab 6');
     } else if (DARI_BAB5) {
       // Mulai dari simpanan sungguhan akhir Bab 4 (test/fixtures), lewati Bab 1 sampai Bab 4.
       await viewport(1100, 800);
@@ -656,7 +687,7 @@ async function main() {
       await click('.hud-actions .hud-btn', 'Lanjut ke Bab 3');
     }
 
-    if (!DARI_BAB4 && !DARI_BAB5) {
+    if (!DARI_BAB4 && !DARI_BAB5 && !DARI_BAB6) {
       // ===== 10j. Bab 3: Dinding yang Berbicara =====
       await waitFor(`window.__k307.game.state.chapter === 3`, 'Bab 3 dimulai');
       check((await room()) === 'Kamar 307' && (await game(`g.state.time`)) === '04.02', 'Lanjut ke Bab 3 membawa Nara ke Kamar 307 pukul 04.02');
@@ -807,7 +838,7 @@ async function main() {
     }
 
     // ===== 10k. Bab 4: Tamu yang Tidak Pernah Keluar =====
-    if (!DARI_BAB5) {
+    if (!DARI_BAB5 && !DARI_BAB6) {
     await waitFor(`window.__k307.game.state.chapter === 4`, 'Bab 4 dimulai');
     const ruteDimas = (await game(`g.flag('keputusan_dimas') === 'ancam'`)) ? 'ancam' : 'sabar';
     const salinanBab3 = await game(`g.flag('keputusan_salinan')`);
@@ -1037,6 +1068,7 @@ async function main() {
     }
 
     // ===== 10l. Bab 5: Malam Ketujuh =====
+    if (!DARI_BAB6) {
     await waitFor(`window.__k307.game.state.chapter === 5`, 'Bab 5 dimulai');
     const jalur = (await game(`g.flag('keputusan_percaya')`)) === 'dimas' ? 'dimas' : 'ratna';
     const keputusanBima = CARI_REKAMAN ? 'cari_rekaman' : 'bawa_naik';
@@ -1299,17 +1331,317 @@ async function main() {
     check(await game(`g.flag('tuntas_bab5') === true`), 'Keputusan diambil, pesan terbongkar palsu, kesaksian dipegang, linimasa berurutan: Bab 5 tuntas');
     await shot('95-linimasa-bab5-benar');
 
-    // Kartu akhir Bab 5: Bab 6 belum bisa dimainkan
+    // Kartu akhir Bab 5: Bab 6 sudah bisa dimainkan, dimulai dari tombol di kartu
     check(!(await evalJs(`document.querySelector('#end-title')?.closest('dialog')?.open`)), 'Kartu akhir menunggu sampai Catatan Kasus ditutup');
     await key('Escape');
     await waitFor(`document.querySelector('#end-title')?.closest('dialog')?.open`, 'kartu akhir Bab 5', 6000);
     check(await evalJs(`document.querySelector('#end-title').textContent === 'Akhir potongan Bab 5'`), 'Kartu "Akhir potongan Bab 5" tampil');
-    check(await evalJs(`document.querySelector('dialog[open]').textContent.includes('pintu depan terkunci dari luar') && document.querySelector('dialog[open]').textContent.includes('Bab 6: Check-out belum bisa dimainkan')`), 'Kartu akhir Bab 5 memuat penutup bab dan menyebut Bab 6 belum bisa dimainkan');
-    check(await evalJs(`!${el('dialog[open] .btn', 'Lanjut ke Bab')}`), 'Tidak ada tombol Lanjut ke Bab 6 (belum bisa dimainkan)');
+    check(await evalJs(`document.querySelector('dialog[open]').textContent.includes('pintu depan terkunci dari luar') && document.querySelector('dialog[open]').textContent.includes('Bab 6: Check-out sudah bisa dimainkan')`), 'Kartu akhir Bab 5 memuat penutup bab dan menyebut Bab 6 sudah bisa dimainkan');
+    check(await evalJs(`document.querySelector('dialog[open] .btn-primary')?.textContent === 'Lanjut ke Bab 6' && !document.querySelector('dialog[open]').textContent.includes('belum bisa dimainkan')`), 'Kartu akhir Bab 5 menawarkan "Lanjut ke Bab 6" sebagai tombol utama');
     await shot('96-akhir-bab5');
+    await evalJs(`window.__events.length = 0`);
+    await click('dialog[open] .btn-primary', 'Lanjut ke Bab 6');
+    }
+
+    // ===== 10m. Bab 6: Check-out (Tahap A) =====
+    await waitFor(`window.__k307.game.state.chapter === 6`, 'Bab 6 dimulai');
+    const naik6 = await game(`g.flag('bima_naik') === true`);
+    const salin6 = (await game(`g.flag('keputusan_salinan')`)) === 'salin';
+    const ingatan6 = salin6 ? 'cerita' : 'simpan';
+    console.log(`Rute Bab 6: Bima ${naik6 ? 'di sofa lobi (dibawa naik)' : 'di balik palka (rekaman diambil lebih dulu)'}, kaset ${salin6 ? 'disalin (asli di tas)' : 'diserahkan (hanya salinan rusak)'}, ingatan ${ingatan6}`);
+    check((await room()) === 'Lobi Hotel Aruna' && (await game(`g.state.time`)) === '07.05', 'Lanjut ke Bab 6 membawa Nara ke lobi pukul 07.05');
+    check(await evalJs(`document.querySelector('.hud-chapter').textContent === 'Bab 6: Check-out'`), 'HUD menampilkan "Bab 6: Check-out"');
+    check(await evalJs(`!${el('.hud-actions .hud-btn', 'Lanjut ke Bab')}`), 'Tombol Lanjut hilang setelah Bab 6 dimulai');
+    check((await game(`window.__k307.director.snapshot().chapter`)) === 6, 'Direktur audio berpindah ke ambience Bab 6');
+    await waitFor(`window.__k307.game.busy === false`, 'pembuka Bab 6 selesai', 25000);
+    check(await game(`g.flag('bab6_dimulai') === true && g.objective()?.id === 'o_bima'`), 'Pembuka selesai: tujuan pertama menunjuk Bima');
+    check(await game(`g.roomView().artState.receptionist === false && g.roomView().artState.clock === '03.13' && g.roomView().artState.clockSweep === undefined`), 'Lobi pagi: Dimas pergi, jam dinding masih berhenti di 03.13');
+    check(await evalJs(`document.querySelector('.stage-art svg .clock-sweep') === null`), 'Gambar lobi belum memuat jarum detik jam');
+    await shot('100-bab6-lobi');
+    await hotspot('h_resepsionis');
+    check(await game(`g.dialogue === null && g.log.some((l) => l.text.includes('pergi mencari cara membuka pintu depan dari luar')) && g.state.casebook.entries.some((e) => e.id === 'note:note_dimas_pergi')`), 'Meja resepsi kosong: catatan Dimas terbaca, tidak ada dialog');
+
+    // Berjalan lewat hotspot sungguhan: rute terpendek dari data ruangan, direncanakan ulang dari ruangan tempat Nara berada.
+    const TEPI = new Map();
+    const kumpulTepi = (o, dari, hs) => {
+      if (Array.isArray(o)) return o.forEach((x) => kumpulTepi(x, dari, hs));
+      if (!o || typeof o !== 'object') return;
+      if (typeof o.goto === 'string' && !('lines' in o) && !('options' in o)) {
+        if (!TEPI.has(dari)) TEPI.set(dari, []);
+        TEPI.get(dari).push({ dari, hs, ke: o.goto });
+      }
+      for (const v of Object.values(o)) kumpulTepi(v, dari, hs);
+    };
+    for (const [id, r] of Object.entries(content.rooms)) for (const h of r.hotspots || []) kumpulTepi(h.on, id, h.id);
+    const diam = () => waitFor(`window.__k307.game.busy === false && window.__k307.game.dialogue === null`, 'adegan selesai', 30000);
+    async function pergiKeUi(tujuan) {
+      const ditolak = new Set();
+      for (let putaran = 0; putaran < 40; putaran++) {
+        await diam();
+        const awal = await game(`g.state.roomId`);
+        if (awal === tujuan) return;
+        const antrean = [[awal, null]];
+        const lihat = new Set([awal]);
+        let langkah = null;
+        while (antrean.length && !langkah) {
+          const [ruang, pertama] = antrean.shift();
+          for (const e of TEPI.get(ruang) || []) {
+            if (lihat.has(e.ke) || ditolak.has(`${e.dari}|${e.hs}|${e.ke}`)) continue;
+            lihat.add(e.ke);
+            const p = pertama || e;
+            if (e.ke === tujuan) {
+              langkah = p;
+              break;
+            }
+            antrean.push([e.ke, p]);
+          }
+        }
+        if (!langkah) throw new Error(`pergiKeUi(${tujuan}): tidak ada rute dari ${awal}`);
+        const ada = await evalJs(`Boolean(document.querySelector('[data-id="${langkah.hs}"].hotspot'))`);
+        if (ada) await hotspot(langkah.hs);
+        await diam();
+        const sekarang = await game(`g.state.roomId`);
+        if (!ada || sekarang !== langkah.ke) ditolak.add(`${langkah.dari}|${langkah.hs}|${langkah.ke}`);
+      }
+      throw new Error(`pergiKeUi(${tujuan}): tidak sampai`);
+    }
+    const bukaDialog = async (id) => {
+      await waitFor(`!document.querySelector('.dialogue').hidden`, `dialog ${id}`);
+      check(await game(`g.dialogueView()?.id === '${id}'`), `Dialog ${id} terbuka`);
+    };
+    const punya = (id) => game(`g.state.evidence.found.includes('${id}')`);
+    const statusBukti = (id) => game(`g.state.evidence.status['${id}']`);
+
+    // Bima: di sofa lobi (bawa naik) atau di bawah palka lantai ruang rekam (rekaman diambil lebih dulu).
+    if (naik6) {
+      await pergiKeUi('lobi');
+      check(await game(`g.roomView().artState.bimaSofa === true`), 'Bima duduk di sofa lobi');
+      await hotspot('h_bima_lobi');
+      await bukaDialog('bima_lobi6');
+      if (salin6) {
+        await playDialogue(['kamu bisa bilang kenapa', 'Istirahatlah']);
+      } else {
+        await playDialogue(['kamu bisa bilang kenapa', 'Ayo turun bersama']);
+        await waitFor(`window.__k307.game.state.roomId === 'arsip_bawah' && window.__k307.game.busy === false`, 'turun bersama ke arsip bawah', 30000);
+        check(await game(`g.flag('punya_kunci_laci') === true && g.state.time === '07.20'`), 'Bima mengajak turun bersama: kunci laci kelima di tangan Nara, pukul 07.20');
+        await hotspot('h_lemari_tape');
+        await waitFor(`window.__k307.game.state.roomId === 'lobi' && window.__k307.game.busy === false`, 'naik lagi bersama', 30000);
+        check((await punya('ev_kaset_m5_rusak')) && (await game(`g.state.time === '07.38' && g.flag('bima_hilang') !== true`)), 'Salinan rusak diambil dari laci kelima, Bima ikut naik lagi dan tidak ada yang menghilang');
+      }
+    } else {
+      await evalJs(`window.__events.length = 0`);
+      await pergiKeUi('ruang_rekam');
+      await waitFor(`window.__events.some((e) => e.t === 'audio:caption' && e.p.text.includes('Tiga ketukan'))`, 'tiga ketukan dari bawah lantai', 8000);
+      check(await game(`g.flag('palka_didengar') === true && g.roomView().artState.hatch === true`), 'Tiga ketukan dari bawah lantai, palka bergembok di lantai ruang rekam');
+      await shot('101-palka-ruang-rekam');
+      await hotspot('h_palka_lantai');
+      await bukaDialog('bima_palka');
+      await playDialogue(['kenapa kamu datang', 'membukakan palkanya', 'Aku kembali']);
+      check(await game(`g.flag('palka_dicoba') === true && g.flag('bima_hilang') === true && g.flag('bima_naik') !== true`), 'Palka digembok dari atas: Bima bicara dari bawah dan tidak dibebaskan');
+    }
+    check((await punya('ev_pesan_terakhir_bima')) && (await game(`g.state.casebook.entries.some((e) => e.id === 'note:note_pesan_terakhir')`)), 'Pesan terakhir Bima ("Jangan percaya yang mengaku menyelamatkanmu.") dipegang di kedua jalur');
+
+    // Rekaman terakhir Maya, di meja kerja ruang rekam. Bila ada dua kaset: salinan rusak lebih dulu, lalu yang asli.
+    const kaset6 = [];
+    if (await punya('ev_kaset_m5_rusak')) kaset6.push('salinan rusak');
+    if (salin6) kaset6.push('dari tasmu');
+    await pergiKeUi('ruang_rekam');
+    for (const k of kaset6) {
+      await evalJs(`window.__events.length = 0`);
+      await hotspot('h_meja_kerja');
+      await bukaDialog('dek_putar');
+      await playDialogue([k]);
+      await waitFor(`window.__events.some((e) => e.t === 'audio:silence' && e.p.phase === 'start')`, 'keheningan sebelum rekaman terakhir', 8000);
+      const hening6 = await evalJs(`window.__events.find((e) => e.t === 'audio:silence' && e.p.phase === 'start')?.p`);
+      check(hening6 && hening6.ms >= 2000 && hening6.ms <= 3500, `Keheningan 2 sampai 3,5 detik sebelum rekaman terakhir (${k})`, hening6);
+      await waitFor(`window.__k307.game.busy === false`, `rekaman terakhir selesai (${k})`, 60000);
+      check(await evalJs(`window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_hadi_rekaman' && e.p.played === true) && window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_maya_rekaman' && e.p.played === true)`), `Bisikan Pak Hadi dan suara Maya di rekaman terakhir benar-benar dimainkan (${k})`);
+      if (k === 'salinan rusak') {
+        check(await evalJs(`window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_anak' && e.p.played === true)`), 'Salinan rusak: pita terpotong dan suara anak kecil menyambungnya');
+        check(await game(`g.flag('twist3_tuduhan') === true && g.flag('twist3_pembebasan') !== true`), 'Twist 3 pada salinan rusak terbaca sebagai tuduhan');
+      } else {
+        check(await evalJs(`window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_arya_rekaman' && e.p.played === true) && !window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_anak')`), 'Kaset asli bersambung ("Bukan salahmu. Pulanglah ke ibumu."), tanpa suara anak');
+        check(await game(`g.flag('twist3_pembebasan') === true`), 'Twist 3 pada kaset asli terbaca sebagai pembebasan');
+      }
+      await shot(`102-rekaman-terakhir-${k === 'dari tasmu' ? 'asli' : 'rusak'}`);
+    }
+    check(await game(`g.flag('m5_terputar') === true && g.flag('jam_berdetak') === true && g.state.casebook.entries.some((e) => e.id === 'note:note_kaset_diputar')`), 'Rekaman terakhir terputar: catatan masuk dan jam dinding lobi berdetak lagi');
+    if (kaset6.length === 2) check(await game(`g.flag('m5_banding') === true && g.state.casebook.entries.some((e) => e.id === 'note:note_dua_kaset')`), 'Mendengar kedua kaset memicu perbandingan dua versi');
+
+    // Keputusan ingatan: menceritakan kepada Bima atau menyimpannya.
+    if (naik6) {
+      await pergiKeUi('lobi');
+      check(await game(`g.roomView().artState.clockSweep === true`), 'Lobi: jarum detik jam dinding bergerak lagi');
+      await shot('103-lobi-jam-berdetak');
+      await hotspot('h_bima_lobi');
+      await bukaDialog('bima_lobi6');
+      await playDialogue(['sudah mendengar rekaman terakhir', ingatan6 === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Istirahatlah']);
+    } else {
+      await hotspot('h_palka_lantai');
+      await bukaDialog('bima_palka');
+      await playDialogue(['sudah mendengar rekaman terakhir', ingatan6 === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Aku kembali']);
+    }
+    check(await game(`g.flag('keputusan_ingatan') === '${ingatan6}' && g.state.casebook.entries.some((e) => e.id === 'note:${ingatan6 === 'cerita' ? 'note_ingatan_cerita' : 'note_ingatan_simpan'}')`), `Keputusan ingatan diambil: ${ingatan6}`);
+
+    // Pak Hadi mengaku, lalu gerendel pintu servis.
+    await pergiKeUi('tangga_servis');
+    await hotspot('h_hadi');
+    await bukaDialog('hadi_bab6');
+    await playDialogue(['sudah mendengar rekaman terakhir', 'Apakah Bu Ratna tahu', 'Tidak apa-apa']);
+    check((await game(`g.flag('hadi_mengaku') === true`)) && (await punya('ev_pengakuan_hadi')) && (await punya('ev_ucapan_hadi')), 'Pak Hadi mengaku soal gerendel dan kunci linen, dan satu kali menyebut Bu Ratna "Nona"');
+    await shot('104-hadi-mengaku');
+    await hotspot('h_ke_lorong');
+    await waitFor(`document.querySelector('.stage-title').textContent === 'Lorong Lantai 3'`, 'lorong untuk memeriksa gerendel');
+    await hotspot('h_turun');
+    await waitFor(`document.querySelector('.stage-title').textContent === 'Tangga Servis'`, 'tangga servis lagi');
+    check(await punya('ev_gerendel_servis'), 'Pintu servis lantai 3 diperiksa: gerendel hanya terbuka dari sisi lorong (bukti benda)');
+
+    // Bukti opsional Bab 5 yang melengkapi bukti Ratna-Maya, lalu modem di balik telepon dinding bertanda 3.
+    await pergiKeUi('lorong_bawah');
+    for (const id of ['h_ceruk_a', 'h_ceruk_b']) if (await evalJs(`Boolean(document.querySelector('[data-id="${id}"].hotspot'))`)) await hotspot(id);
+    await pergiKeUi('arsip_bawah');
+    for (const id of ['h_buku_besar', 'h_kotak_foto']) if (await evalJs(`Boolean(document.querySelector('[data-id="${id}"].hotspot'))`)) await hotspot(id);
+    await hotspot('h_telepon_dinding');
+    check((await punya('ev_jalur_tiga')) && (await game(`g.state.casebook.entries.some((e) => e.id === 'note:note_jalur_tiga')`)), 'Modem di balik telepon dinding bertanda 3 ditemukan');
+    await shot('105-modem-jalur-tiga');
+
+    // Kaset sapaan malam di ruang utilitas, lalu Bu Ratna.
+    await pergiKeUi('ruang_utilitas');
+    await evalJs(`window.__events.length = 0`);
+    await hotspot('h_dek_pita');
+    await bukaDialog('dek_putar');
+    await playDialogue(['SAPAAN MALAM']);
+    await waitFor(`window.__k307.game.busy === false`, 'kaset sapaan selesai', 30000);
+    check((await punya('ev_suara_ratna_sekarang')) && (await evalJs(`window.__events.some((e) => e.t === 'audio:played' && e.p.cue === 'suara_ratna_sekarang' && e.p.played === true)`)), 'Kaset sapaan malam diputar: suara Bu Ratna yang sekarang, bukti suara masuk');
+    await pergiKeUi('kantor_ratna');
+    await hotspot('h_ratna');
+    await bukaDialog('ratna_bab6');
+    await playDialogue(['Telepon dinding bertanda 3', 'Tidak apa-apa']);
+    check(await game(`g.flag('ratna_mengaku_jalur3') === true && g.state.casebook.entries.some((e) => e.id === 'note:note_ratna_jalur_tiga')`), 'Bu Ratna mengakui jalur 3 ("supaya Ibu pulang") tanpa menyebut alasan terdalamnya');
+    check(await evalJs(`!document.body.innerText.includes('Ratna adalah Maya') && !document.body.innerText.includes('Maya masih hidup')`), 'Tidak ada teks di layar yang menyatakan siapa Bu Ratna sebenarnya');
+    await shot('106-ratna-jalur-tiga');
+
+    // Panel Bukti: beberapa perbandingan lewat klik sungguhan, sisanya lewat game.compareEvidence.
+    const judul = (id) => content.evidence.find((e) => e.id === id).title;
+    const tautan = (a, b) => {
+      const ea = content.evidence.find((e) => e.id === a);
+      const eb = content.evidence.find((e) => e.id === b);
+      return ((ea.links || []).find((l) => l.to === b) || (eb.links || []).find((l) => l.to === a) || {}).type;
+    };
+    await click('.hud-actions .hud-btn', 'Bukti');
+    await waitFor(`document.querySelector('dialog[open] #ev-title')`, 'panel Bukti Bab 6');
+    check(await evalJs(`[...document.querySelectorAll('.ev-item')].some((i) => i.textContent.includes(${JSON.stringify(judul('ev_pesan_terakhir_bima'))}))`), 'Panel Bukti memuat pesan terakhir Bima');
+    await compareUi(judul('ev_gerendel_servis'), judul('ev_pengakuan_hadi'), tautan('ev_gerendel_servis', 'ev_pengakuan_hadi'));
+    check(await evalJs(`document.querySelector('.compare-result.type-supports') !== null`), 'Gerendel pintu servis menguatkan pengakuan Pak Hadi (perbandingan lewat klik)');
+    if (kaset6.length === 2) {
+      await compareUi(judul('ev_rekaman_terakhir_rusak'), judul('ev_rekaman_terakhir_asli'), 'contradicts');
+      check((await statusBukti('ev_rekaman_terakhir_rusak')) === 'palsu', 'Salinan rusak dibandingkan dengan kaset asli: terbongkar Palsu (telah disunting)');
+      await shot('107-rusak-palsu');
+    }
+    await key('Escape');
+    const heldIds = await game(`g.state.evidence.found`);
+    for (const e of content.evidence) {
+      for (const l of e.links || []) if (heldIds.includes(e.id) && heldIds.includes(l.to)) await game(`g.compareEvidence('${e.id}', '${l.to}')`);
+    }
+    check(await game(`${JSON.stringify(BUKTI_INTI)}.every((id) => g.state.evidence.status[id] === 'terverifikasi')`), 'Delapan bukti inti Terverifikasi (bahan Tahap B)', await game(`${JSON.stringify(BUKTI_INTI)}.map((id) => id + ':' + g.state.evidence.status[id])`));
+    check(await game(`${JSON.stringify(Object.values(BUKTI_RATNA_MAYA))}.every((id) => g.state.evidence.status[id] === 'terverifikasi')`), 'Kelima bukti Ratna-Maya Terverifikasi (bahan Tahap B)', await game(`${JSON.stringify(Object.values(BUKTI_RATNA_MAYA))}.map((id) => id + ':' + g.state.evidence.status[id])`));
+    if (!salin6) check((await statusBukti('ev_rekaman_terakhir_rusak')) === 'terverifikasi', 'Jalur serahkan: salinan rusak lolos sebagai Terverifikasi karena tidak ada pembanding (jebakan yang disengaja)');
+
+    // Linimasa: susun semua peristiwa lewat tombol sungguhan.
+    const clickTlId = async (act, id) => {
+      const r = await evalJs(`(() => { const e = document.querySelector('.tl-item[data-item="${id}"] [data-act="${act}"]'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+      if (!r) throw new Error(`Tombol linimasa tidak ada: ${act} ${id}`);
+      await mouse('mouseMoved', r.x, r.y);
+      await mouse('mousePressed', r.x, r.y);
+      await mouse('mouseReleased', r.x, r.y);
+      await sleep(100);
+    };
+    await key('c');
+    await waitFor(`document.querySelector('dialog[open] #cb-title')`, 'Catatan Kasus untuk linimasa Bab 6');
+    await click('.tab', 'Linimasa');
+    await waitFor(`document.querySelector('.tl-status')`, 'tab Linimasa Bab 6');
+    const baru6 = await evalJs(`[...document.querySelectorAll('ul.tl-list .tl-item')].map((i) => i.dataset.item)`);
+    check(baru6.includes('t_hadi_dipaksa') && baru6.includes('t_nara_membuka_pintu'), 'Dua peristiwa baru Bab 6 menunggu di daftar "Belum ditaruh"', baru6);
+    for (const id of baru6) await clickTlId('tambah', id);
+    const sasaran = content.timeline.filter((t) => true).sort((a, b) => a.order - b.order).map((t) => t.id);
+    for (let i = 0; i < 40; i++) {
+      const urut = await evalJs(`[...document.querySelectorAll('ol.tl-list .tl-item')].map((i) => i.dataset.item)`);
+      const ideal = sasaran.filter((id) => urut.includes(id));
+      const salah = ideal.findIndex((id, k) => urut[k] !== id);
+      if (salah < 0) break;
+      await clickTlId('naik', ideal[salah]);
+      await sleep(30);
+    }
+    check(await evalJs(`document.querySelector('.tl-status').textContent.includes('masuk akal')`), 'Linimasa Bab 6 tersusun dengan tombol (status: masuk akal)', await evalJs(`document.querySelector('.tl-status').textContent`));
+    check(await game(`g.timelineView().total >= 16 && g.timelineView().ordered === true`), 'Linimasa memuat sedikitnya enam belas peristiwa dan berurutan');
+    check(await game(`g.flag('tuntas_bab6') !== true && g.objective()?.id === 'o_tuduh'`), 'Tujuan terakhir Bab 6 Tahap A: tuduh seseorang');
+    await shot('108-linimasa-bab6');
+
+    // Antarmuka tuduhan di Catatan Kasus: klik, keyboard, ubah tuduhan.
+    await click('.tab', 'Pembunuh Maya');
+    await waitFor(`document.querySelector('.accusation-form')`, 'form tuduhan');
+    const form6 = await evalJs(`(() => { const f = document.querySelector('.accusation-form'); return { radios: f.querySelectorAll('input[type=radio]').length, boxes: f.querySelectorAll('input[type=checkbox]').length, legends: [...f.querySelectorAll('legend')].map((l) => l.textContent), button: f.querySelector('button[type=submit]').textContent, live: f.querySelector('[aria-live]')?.getAttribute('aria-live') }; })()`);
+    check(form6.radios === 4 && form6.boxes >= 8 && form6.legends[0] === 'Siapa yang kamu tuduh' && form6.legends[1].startsWith('Bukti yang kamu andalkan (sedikitnya 3)') && form6.button === 'Catat tuduhan' && form6.live === 'polite', 'Form tuduhan: empat tersangka, semua bukti bisa dikutip, tombol "Catat tuduhan", pesan aria-live', form6);
+    check(await evalJs(`document.querySelector('.accusation-result') === null && document.querySelector('.accusation').textContent.includes('Kamu belum menuduh siapa pun')`), 'Sebelum menuduh: "Kamu belum menuduh siapa pun."');
+    await shot('109-tuduhan-kosong');
+    // Tanpa tersangka dan tanpa bukti: ditolak dengan pesan.
+    await click('.accusation-form button[type=submit]');
+    check(await evalJs(`document.querySelector('.accusation-form .save-msg').textContent === 'Pilih satu tersangka dulu.'`), 'Tuduhan tanpa tersangka ditolak dengan pesan', await evalJs(`document.querySelector('.accusation-form .save-msg').textContent`));
+    const pilihTuduh = async (selector) => {
+      const r = await evalJs(`(() => { const i = document.querySelector(${JSON.stringify(selector)}); const e = i.closest('label'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.x + 20, y: b.y + b.height / 2, h: b.height }; })()`);
+      await mouse('mouseMoved', r.x, r.y);
+      await mouse('mousePressed', r.x, r.y);
+      await mouse('mouseReleased', r.x, r.y);
+      await sleep(80);
+      return r.h;
+    };
+    const tinggiPilihan = [];
+    tinggiPilihan.push(await pilihTuduh('.accusation-form input[value="arya"]'));
+    check(await evalJs(`document.querySelector('.accusation-form input[value="arya"]').checked`), 'Radio "Pak Arya" bisa dipilih dengan klik');
+    await pilihTuduh('.accusation-form input[value="ev_buku_tamu"]');
+    // Hanya satu bukti: ditolak.
+    await click('.accusation-form button[type=submit]');
+    check(await evalJs(`document.querySelector('.accusation-form .save-msg').textContent === 'Pilih sedikitnya 3 bukti yang kamu andalkan.'`), 'Tuduhan dengan satu bukti ditolak: sedikitnya tiga', await evalJs(`document.querySelector('.accusation-form .save-msg').textContent`));
+    check(await evalJs(`document.querySelector('.accusation-form input[value="arya"]').checked && document.querySelector('.accusation-form input[value="ev_buku_tamu"]').checked`), 'Pilihan tersangka dan bukti tidak hilang setelah ditolak');
+    await pilihTuduh('.accusation-form input[value="ev_pelat_nama"]');
+    // Bukti ketiga lewat keyboard: fokus ke kotak centang, tekan Spasi.
+    await evalJs(`document.querySelector('.accusation-form input[value="ev_pengakuan_hadi"]').focus()`);
+    await key(' ');
+    check(await evalJs(`document.querySelector('.accusation-form input[value="ev_pengakuan_hadi"]').checked`), 'Kotak centang bisa dipilih dengan keyboard (Spasi)');
+    // Kirim lewat keyboard: fokus ke tombol, tekan Enter.
+    await evalJs(`document.querySelector('.accusation-form button[type=submit]').focus()`);
+    await enter();
+    await waitFor(`document.querySelector('.accusation-result')`, 'hasil tuduhan');
+    const hasil6 = await evalJs(`document.querySelector('.accusation-result').textContent`);
+    check(hasil6.includes('Tuduhanmu: Pak Arya') && hasil6.includes('Kekuatan:') && !/\b(benar|salah|tepat|keliru)\b/i.test(hasil6), 'Hasil tuduhan menyebut tersangka dan kekuatan, tanpa membocorkan benar atau salahnya', hasil6);
+    check(await evalJs(`document.querySelector('.accusation-form button[type=submit]').textContent === 'Ubah tuduhan' && document.querySelector('.accusation-form .save-msg').textContent.startsWith('Tuduhan dicatat: Pak Arya')`), 'Tombol menjadi "Ubah tuduhan" dan pesan aria-live menyebut tuduhan dicatat');
+    check(await game(`g.flag('tuduhan_dibuat') === true && g.state.casebook.accusations.length === 1 && g.state.casebook.accusations[0].suspect === 'arya'`), 'Tuduhan tersimpan di casebook.accusations');
+    check(await evalJs(`document.activeElement?.type === 'submit' && document.activeElement.closest('.accusation-form') !== null`), 'Fokus kembali ke tombol tuduhan sesudah panel digambar ulang (keyboard tidak kehilangan tempat)');
+    await shot('110-tuduhan-dicatat');
+    // Mengubah tuduhan: pindah ke Pak Hadi, lalu kembali.
+    await pilihTuduh('.accusation-form input[value="hadi"]');
+    await click('.accusation-form button[type=submit]');
+    check(await evalJs(`document.querySelector('.accusation-result').textContent.includes('Tuduhanmu: Pak Hadi') && document.querySelector('.accusation').textContent.includes('Riwayat tuduhan')`), 'Tuduhan bisa diubah dan riwayat muncul');
+    await pilihTuduh('.accusation-form input[value="arya"]');
+    await click('.accusation-form button[type=submit]');
+    check(await game(`g.state.casebook.accusations.length === 3 && g.state.casebook.accusations.at(-1).suspect === 'arya'`), 'Tuduhan terakhir yang berlaku: Pak Arya (tiga catatan di riwayat)');
+    check(await game(`g.flag('tuntas_bab6') === true`), 'Semua tujuan terpenuhi: Bab 6 Tahap A tuntas');
+    check(await game(`!g.flag('keputusan_akhir') && !g.flag('ending')`), 'Tidak ada keputusan akhir atau ending yang terpasang');
+
+    // Kartu akhir Bab 6 (bagian pertama): keputusan terakhir belum bisa dimainkan.
+    check(!(await evalJs(`document.querySelector('#end-title')?.closest('dialog')?.open`)), 'Kartu akhir menunggu sampai Catatan Kasus ditutup');
+    await key('Escape');
+    // Chrome headless hanya memproses peristiwa "close" dialog pada bingkai gambar berikutnya. Di keadaan Bab 6 tidak ada
+    // animasi yang berjalan, jadi bingkai itu dipancing dengan tangkapan layar kecil (peramban sungguhan menggambar terus).
+    await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 10 });
+    await waitFor(`document.querySelector('#end-title')?.closest('dialog')?.open`, 'kartu akhir Bab 6', 6000);
+    check(await evalJs(`document.querySelector('#end-title').textContent === 'Akhir potongan Bab 6 (bagian pertama)'`), 'Kartu "Akhir potongan Bab 6 (bagian pertama)" tampil', await evalJs(`document.querySelector('#end-title').textContent`));
+    check(await evalJs(`document.querySelector('dialog[open]').textContent.includes('Keputusan terakhir belum bisa dimainkan')`), 'Kartu akhir menyebut keputusan terakhir belum bisa dimainkan');
+    check(await evalJs(`!${el('dialog[open] .btn', 'Lanjut ke Bab')} && !/Sekarang kamu tahu|Kebenaran Terbuka|Keadilan Pahit|Hotel Menang/.test(document.body.innerText)`), 'Tidak ada tombol Lanjut ke bab berikutnya, tidak ada teks ending atau "Sekarang kamu tahu."');
+    await shot('111-akhir-bab6');
     await click('dialog[open] .btn-primary');
-    check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Potongan Bab 5 selesai') && ${el('.hud-actions .hud-btn', 'Lanjut ke Bab')} === null`), 'HUD setelah Bab 5: "Potongan Bab 5 selesai", tanpa tombol lanjut', await evalJs(`document.querySelector('.hud-objective').textContent`));
-    check(await game(`g.pendingChapter() === null && g.state.chapter === 5`), 'Bab 6 belum bisa dimulai: tidak ada bab tertunda');
+    check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Potongan Bab 6 selesai (bagian pertama)') && ${el('.hud-actions .hud-btn', 'Lanjut ke Bab')} === null`), 'HUD setelah Bab 6: "Potongan Bab 6 selesai (bagian pertama)", tanpa tombol lanjut', await evalJs(`document.querySelector('.hud-objective').textContent`));
+    check(await game(`g.pendingChapter() === null && g.state.chapter === 6`), 'Tidak ada bab tertunda sesudah Bab 6');
 
     // ===== 11. Tata letak 360 piksel =====
     await viewport(360, 740);
@@ -1319,6 +1651,7 @@ async function main() {
     await shot('15-judul-360');
     await click('.title-menu .btn', 'Lanjutkan');
     await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan 360');
+    const bab6 = await game(`g.state.chapter >= 6`);
     for (const [id, name, prep] of [
       ['lobi', 'Lobi (Bab 5: gelap, pintu depan terkunci dari luar)'],
       ['lorong_3', 'Lorong (memanjang, lampu berkedip)'],
@@ -1337,6 +1670,16 @@ async function main() {
       ['pintu_sel', 'Pintu sel ketujuh (Bab 5, terbuka)', `g.state.flags.sel_terbuka = true;`],
       ['sel_bima', 'Sel ketujuh (Bab 5, Bima di ranjang)', `delete g.state.flags.bima_naik; delete g.state.flags.bima_hilang;`],
       ['sel_bima', 'Sel ketujuh (Bab 5, kosong)', `g.state.flags.bima_hilang = true;`],
+      ...(bab6 ? [
+        ['lobi', 'Lobi (Bab 6: Dimas pergi, jam masih berhenti)', `delete g.state.flags.jam_berdetak;`],
+        ['lobi', 'Lobi (Bab 6: jarum detik jam bergerak)', `g.state.flags.jam_berdetak = true;`],
+        ['ruang_rekam', 'Ruang rekam (Bab 6: palka bergembok di lantai)', `g.state.flags.bima_hilang = true;`],
+        ['ruang_rekam', 'Ruang rekam (Bab 6: tanpa palka)', `delete g.state.flags.bima_hilang;`],
+        ['tangga_servis', 'Tangga servis (Bab 6: Pak Hadi mengaku)'],
+        ['arsip_bawah', 'Arsip bawah (Bab 6: modem jalur 3)'],
+        ['kantor_ratna', 'Kantor Bu Ratna (Bab 6)'],
+        ['ruang_utilitas', 'Ruang utilitas (Bab 6: kaset sapaan malam)'],
+      ] : []),
     ]) {
       if (prep) await evalJs(`(() => { const g = window.__k307.game; ${prep} })()`);
       await evalJs(`(() => { const g = window.__k307.game; g.goTo(${JSON.stringify(id)}); })()`);
@@ -1389,10 +1732,33 @@ async function main() {
     check(await evalJs(`document.querySelector('.tl-status').textContent.includes('keliru')`), 'Status linimasa melaporkan urutan keliru setelah ditukar');
     await clickTl('turun', 'Hendra Pratama');
     check(await evalJs(`document.querySelector('.tl-status').textContent.includes('masuk akal')`), 'Tombol Turun mengembalikan urutan yang benar');
+    const hitungTl = () => evalJs(`[document.querySelectorAll('ol.tl-list .tl-item').length, document.querySelectorAll('ul.tl-list .tl-item').length]`);
+    const [taruhSebelum, belumSebelum] = await hitungTl();
     await clickTl('lepas', 'Register mencatat');
-    check(await evalJs(`document.querySelectorAll('ol.tl-list .tl-item').length === 14 && document.querySelectorAll('ul.tl-list .tl-item').length === 1`), 'Tombol Lepas mengembalikan peristiwa ke daftar "Belum ditaruh"', await evalJs(`[document.querySelectorAll('ol.tl-list .tl-item').length, document.querySelectorAll('ul.tl-list .tl-item').length]`));
+    const [taruhSesudah, belumSesudah] = await hitungTl();
+    check(taruhSesudah === taruhSebelum - 1 && belumSesudah === belumSebelum + 1, 'Tombol Lepas mengembalikan peristiwa ke daftar "Belum ditaruh"', [taruhSebelum, belumSebelum, taruhSesudah, belumSesudah]);
     await clickTl('tambah', 'Register mencatat');
     await shot('33-linimasa-360');
+    if (bab6) {
+      // Antarmuka tuduhan di 360 piksel: tanpa gulir samping, tiap pilihan dan tombol minimal 44 piksel.
+      await click('.tab', 'Pembunuh Maya');
+      await waitFor(`document.querySelector('.accusation-form')`, 'form tuduhan 360');
+      const acc360 = await evalJs(`(() => {
+        const dlg = document.querySelector('dialog[open]');
+        const f = dlg.querySelector('.accusation-form');
+        const controls = [...f.querySelectorAll('label.choice'), f.querySelector('button[type=submit]')];
+        return {
+          overflowPage: document.documentElement.scrollWidth > window.innerWidth,
+          overflowDlg: dlg.scrollWidth > dlg.clientWidth + 1,
+          n: controls.length,
+          small: controls.filter((c) => c.getBoundingClientRect().height < 43.5).map((c) => c.textContent.trim().slice(0, 30)),
+          clipped: controls.filter((c) => { const r = c.getBoundingClientRect(); return r.right > window.innerWidth + 0.5 || r.left < -0.5; }).length,
+          tabsInside: [...dlg.querySelectorAll('.tab')].every((t) => { const r = t.getBoundingClientRect(); return r.right <= window.innerWidth && r.left >= 0; }),
+        };
+      })()`);
+      check(!acc360.overflowPage && !acc360.overflowDlg && acc360.n >= 13 && acc360.small.length === 0 && acc360.clipped === 0 && acc360.tabsInside, 'Form tuduhan 360 piksel: tanpa gulir samping, tiap pilihan dan tombol minimal 44 piksel, tab muat', acc360);
+      await shot('34-tuduhan-360');
+    }
     await key('Escape');
 
     // ===== 12. Semua resep sintesis menghasilkan bunyi =====
@@ -1415,7 +1781,7 @@ async function main() {
       return out;
     })()`);
     const silent = synth.filter((s) => s.peak < 0.005 || s.bad > 0 || s.peak > 1.5);
-    check(synth.length === 28 && silent.length === 0, `Semua ${synth.length} resep sintesis menghasilkan bunyi (tidak senyap, tanpa NaN, tidak meledak)`, silent);
+    check(synth.length === 31 && silent.length === 0, `Semua ${synth.length} resep sintesis menghasilkan bunyi (tidak senyap, tanpa NaN, tidak meledak)`, silent);
     await writeFile(join(OUT, 'sintesis.json'), JSON.stringify(synth, null, 1));
 
     // ===== 13. Ringkasan masalah =====

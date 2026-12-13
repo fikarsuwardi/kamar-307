@@ -275,7 +275,7 @@ const ruangRekam = {
       w: 24,
       h: 22,
       on: [
-        // Bab 6: dek ini bisa memutar kaset M.W. 5 (satu dari tiga tempat putar, lihat story/bab6/dialogues.js dek_putar).
+        // Bab 6: dek ini bisa memutar kaset M.W. 5 (satu dari dua tempat putar, lihat story/bab6/dialogues.js dek_putar).
         { when: { all: [{ chapter: { gte: 6 } }, BISA_PUTAR_M5] }, do: [{ say: 'dek_putar' }] },
         {
           when: { chapter: { gte: 6 } },

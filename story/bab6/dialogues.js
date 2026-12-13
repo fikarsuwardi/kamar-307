@@ -35,7 +35,7 @@ function nodeKenapa(next) {
       { who: 'bima', text: 'Tadi aku bilang aku akan bilang semuanya di luar. Aku salah. Pintu itu mungkin tidak akan pernah terbuka, dan kamu pantas mendengarnya sekarang.', when: BIMA_BAWA_NAIK },
       { who: 'bima', text: 'Aku tahu pesan itu bukan darimu. Nomornya nomor lamamu, tetapi kamu tidak pernah menutup pesan dengan satu huruf N seperti anak kecil yang minta dimaafkan.' },
       { who: 'bima', text: 'Aku tetap datang. Bukan karena pesan itu. Karena pesan itu memberiku alasan untuk memastikan satu hal.' },
-      { who: 'bima', text: 'Dua puluh dua tahun kamu tidak pernah mau menyebut hotel ini. Waktu kita kecil, tiap hujan kamu mengigau satu kata, "pintu", lalu bangun dan mencuci tanganmu sampai merah. Aku empat tahun, dan aku ingat semuanya.' },
+      { who: 'bima', text: 'Dua puluh dua tahun kamu tidak pernah mau menyebut hotel ini. Waktu kita kecil, tiap hujan kamu mengigau satu kata, "pintu", lalu bangun dan mencuci tanganmu sampai merah. Bertahun-tahun, Nara. Aku ingat semuanya.' },
       { who: 'bima', text: 'Ibu menyuruh kita tidak pernah menyebut tempat ini lagi. Aku datang untuk tahu apakah kamu masih menyembunyikan sesuatu dari masa kecil kita, Nara, dan apa yang membuatmu begitu.' },
       {
         who: 'narator',
@@ -90,7 +90,7 @@ function nodesIngatan(next) {
     simpan: {
       lines: [
         { who: 'bima', text: 'Baik. Aku tidak akan memaksa.' },
-        { who: 'narator', text: 'Nadanya sama dengan nada waktu kita kecil, waktu ia berhenti bertanya karena sudah tahu kamu tidak akan menjawab. Kamu tidak tahu apakah itu pengertian atau kekecewaan.' },
+        { who: 'narator', text: 'Nadanya sama dengan nada waktu kalian kecil, waktu ia berhenti bertanya karena sudah tahu kamu tidak akan menjawab. Kamu tidak tahu apakah itu pengertian atau kekecewaan.' },
         { who: 'bima', text: 'Hanya satu hal. Apa pun yang kamu simpan, simpan lebih dulu sampai kita keluar dari sini. Di sini setiap rahasia bisa dipakai orang lain.' },
       ],
       next,
@@ -196,7 +196,7 @@ export const bimaPalka = {
       lines: [
         { who: 'narator', text: 'Gembok besar tergantung di kait palka. Bajanya baru, dan lubang kuncinya menghadap ke atas. Kamu tidak punya kuncinya, dan tidak ada yang cukup keras di ruangan ini untuk mematahkannya.' },
         { who: 'bima', text: 'Jangan dobrak. Jangan cari kuncinya sendirian. Yang menutup palka ini tahu kamu di atas, dan ia tidak akan membuatku mati sebelum kamu memutuskan sesuatu.' },
-        { who: 'bima', text: 'Aku baik-baik saja. Ada air, ada makanan hangat dari pintu logam tiap pagi. Aku akan menunggu sampai kamu punya jalan yang benar.' },
+        { who: 'bima', text: 'Aku baik-baik saja. Ada air di sini. Dua minggu di sel, makanan hangat datang dari pintu logam tiap pagi, dan yang membawanya tidak pernah membiarkanku kelaparan. Aku akan menunggu sampai kamu punya jalan yang benar.' },
       ],
       effects: [{ set: 'palka_dicoba' }],
       next: 'tanya',
@@ -282,7 +282,7 @@ export const hadiBab6 = {
       lines: [
         { who: 'hadi', text: 'Saya sudah menunggu dua puluh dua tahun supaya ada yang menanyakannya, Bu. Dan saya berharap yang menanyakannya bukan Ibu.' },
         { who: 'hadi', text: 'Malam itu Pak Arya menahan anak saya di ruang staf. Ia bilang, bukakan jalan ke Kamar 307 tanpa bunyi, atau anak saya tidak pulang. Pintu servis lantai tiga dikunci Nona dari dalam. Saya tidak punya cara membukanya.' },
-        { who: 'hadi', text: 'Waktu itu Ibu belum tidur. Ibu duduk di tangga paviliun, anak linen yang suka mengikuti saya menyiram tanaman. Saya bilang bapak lupa kunci, tolong bukakan gerendelnya dari dalam. Ibu menurut, karena Ibu percaya sama saya.' },
+        { who: 'hadi', text: 'Waktu itu Ibu belum tidur. Ibu duduk di tangga paviliun, anak linen yang suka mengikuti saya menyiram tanaman. Saya bilang bapak lupa kunci, tolong naik lewat tangga depan dan bukakan gerendelnya dari dalam. Anak kecil di tangga depan tidak akan ditanya siapa pun. Ibu menurut, karena Ibu percaya sama saya.' },
         { who: 'hadi', text: 'Lalu saya kasih kunci linen ibu Ibu, dan saya bilang ketuk kamar 307, Nona minta handuk. Saya tahu itu bohong waktu saya mengucapkannya.' },
         { who: 'narator', text: 'Ia tidak menangis. Orang yang sudah dua puluh dua tahun menahan sesuatu kehilangan kemampuan itu.' },
         { who: 'hadi', text: 'Nona berbicara kepada Ibu dengan suara pelan sekali. Saya tidak mendengar kata-katanya, Bu. Saya sudah berbalik. Saya tidak sanggup melihat wajah Ibu waktu pintu itu terbuka.' },

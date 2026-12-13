@@ -4,7 +4,7 @@ Game horor investigasi psikologis di browser. Detektif Nara Prameswari menyelidi
 
 Bukti tidak selalu bisa dipercaya: Nara harus menilai, membandingkan, dan menyusun kebenaran sendiri. Horor dibangun dari suara, ruang kosong, dan perubahan halus. Tidak ada jumpscare visual, tidak ada pertarungan.
 
-**Status**: tahap fondasi. Bab 1 (potongan) bisa dimainkan. Bab 2 sampai 6 baru kerangka. Lihat `docs/roadmap.md`.
+**Status**: tahap fondasi. Bab 1 dan Bab 2 (potongan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 2". Bab 3 sampai 6 baru kerangka. Lihat `docs/roadmap.md`.
 
 Bermain pakai headphone. Audio dibuat langsung di browser dengan Web Audio API, tanpa berkas audio.
 
@@ -29,7 +29,9 @@ node --test                 # semua uji unit dan alur (tanpa browser)
 node tools/smoke.mjs        # uji end-to-end di Chrome headless
 ```
 
-`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
+`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 dan Bab 2 sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 diputar real-time, jadi satu putaran memakan sekitar 5 menit). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
+
+Uji kompatibilitas simpanan memakai dua simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
 
 Memeriksa sintaks semua berkas:
 
@@ -45,7 +47,7 @@ find . \( -name '*.js' -o -name '*.mjs' \) -not -path './.git/*' -not -path './.
 | Tab, Enter, Spasi | Berpindah dan memeriksa lewat keyboard |
 | 1 sampai 9 | Memilih opsi dialog |
 | B | Panel Bukti |
-| C | Catatan Kasus |
+| C | Catatan Kasus (tab Linimasa ada di dalamnya) |
 | Esc | Tutup panel |
 
 ## Struktur folder
@@ -59,7 +61,7 @@ src/
   ui/                 layar, panel, gambar SVG
   styles/main.css
 audio/                peta event, ambience, resep sintesis, mesin dan direktur Web Audio
-story/                kerangka 6 bab dan isi tiap bab (bab1/ sudah lengkap)
+story/                kerangka 6 bab dan isi tiap bab (bab1/ dan bab2/ sudah bisa dimainkan)
 data/                 empat misteri, tokoh, linimasa, tempat standar rilis
 test/                 uji node --test
 tools/smoke.mjs       uji end-to-end Chrome headless

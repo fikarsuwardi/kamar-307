@@ -19,7 +19,7 @@ logika permainan (src/core, tanpa Web Audio)
       |  bus.emit('audio:event', { id })      <- satu-satunya jalan dari cerita ke suara
       v
 audio/director.js  --- membaca audio/events.js (peta id -> langkah) dan audio/ambience.js (data per bab)
-      |  engine.play(cue, opsi) / engine.silence(ms) / engine.startAmbience(profil)
+      |  engine.play(cue, opsi) / engine.silence(ms) / engine.stopSfx(detik) / engine.startAmbience(profil)
       v
 audio/engine.js  --- membangun graf Web Audio, memanggil resep di audio/synth.js
 ```
@@ -49,7 +49,7 @@ Alasan pemisahan ini: logika cerita cukup menyebut `{ audio: 'id' }` pada efek a
 
 `dist` (`dekat`, `sedang`, `jauh`) menggeser volume, lowpass, dan kirim reverb. Keheningan mendadak menurunkan bus suasana dalam 0,15 detik dan mengembalikannya dalam 1,6 detik tanpa bunyi klik.
 
-## Resep suara (21)
+## Resep suara (26)
 
 Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyusun simpul Web Audio dan mengembalikan durasinya.
 
@@ -68,10 +68,15 @@ Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyu
 | `langkah_jauh`, `kayu_berderit`, `gesekan_kursi` | Suara acak dasar |
 | `bisikan_tak_jelas`, `tangis_anak`, `lift_jauh` | Suara yang tidak dijelaskan |
 | `tetes_air`, `pita_mundur`, `nada_putus` | Ruang bawah, rekaman, panggilan terputus |
+| `pita_putar` | Tombol PLAY pemutar kaset: klik, motor naik, lalu desis pita (parameter `bed` = lama desis, 8 detik bawaan, 36 detik di cerita) |
+| `pita_stop` | Tombol STOP (klik berat, roda melambat), atau `potong: true`: pita terputus, satu klik tajam |
+| `suara_arya_rekaman`, `suara_maya_rekaman`, `suara_nara_rekaman` | Tiga suara di dalam rekaman, disintesis dengan formant lalu disaring seperti pita tua (highpass 260 Hz, lowpass 3,3 kHz) |
 
 ### Suara bicara
 
-Suara Maya, anak, dan perempuan memakai **sintesis formant** (`speak()` dan `speechPlan` di `audio/synth.js`, fonem di `audio/phonemes.js`). Hasilnya sengaja tidak jelas seperti rekaman lama, tetapi cukup terbaca. Karena sintesis ini bukan bicara sungguhan, **semua kalimat penting selalu punya teks suara** yang muncul sesuai waktu ucapan. Ini juga aksesibilitas: pemain tuli atau yang mematikan suara tidak kehilangan cerita.
+Suara Maya, anak, perempuan, dan tiga suara di dalam rekaman Bab 2 memakai **sintesis formant** (`speak()` dan `speechPlan` di `audio/synth.js`, fonem di `audio/phonemes.js`). Hasilnya sengaja tidak jelas seperti rekaman lama, tetapi cukup terbaca. Karena sintesis ini bukan bicara sungguhan, **semua kalimat penting selalu punya teks suara** yang muncul sesuai waktu ucapan. Ini juga aksesibilitas: pemain tuli atau yang mematikan suara tidak kehilangan cerita.
+
+Satu langkah peristiwa boleh juga berupa `{ at, stop: detik }`: direktur memanggil `engine.stopSfx(detik)`, yang menurunkan dan melepas semua suara efek yang sedang berjalan (ambience tidak tersentuh). Dipakai saat pemain menekan STOP atau pita terputus. Bila pemain melewati sebuah urutan cerita (`sequence:skipped`), direktur membatalkan semua langkah suara yang belum jalan, memotong suara yang sedang jalan, dan menutup keheningan yang masih berlangsung.
 
 ## Event audio dari brief
 
@@ -80,12 +85,28 @@ Suara Maya, anak, dan perempuan memakai **sintesis formant** (`speak()` dan `spe
 | Nara masuk Kamar 307 | `nara_masuk_307` | Kunci berputar perlahan, dari depan dan dekat |
 | Nara membaca buku tamu | `nara_baca_buku_tamu` | Halaman dibalik di belakang pemain |
 | Nara menemukan kaset | `nara_temukan_kaset` | Mesin ketik dari dalam dinding |
-| Nara memutar rekaman | `nara_putar_rekaman` | Maya berbisik: "Jangan percaya resepsionis." |
+| Nara memutar rekaman | `nara_putar_rekaman` | Pita mulai berputar (desis berlanjut sampai pita dihentikan), lalu Maya berbisik dari dekat kiri: "Jangan percaya resepsionis." |
 | Mendekati ruang bawah tanah | `nara_dekati_bawah_tanah` | Napas berat di belakang |
 | Nara menemukan Bima | `nara_temukan_bima` | Telepon berdering satu kali |
 | Nara menemukan rekaman Nara kecil | `nara_temukan_rekaman_kecil` | Suara anak: "Kamu yang membuka pintu." |
 | Nara hampir keluar | `nara_hampir_keluar` | Semua suara berhenti total (6,5 detik) |
 | Ending | `ending_maya` | Maya: "Sekarang kamu tahu." |
+
+## Bab 2: rekaman pertama, menit demi menit
+
+Urutan `putar_rekaman` (`story/bab2/sequences.js`) adalah satu momen dengan tiga lapis: peristiwa cerita, keheningan, dan suara yang tidak dijelaskan. Waktunya dihitung dari rencana ucapan (`audio/phonemes.js`) dan dikunci oleh `test/bab2.flow.test.js`.
+
+| Detik | Peristiwa | Isi |
+|---|---|---|
+| 0 | `nara_putar_rekaman` | Pita berputar. Maya berbisik "Jangan percaya resepsionis." (selesai sebelum detik 4,2) |
+| 4,2 | `rekaman_percakapan` | Pak Arya dan Maya bergantian lima kali (Arya, Maya, Arya, Maya, Arya), tidak ada yang bicara bersamaan, selesai sebelum detik 23 |
+| 23,1 | `hening_rekaman_berubah` | Keheningan mendadak 2,5 dtk. Ambience mati, **desis pita tetap**, supaya hening terasa seperti di dalam ruangan, bukan error |
+| 25,6 | `rekaman_suara_berubah` | Maya: "Baik, Yah. Aku tidak" lalu, tanpa sambungan, suara yang terdengar seperti suara Nara: "pernah ada di sini." (selesai sebelum detik 30) |
+| 30,2 | akhir urutan | Bukti masuk, dialog keputusan: hentikan pita atau biarkan sampai habis |
+
+Dua akibat keputusan. Hentikan: `pita_dihentikan` (`stopSfx` memotong desis, klik STOP), lalu `pita_berputar_mundur`. Biarkan: `rekaman_lanjutan` (suara seperti Nara dan Maya membisikkan "Jangan percaya resepsionis." tidak serempak, sengaja tumpang tindih), lalu `pita_dipotong` (suara terputus dengan satu klik tajam), lalu `pita_berputar_mundur`. Suara yang berganti itu disebut "seperti suara Nara", bukan suara Nara: Bab 2 sengaja tidak memutuskan apakah ia suara dewasa atau anak kecil, dan tidak menjawab siapa yang menyuntingnya (keputusan 8 dan 13 di `docs/story-bible.md`). Keheningan di sini hanya mematikan ambience (bukan total), sehingga desis pita tetap terdengar.
+
+Suara yang tidak pernah dijelaskan di Bab 2: pita berputar mundur dari balik dinding (`pita_berputar_mundur`, arah `dinding`), padahal pemutar di meja sudah berhenti. Ia terjadi di kedua cabang keputusan dan hanya diberi teks suara netral "[Pita berputar mundur]".
 
 Di Bab 1, "Nara masuk Kamar 307: kunci berputar perlahan" benar-benar terdengar saat pemain memutar kunci di pintu 307 di lorong (diuji di `tools/smoke.mjs`: resep dimainkan, `played: true`, teks suara muncul).
 

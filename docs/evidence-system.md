@@ -1,6 +1,6 @@
 # Kamar 307: Sistem Bukti
 
-Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti Bab 1: `story/bab1/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`.
+Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti: `story/bab1/evidence.js` dan `story/bab2/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`, `test/bab2.flow.test.js`.
 
 ## Prinsip
 
@@ -52,8 +52,9 @@ Hubungan antarbukti ditulis sekali di data (`links` pada salah satu bukti), arah
 | Menandai penting | Tombol bintang di detail bukti | `game.toggleImportant(id)` |
 | Membandingkan dua bukti | Pilih dua di daftar lalu tekan Bandingkan | `game.compareEvidence(a, b)` |
 | Mengubah kesimpulan | Catatan Kasus, bukti yang diandalkan | `game.setConclusion(...)` |
+| Menyusun linimasa | Catatan Kasus (tombol C), tab Linimasa: Tambahkan, Naik, Turun, Lepas | `game.placeOnTimeline`, `moveOnTimeline`, `removeFromTimeline`, `timelineView` |
 
-Aksi yang struktur datanya sudah ada tetapi UI-nya menyusul: **menyusun timeline** (`data/timeline.js`, `game.setTimeline`, `game.checkTimeline`) dan **menuduh tersangka** (`game.accuse`, aturan di `MYSTERIES[].accusation`).
+Aksi yang struktur datanya sudah ada tetapi UI-nya menyusul: **menuduh tersangka** (`game.accuse`, aturan di `MYSTERIES[].accusation`).
 
 ## Catatan Kasus dan bukti
 
@@ -83,6 +84,27 @@ Brief koordinator menyarankan dua sampai empat bukti. Bab 1 memakai **lima**, se
 | Kunci 307 di Papan | Tidak stabil | Mungkin hanya kunci duplikat |
 
 Alur pemain yang membuktikan keempat tingkat (juga diuji di `test/chapter1.flow.test.js`): bandingkan Register dengan Jam Tangan (Register terbongkar Palsu), bandingkan Berkas dengan Jam Tangan, lalu Berkas dengan Kunci 307 (Berkas Terverifikasi).
+
+## Bab 2: enam bukti, jebakan kedua, dan satu kelompok sumber yang sengaja dibagi
+
+| Bukti | Status akhir Bab 2 | Alasan |
+|---|---|---|
+| Buku Tamu Hotel Aruna | Terverifikasi | Didukung berkas polisi dan kertas dari balik lukisan (dua kelompok sumber yang tidak saling mengenal). Bertentangan dengan register: kolom "keluar" Bima kosong di buku tamu |
+| Kertas Sobek dari Balik Lukisan | Tidak stabil | Tulisan mirip Bima, satu kertas, tanpa tanggal. Tepi sobekannya pas dengan halaman buku tamu |
+| Rekaman Pertama: "M.W. 1" | Tidak stabil | Aturan bab: **satu rekaman tunggal tetap Tidak stabil** dan alasan itu tertulis (`unstableReason`). Karena kredibel, dialah yang membongkar transkrip |
+| Suara yang Berganti di Tengah Kalimat | Terkontaminasi | Hanya telinga Nara yang mengenali suara itu sebagai suaranya. Belum ada `clearedBy`: pembersihnya (kaset bersih) menyusul di Bab 3 |
+| Transkrip Rekaman "M.W. 1" | Palsu (setelah dibandingkan) | **Jebakan.** Tampak biasa saat ditemukan di rak. Menulis kalimat Maya selesai dengan "tidak akan bertanya lagi", padahal di pita kalimat itu diselesaikan suara lain |
+| Ujung Pita yang Terpotong | Tidak stabil | Hanya ada bila pemain membiarkan pita berputar sampai habis |
+
+Tiga bukti dari kaset (rekaman, suara berubah, ujung pita) sengaja memakai `source: 'kaset_arsip'`, satu kelompok. Mereka tidak boleh saling memverifikasi: tiga bagian dari satu pita tetap satu sumber. Uji `test/content.test.js` mengunci bahwa satu-satunya kelompok sumber yang dibagi adalah `kaset_arsip` (tiga bukti).
+
+Alur yang diuji di `test/bab2.flow.test.js`: memiliki transkrip dan rekaman saja belum membongkar apa pun. Bandingkan transkrip dengan rekaman (transkrip Palsu, rekaman asli tidak ikut jatuh). Bandingkan buku tamu dengan berkas polisi (masih Tidak stabil, satu pendukung), lalu dengan kertas dari lukisan (Terverifikasi). Buku tamu dengan register menghasilkan pertentangan.
+
+Motif penulis transkrip sengaja belum dijawab. Ia terhubung ke keputusan 8 di `docs/story-bible.md`.
+
+## Linimasa
+
+Data: `data/timeline.js` (tujuh peristiwa, urutan kebenaran di `order`). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2 tuntas bila linimasa lengkap, berurutan, dan berisi paling sedikit lima peristiwa (kondisi `{ timeline: { complete, ordered, min } }`).
 
 ## Menambah bukti baru
 

@@ -4,20 +4,22 @@ Rencana bertahap. Tiap fase punya tujuan, isi, dan kriteria selesai yang bisa di
 
 ## Status saat ini (13 Des 2026)
 
-**Fase 0 (fondasi) selesai. Fase 1 (Bab 1) sebagian: potongan Bab 1 sudah bisa dimainkan.**
+**Fase 0 (fondasi) dan Fase 2 (Bab 2) selesai. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.2.0.
 
 Yang sudah ada:
 
 - Layar judul (Mulai, Lanjutkan bila ada simpanan, Pengaturan).
 - Layar permainan dengan panggung, titik periksa, narasi, dialog bercabang, panel Bukti dan Catatan Kasus.
 - Sistem adegan (ruangan, hotspot, varian menurut progres), dialog, bukti, reliabilitas, perbandingan, Catatan Kasus dengan kesimpulan yang bisa diubah dan riwayat revisi.
-- Struktur data linimasa dan tuduhan (API siap, UI belum).
-- Sistem audio: bus peristiwa, 21 resep sintesis Web Audio, ambience per bab, suara acak bervariasi, suara arah, keheningan mendadak, teks suara.
+- Linimasa: struktur data, API, dan UI (tab Linimasa di Catatan Kasus, tombol Tambahkan, Naik, Turun, Lepas, jalan dengan sentuh dan keyboard sampai 360 piksel). Tuduhan: API siap, UI belum.
+- Sistem audio: bus peristiwa, 26 resep sintesis Web Audio (termasuk tiga suara rekaman berfilter pita tua), ambience per bab, suara acak bervariasi, suara arah, keheningan mendadak, teks suara.
 - Kerangka enam bab. Bab 1 dimainkan penuh (tiga ruangan, lima bukti, satu keputusan, adegan malam pertama, akhir potongan).
+- Bab 2, Tiga Belas Menit, dimainkan penuh: ruang arsip (ruangan keempat), buku tamu dengan tujuh nama dan nama kedelapan Bima, rekaman pertama 30 detik di mana suara Maya berubah menjadi suara yang terdengar seperti suara Nara, satu keputusan (hentikan pita atau biarkan sampai habis), lorong yang memanjang, Dimas yang menghindar, enam bukti baru (satu jebakan transkrip palsu), dan linimasa tujuh peristiwa. Kartu "Akhir potongan Bab 1" kini mengarah ke "Lanjut ke Bab 2", dan Bab 2 berakhir di kartu "Akhir potongan Bab 2" (Bab 3 belum bisa dimainkan).
+- Simpanan versi 1 dari sebelum Bab 2 (tengah Bab 1 dan Bab 1 selesai) tetap bisa dimuat dan diteruskan ke Bab 2 tanpa migrasi. Diuji dengan dua simpanan nyata di `test/fixtures/`.
 - Simpan dan muat (`k307:` di localStorage, berversi), Pengaturan (volume, teks suara, kurangi gerakan, dan lainnya).
-- Uji: `node --test` (77 tes) dan `node tools/smoke.mjs` (63 pemeriksaan di Chrome headless, termasuk teks "null" atau "undefined" yang bocor ke layar).
+- Uji: `node --test` (104 tes) dan `node tools/smoke.mjs` (131 pemeriksaan di Chrome headless sampai akhir Bab 2 dengan klik dan tombol nyata, termasuk linimasa, rekaman 30 detik real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel).
 
-Yang belum: Bab 2 sampai 6, UI linimasa dan tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia, polesan visual, tata letak HP mendatar.
+Yang belum: Bab 3 sampai 6, UI tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2 yang baru), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
 
 ## Fase 0: Fondasi (SELESAI)
 
@@ -43,18 +45,20 @@ Tujuan: Bab 1 menjadi bab yang bisa dipamerkan.
 
 Kriteria selesai: tiga orang yang belum pernah melihat game ini menyelesaikan Bab 1 tanpa bantuan, dan tidak ada yang tersangkut.
 
-## Fase 2: Bab 2, Tiga Belas Menit
+## Fase 2: Bab 2, Tiga Belas Menit (SELESAI, 13 Des 2026)
 
 Tujuan: buku tamu, tujuh nama, nama kedelapan Bima, rekaman pertama.
 
-- Ruangan baru: ruang arsip atau meja resepsionis malam (usulan).
-- Bukti baru: buku tamu, kertas sobek (nomor kamar, jejak Bima), salinan rekaman.
-- Bukti yang saling bertentangan di antara keduanya supaya bab ini menambah jebakan Palsu atau Terkontaminasi lain.
-- Rekaman pertama: suara Maya berubah menjadi suara Nara (sintesis suara).
-- **Antarmuka linimasa** (data dan API sudah ada).
-- Event audio khas: halaman dibalik di belakang pemain, bisikan Maya.
+- Ruangan baru: ruang arsip di balik pintu ARSIP di lobi (terkunci sampai kunci diambil dari laci meja resepsionis).
+- Bukti baru: buku tamu, kertas dari balik lukisan (jejak Bima, 307 > 300), rekaman pertama, suara yang berganti, transkrip rekaman (jebakan), ujung pita (hanya bila pita dibiarkan habis).
+- Bukti yang saling bertentangan: transkrip palsu terbongkar dengan membandingkannya dengan rekaman. Buku tamu Terverifikasi lewat dua sumber (berkas polisi dan kertas lukisan) dan bertentangan dengan register. Rekaman tunggal tetap Tidak stabil.
+- Rekaman pertama: suara Maya berubah menjadi suara yang terdengar seperti suara Nara, disintesis Web Audio (tanpa berkas audio).
+- **Antarmuka linimasa** (tab di Catatan Kasus, tanpa seret).
+- Event audio khas: halaman dibalik di belakang pemain, bisikan Maya, keheningan 2,5 detik sebelum suara berubah, suara pita berputar mundur yang tidak dijelaskan.
 
-Kriteria selesai: aturan bab terpenuhi (penemuan besar, event audio, keputusan, perubahan hotel), uji alur penuh Bab 2 lulus.
+Kriteria selesai (terpenuhi): aturan bab terpenuhi (penemuan besar: buku tamu; event audio; keputusan: hentikan atau biarkan; perubahan hotel: lorong memanjang dan Dimas menghindar), uji alur penuh Bab 2 lulus, dan smoke test memainkan Bab 2 sampai akhir.
+
+Yang sengaja ditunda ke Bab 3: kaset bersih yang akan membersihkan status Terkontaminasi pada "Suara yang Berganti"; kelanjutan flag `pita_macet`, `pita_terpotong`, `nara_goyah`; jawaban keputusan cerita 8 (siapa penyunting kaset) dan 13 (suara Nara dewasa atau anak).
 
 ## Fase 3: Bab 3, Dinding yang Berbicara
 

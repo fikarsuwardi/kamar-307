@@ -73,7 +73,7 @@ Tokoh dan pembicara dalam kode ada di `data/characters.js`.
 
 ## 5. Enam bab
 
-Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 yang bisa dimainkan di tahap fondasi.
+Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 dan Bab 2 yang bisa dimainkan di tahap ini.
 
 | Bab | Judul | Misteri utama | Penemuan besar | Event audio khas | Keputusan pemain | Perubahan nyata |
 |---|---|---|---|---|---|---|
@@ -85,6 +85,24 @@ Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 yang bisa dimainka
 | 6 | Bab 6: Check-out | Maya, Nara, Bima | Rekaman terakhir Maya: Nara kecil di luar pintu | Suara anak: "Kamu yang membuka pintu." Semua suara berhenti. Ending: "Sekarang kamu tahu." | Empat pilihan akhir | Hotel kosong menjelang subuh, wujudnya mengikuti ending |
 
 Setiap bab juga punya satu ambience utama, satu suara acak khas, satu momen keheningan mendadak, dan satu suara yang tidak pernah dijelaskan. Petanya ada di `docs/audio-design.md`.
+
+### Bab 2 yang bisa dimainkan (13 Des 2026)
+
+Isi yang dimainkan di `story/bab2/` dan cabang `chapter >= 2` di `story/bab1/rooms.js`. Kecuali yang tertulis "dari brief", semuanya **usulan, bisa diubah**.
+
+**Alur (urutan bebas dalam batas gating):** Nara turun lagi ke lobi pukul 03.14 sambil menggenggam kertas kuning dari Bab 1. Dimas masih tidak ada, tetapi laci mejanya tidak dikunci: ada kunci arsip (tag ARSIP) dan papan nama cadangan "D. SANTOSO". Pintu kecil ARSIP di dinding sebelah papan kunci terbuka dengan kunci itu. Di ruang arsip: buku tamu, pemutar kaset (kaset "M.W. 1, 13 menit"), dan rak dengan laci bawah (transkrip). Lukisan di lorong ternyata menyimpan kertas sobek Bima. Setelah buku tamu dibaca, Dimas kembali ke mejanya dan menghindar.
+
+- **Penemuan besar:** buku tamu. Tujuh nama dilingkari merah, kolom keluar kosong, tahun 2006 sampai 2023. Nama kedelapan, Bima, ada di halaman paling baru, tanggal 9 bulan ini, baris keempat, belum dilingkari. Satu halaman sesudahnya dirobek belum lama ini.
+- **Event audio khas:** "Nara membaca buku tamu: halaman dibalik di belakangnya" dan "Nara memutar rekaman: Maya berbisik 'Jangan percaya resepsionis.'" (lihat `docs/audio-design.md`). Keheningan 2,5 detik tepat sebelum suara Maya berubah menjadi suara yang terdengar seperti suara Nara.
+- **Keputusan pemain:** `keputusan_rekaman` = `hentikan` (tekan STOP) atau `biarkan` (biarkan pita sampai habis). Hentikan: kaset macet di pemutar (flag `pita_macet`, sisa pita masih di dalam, bisa dipulihkan di Bab 3). Biarkan: pita terputus rapi, tiga belas menit hilang dari ingatan Nara (jam loncat 03.31 ke 03.44), flag `nara_goyah` dan `pita_terpotong`, bukti ujung pita dengan goresan pensil "panah dan huruf B".
+- **Perubahan nyata:** lorong lantai 3 memanjang (pintu 305, 303, 301 di kiri, 304 dan 302 di kanan muncul, flag `lorong_memanjang`) dan Dimas menghindari Nara (`dimas_menghindar`, jawabannya berbeda menurut `keputusan_dimas` dari Bab 1: yang diancam tidak berani menatap, yang dibujuk mengangguk terlalu cepat).
+- **Jejak Bima (bagian 8):** satu kertas sobek di balik lukisan memuat dua jejak sekaligus: pesan "Jangan jawab ketukannya." dan nomor "307 > 300" (300 = pintu utilitas tanpa nomor, yang sudah ditanam di Bab 1). Pita yang terpotong (hanya cabang "biarkan") menanam jejak Bima yang memotong rekaman, untuk Bab 3.
+- **Bukti:** enam bukti dengan reliabilitas berbeda-beda, termasuk satu jebakan (transkrip palsu). Lihat `docs/evidence-system.md`.
+- **Linimasa:** tujuh peristiwa (2004, 2006, 2014, 2023, 21.10, 02.40, 03.13). Bab 2 tuntas bila bukti penting sudah dibandingkan dan linimasa tersusun benar.
+
+**Yang sengaja tidak dijawab di Bab 2** (keputusan 1, 2, 3, dan 8 tetap terbuka): suara yang menyelesaikan kalimat Maya hanya "terdengar seperti suaramu", tidak ada yang menyebut siapa penyunting atau mengapa; transkrip palsu hanya terbongkar sebagai palsu, tanpa penulis atau motif; "resepsionis" di bisikan Maya tidak ditunjuk (bukan Dimas dua puluh dua tahun lalu; catatan Nara sendiri menyebut itu).
+
+**Flag untuk bab berikutnya:** `keputusan_rekaman`, `pita_macet`, `pita_terpotong`, `nara_goyah`, `dimas_menghindar`, `dimas_santoso_ditanya`, `lihat_papan_nama_dimas`, `lorong_memanjang`, `utilitas_300_dilihat`.
 
 ## 6. Tiga twist wajib
 
@@ -110,13 +128,13 @@ Bima aktif meninggalkan jejak sehingga ia terasa hadir sepanjang game. Penempata
 
 | Jejak | Penemuan | Dipasang | Isi |
 |---|---|---|---|
-| Pesan singkat di balik lukisan | Bab 2 | Bab 1: Lukisan kabut di lorong sudah miring | Pesan singkat dengan tulisan tangan Bima: "Jangan jawab ketukannya." |
-| Nomor kamar di kertas sobek | Bab 2 atau 3 | Bab 2: buku tamu | Selembar kertas sobek bertuliskan "307" dan satu nomor lain yang mengarah ke ruang utilitas |
-| Rekaman yang sengaja dipotong | Bab 3 | Bab 2: rekaman pertama | Bima memotong rekaman agar bagian paling berbahaya tidak jatuh ke tangan jaringan, dan meninggalkan petunjuk di titik potongnya |
+| Pesan singkat di balik lukisan | Bab 2 (dimainkan) | Bab 1: Lukisan kabut di lorong sudah miring | Pesan singkat dengan tulisan tangan Bima: "Jangan jawab ketukannya." |
+| Nomor kamar di kertas sobek | Bab 2 (dimainkan, digabung dengan jejak di atas) | Bab 2: buku tamu | Kertas yang sama bertuliskan "307 > 300": nomor yang mengarah ke ruang utilitas. Tepinya pas dengan halaman yang dirobek dari buku tamu |
+| Rekaman yang sengaja dipotong | Bab 2 (benih, hanya bila pita dibiarkan habis) dan Bab 3 | Bab 2: rekaman pertama | Bima memotong rekaman agar bagian paling berbahaya tidak jatuh ke tangan jaringan, dan meninggalkan petunjuk di titik potongnya (di Bab 2: panah dan huruf B dengan pensil) |
 | Kunci cadangan di ruang utilitas | Bab 4 atau 5 | Bab 1: Pintu ruang utilitas dengan gembok baru | Kunci menuju ruang bawah tanah (pasangan kunci cadangan milik Pak Hadi) |
 | Pesan terakhir | Bab 5 atau 6 | Seluruh game | "Jangan percaya yang mengaku menyelamatkanmu." (usulan: menunjuk Bu Ratna, bukan Pak Hadi) |
 
-Bagian "dipasang" memastikan Bab 1 sudah menanam benih kecil: Lukisan kabut dan Pintu ruang utilitas sudah bisa diperiksa dan mencatat flag (`lukisan_miring_dilihat`, `utilitas_dilihat`) untuk dipakai bab berikutnya.
+Bagian "dipasang" memastikan Bab 1 sudah menanam benih kecil: Lukisan kabut dan Pintu ruang utilitas sudah bisa diperiksa dan mencatat flag (`lukisan_miring_dilihat`, `utilitas_dilihat`) untuk dipakai bab berikutnya. Bab 2 memanen dua benih pertama (lukisan dan utilitas) dan menanam benih ketiga (ujung pita).
 
 ## 9. Empat ending
 
@@ -150,11 +168,32 @@ Urutan peristiwa sebenarnya, dari yang paling lama:
 2. **Dua puluh dua tahun lalu, beberapa bulan sebelum malam itu.** Maya, 19 tahun, menemukan buku besar ayahnya. Ia mengubah Kamar 307 menjadi ruang rekam: mikrofon dan kabel di dalam dinding, panel yang menyimpan kaset. Tujuannya mengumpulkan bukti, bukan menjebak siapa pun. Ratna muda, resepsionis, masih informan Arya, mulai berpihak pada Maya.
 3. **Malam kematian Maya, pukul 03.00 sampai 03.13.** Maya merekam 13 menit terakhirnya. Pintu servis di ujung lorong lantai 3 terkunci dari dalam. Pak Hadi, yang anaknya disandera Arya, meminta Nara (9 tahun, tinggal di paviliun staf karena ibunya bekerja di hotel) membukakan pintu itu dengan alasan "bapak lupa bawa kuncinya, tolong dari dalam". Nara membukanya. Arya dan Hadi lewat. Maya membuka pintu 307, melihat Nara di lorong, dan berkata: "Kamu yang membuka pintu itu."
 4. **Setelahnya.** Arya menyingkirkan Maya. Versi resmi: Maya jatuh dari tangga. Ratna mencoba menolong dan gagal (panggilannya ke polisi diputus Arya dari saluran lain). Nara dibawa pergi ibunya dengan uang tutup mulut. Kasetnya disalin, salinan pertama diedit (suara Maya diganti suara Nara kecil) agar siapa pun yang menemukannya mengira Nara terlibat.
-5. **Tahun-tahun berikutnya.** Jaringan memakai teh selamat datang yang dicampur obat. Obat bekerja tepat 13 menit. Pukul 03.13, tim bergerak lewat poros servis di belakang dinding Kamar 307 ke ruang bawah tanah. Tujuh orang hilang dalam dua puluh dua tahun: wartawan, auditor, notaris, polisi, kurir (kakek Dimas), perawat, bekas sopir. Mikrofon di dinding tetap menyala dan merekam persepsi terakhir mereka, bercampur halusinasi akibat obat. Itulah "rekaman yang bisa menipu".
+5. **Tahun-tahun berikutnya.** Jaringan memakai teh selamat datang yang dicampur obat. Obat bekerja tepat 13 menit. Pukul 03.13, tim bergerak lewat poros servis di belakang dinding Kamar 307 ke ruang bawah tanah. Tujuh orang hilang dalam dua puluh dua tahun terakhir: wartawan, auditor, notaris, polisi, kurir (kakek Dimas), perawat, bekas sopir. Nama, umur, dan tahunnya ada di tabel "Tujuh korban" di bawah. Mikrofon di dinding tetap menyala dan merekam persepsi terakhir mereka, bercampur halusinasi akibat obat. Itulah "rekaman yang bisa menipu".
 6. **Dua tahun lalu.** Arya meninggal. Jaringan terus bergerak lewat prosedur tertulis.
 7. **Tiga tahun lalu.** Dimas menulis surat ancaman kepada Arya setelah menemukan nama kakeknya di catatan hotel. Ia melamar kerja sebagai resepsionis malam.
-8. **Tiga minggu sebelum cerita.** Bima mendapat pesan dari nomor lama Nara (usulan: dikirim Bu Ratna), memintanya datang ke Hotel Aruna. Ia check-in di Kamar 307 pada tanggal 9, pukul 21.10. Teh selamat datangnya ditukar Pak Hadi. Bima dipindahkan ke ruang bawah tanah dalam keadaan hidup, dan register hotel ditulis ulang supaya ia tampak check-out pukul 02.40.
+8. **Dua minggu sebelum cerita.** Bima mendapat pesan dari nomor lama Nara (usulan: dikirim Bu Ratna), memintanya datang ke Hotel Aruna. Ia check-in di Kamar 307 pada tanggal 9, pukul 21.10. Teh selamat datangnya ditukar Pak Hadi. Bima dipindahkan ke ruang bawah tanah dalam keadaan hidup, dan register hotel ditulis ulang supaya ia tampak check-out pukul 02.40.
 9. **Hari cerita.** Nara tiba, memaksa Dimas memberikan Kamar 307, dan mendengar daftar nama dibacakan oleh mikrofon dinding yang masih hidup.
+
+### Tujuh korban (usulan, bisa diubah)
+
+Ditulis saat Bab 2 dikerjakan (13 Des 2026), tahun sekarang 2026. Urutan sama dengan buku tamu dan dengan suara yang membacakan daftar di Bab 1, kecuali yang ketujuh. Perannya mengikuti keputusan 10 (wartawan, auditor, notaris, polisi, kurir, perawat, bekas sopir).
+
+| No | Nama | Umur saat hilang | Pekerjaan | Tahun hilang |
+|---|---|---|---|---|
+| 1 | Hendra Pratama | 41 | wartawan | 2006 |
+| 2 | Sulastri | 38 | perawat | 2009 |
+| 3 | Surya Atmadja | 52 | notaris | 2012 |
+| 4 | Wiryo Santoso | 61 | kurir (kakek Dimas, Dimas bernama belakang Santoso) | 2014 |
+| 5 | Lestari Hadiwijaya | 44 | auditor | 2017 |
+| 6 | Bambang Harun | 58 | bekas sopir | 2020 |
+| 7 | Gunawan Setiadi | 49 | polisi | 2023 |
+| 8 (bukan korban jaringan lama) | Bima Prameswari | 26 | wartawan lepas | tanggal 9 bulan ini, masuk 21.10 |
+
+Catatan untuk penulisan bab berikutnya:
+
+- Nama keluarga Dimas ("Santoso") hanya muncul sebagai papan nama cadangan di laci dan dibantah Dimas sebagai "nama yang sangat umum". Bab 2 menanamnya, Bab 4 (surat ancaman) dan Bab 5 membukanya (twist opsional 2).
+- Suara dinding di Bab 1 membacakan enam nama lalu "Nara Prameswari", tidak menyebut Gunawan Setiadi (korban ketujuh). Bab 2 hanya mencatat bahwa nama itu tidak disebut. Alasannya belum diputuskan (keputusan 12).
+- Jarak antarkorban kira-kira tiga tahun. Korban pertama (2006) dua tahun setelah malam kematian Maya (2004).
 
 ## 11. Keputusan yang menunggu Fikar
 
@@ -167,7 +206,9 @@ Semua yang di bawah ini adalah **usulan, bisa diubah**. Tidak ada yang sudah fin
 5. **Apakah ada dari tujuh orang itu yang masih hidup?** Usulan: tidak ada. Bima satu-satunya yang selamat karena Pak Hadi menukar tehnya. Alternatif: satu orang lagi hidup tetapi tidak bisa bicara.
 6. **Apakah Pak Arya benar-benar sudah meninggal?** Usulan: ya, dua tahun lalu. Pengaruhnya hidup lewat Prosedur 03.13. Alternatif: ia masih hidup, tidak sadarkan diri, di ruang tertutup di paviliun.
 7. **Bagaimana syarat tiap ending?** Usulan ada di bagian 9. Pembagian yang paling perlu diputuskan: apakah menghapus rekaman selalu berujung Hotel Menang, dan apakah "mengungkap masa lalunya" tanpa lima bukti petunjuk Ratna-Maya berujung Kebenaran Terbuka atau Hotel Menang.
-8. **Siapa yang menyunting kaset pertama (suara Maya berubah menjadi suara Nara)?** Usulan: orang jaringan yang bekerja untuk Arya, dengan tujuan membuat Nara meragukan dirinya. Alternatif: Maya sendiri, sebagai jebakan untuk menguji apakah seseorang bisa dipercaya.
+8. **Siapa yang menyunting kaset pertama (suara Maya berubah menjadi suara Nara)?** Usulan: orang jaringan yang bekerja untuk Arya, dengan tujuan membuat Nara meragukan dirinya. Alternatif: Maya sendiri, sebagai jebakan untuk menguji apakah seseorang bisa dipercaya. **Bab 2 sudah memainkan rekamannya tetapi tidak menjawab ini**: suara itu hanya "terdengar seperti suaramu", dan transkrip palsu di rak (yang menutup kalimat Maya dengan "tidak akan bertanya lagi") hanya terbongkar sebagai palsu, tanpa penulis atau motif. Bila penyuntingnya orang jaringan, transkrip itu kemungkinan ditulis oleh pihak yang sama untuk menyembunyikan sambungan. Ini perlu diputuskan sebelum Bab 3.
 9. **Bagaimana Dimas dan Bu Ratna diperlakukan di Bab 4 sesuai pilihan Bab 1?** Usulan: pemain yang menekan Dimas di Bab 1 akan mendapat Dimas yang tertutup di Bab 4, sedangkan pemain yang membujuk mendapat Dimas yang membuka surat ancamannya sendiri. Bu Ratna sebaliknya.
-10. **Nama dan latar tujuh korban.** Usulan peran: wartawan, auditor, notaris, polisi, kurir (kakek Dimas), perawat, bekas sopir. Nama lengkap, umur, dan tahun hilang belum ditentukan dan sebaiknya ditulis saat Bab 2 dikerjakan.
+10. **Nama dan latar tujuh korban.** Usulan peran: wartawan, auditor, notaris, polisi, kurir (kakek Dimas), perawat, bekas sopir. **Sudah ditulis sebagai usulan saat Bab 2** (tabel "Tujuh korban" di bagian 10): nama, umur, dan tahun hilang. Tinggal disetujui atau diubah Fikar. Mengubahnya berarti mengubah `story/bab2/` (buku tamu, bukti, linimasa) dan `data/timeline.js`.
 11. **Umur Nara dan Bima saat malam kematian Maya (usulan 9 dan 4 tahun).** Mengubahnya mengubah ingatan Nara dan jalan cerita Bab 6.
+12. **Mengapa suara dinding di Bab 1 hanya membacakan enam dari tujuh nama korban, lalu Nara?** Usulan: Gunawan Setiadi (polisi, 2023) adalah korban yang paling baru dan paling dekat ke Bab 5 ("Malam Ketujuh"): ia dibawa ke ruang bawah tanah dan masih diperlakukan berbeda dari yang lain, sehingga namanya tidak masuk daftar "rekaman yang sudah selesai". Bab 2 hanya mencatat ketidakhadiran namanya sebagai kejanggalan. Alternatif: suara itu mengikuti daftar yang sudah disalin Bima.
+13. **Seperti apa suara "Nara" di rekaman Bab 2: Nara dewasa atau Nara kecil?** Bab 2 sengaja ambigu, teks hanya menyebut "terdengar seperti suaramu". Bila Nara dewasa, rekaman 2004 itu pasti disunting baru-baru ini (petunjuk kuat penyuntingan oleh orang jaringan). Bila Nara kecil (usulan bagian 10, poin 4), penyuntingan terjadi dua puluh dua tahun lalu dan Nara mengenali suaranya sendiri sebagai anak. Perlu diputuskan sebelum Bab 3 menyajikan kaset bersih.

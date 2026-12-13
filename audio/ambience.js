@@ -68,6 +68,9 @@ export const ROOM_MIX = {
   lorong_3: { hujan: 0.45, jam: 0.3, dengung: 1.3 },
   kamar_307: { hujan: 0.7, jam: 0, dengung: 1.6 },
   ruang_arsip: { hujan: 0.2, dengung: 1.4 },
+  // Bab 3: pelat di dinding (telinga hampir menempel ke dinding) dan ruang rekam (kedap, hujan nyaris hilang).
+  pelat_dinding: { hujan: 0.7, jam: 0, dengung: 1.6 },
+  ruang_rekam: { hujan: 0, jam: 0.5, dengung: 1.9 },
 };
 
 /*

@@ -244,7 +244,8 @@ test('suara berganti: Maya, lalu suara yang tidak dijelaskan; tidak ada jawaban 
   assert.equal(steps[1].speaker, 'Suara seperti suara Nara', 'ditulis "seperti", bukan "adalah"');
   const ev = content.evidence.find((e) => e.id === 'ev_suara_berubah');
   assert.ok(ev.taint.reason);
-  assert.equal(ev.taint.clearedBy, undefined, 'belum ada pembersih: terbuka untuk Bab 3');
+  // Bab 3 memasang pembersihnya: hanya salinan master yang dibuat sendiri (keputusan_salinan 'salin').
+  assert.deepEqual(ev.taint.clearedBy, ['ev_kaset_master']);
   assert.equal(ev.nature, undefined);
 });
 
@@ -438,9 +439,9 @@ test('Bab 2 tuntas hanya setelah keputusan, bukti dibandingkan, dan linimasa len
 
   const done = ofType('chapter:complete').filter((c) => c.chapter === 2);
   assert.equal(done.length, 1);
-  assert.deepEqual(done[0].next, { n: 3, label: 'Bab 3: Dinding yang Berbicara', playable: false });
+  assert.deepEqual(done[0].next, { n: 3, label: 'Bab 3: Dinding yang Berbicara', playable: true });
   assert.match(done[0].endText, /Delapan nama/);
-  assert.equal(game.pendingChapter(), null, 'Bab 3 belum bisa dimainkan');
+  assert.equal(game.pendingChapter().n, 3, 'Bab 3 siap dimulai');
   assert.equal(game.objective(), null);
   // Sumber yang meragukan tampil di model linimasa.
   const register = v.placed.find((e) => e.id === 't_bima_keluar_register');

@@ -155,6 +155,36 @@ export const AUDIO_EVENTS = {
     chapter: 3,
     steps: [{ cue: 'ketukan_dinding', dir: 'dinding', dist: 'sedang', gain: 0.7, count: 13, slow: true, caption: '[Tiga belas ketukan lambat di dinding]' }],
   },
+  // Teka-teki pelat: paku benar menahan dengan satu klik kecil, paku salah membuat semuanya melenting kembali.
+  pelat_ditekan: {
+    chapter: 3,
+    steps: [{ cue: 'pita_stop', potong: true, dir: 'dinding', dist: 'dekat', gain: 0.8, caption: '[Klik logam kecil dari dalam pelat]' }],
+  },
+  pelat_melenting: {
+    chapter: 3,
+    steps: [{ cue: 'pita_stop', pitch: 1.7, dir: 'dinding', dist: 'dekat', gain: 0.7, caption: '[Semua paku melenting kembali dengan bunyi logam]' }],
+  },
+  dinding_bergeser: {
+    chapter: 3,
+    steps: [{ cue: 'dinding_bergeser', dir: 'dinding', dist: 'sedang', gain: 0.9, caption: '[Dinding bergeser pelan dan berat]' }],
+  },
+  // Bu Ratna: dua ketukan sopan, lalu langkah dan kunci yang menjauh di lorong.
+  ratna_mengetuk: {
+    chapter: 3,
+    steps: [{ cue: 'ketukan_pintu', count: 2, dir: 'depan', dist: 'dekat', gain: 0.7, caption: '[Dua ketukan sopan di pintu kamar]' }],
+  },
+  ratna_pergi: {
+    chapter: 3,
+    steps: [{ cue: 'langkah_jauh', count: 7, light: true, dir: 'depan', dist: 'sedang', gain: 0.6, caption: '[Langkah menjauh di lorong, kunci berdenting]' }],
+  },
+  // Nara menyalin master M.W. 1: desis pita selama sekitar sembilan detik, Maya menjawab ayahnya dengan suaranya sendiri.
+  nara_salin_master: {
+    chapter: 3,
+    steps: [
+      { cue: 'pita_putar', dir: 'dekat', dist: 'dekat', gain: 0.7, bed: 9, caption: '[Dua dek berputar, pita berdesis]' },
+      { at: 900, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.9, phrases: ['Baik, Yah. Aku tidak akan menyentuhnya lagi.'], speaker: 'Maya, di master M.W. 1' },
+    ],
+  },
 
   // ----- Bab 4: Tamu yang Tidak Pernah Keluar -----
   panggilan_terputus: {

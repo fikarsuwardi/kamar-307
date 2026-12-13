@@ -92,7 +92,7 @@ Alur pemain yang membuktikan keempat tingkat (juga diuji di `test/chapter1.flow.
 | Buku Tamu Hotel Aruna | Terverifikasi | Didukung berkas polisi dan kertas dari balik lukisan (dua kelompok sumber yang tidak saling mengenal). Bertentangan dengan register: kolom "keluar" Bima kosong di buku tamu |
 | Kertas Sobek dari Balik Lukisan | Tidak stabil | Tulisan mirip Bima, satu kertas, tanpa tanggal. Tepi sobekannya pas dengan halaman buku tamu |
 | Rekaman Pertama: "M.W. 1" | Tidak stabil | Aturan bab: **satu rekaman tunggal tetap Tidak stabil** dan alasan itu tertulis (`unstableReason`). Karena kredibel, dialah yang membongkar transkrip |
-| Suara yang Berganti di Tengah Kalimat | Terkontaminasi | Hanya telinga Nara yang mengenali suara itu sebagai suaranya. Belum ada `clearedBy`: pembersihnya (kaset bersih) menyusul di Bab 3 |
+| Suara yang Berganti di Tengah Kalimat | Terkontaminasi | Hanya telinga Nara yang mengenali suara itu sebagai suaranya. `clearedBy: ['ev_kaset_master']` (Bab 3): bersih begitu pemain **memegang** kaset master hasil salinannya (hanya bila memilih menyalin). Bila kaset diserahkan ke Bu Ratna, status tetap Terkontaminasi |
 | Transkrip Rekaman "M.W. 1" | Palsu (setelah dibandingkan) | **Jebakan.** Tampak biasa saat ditemukan di rak. Menulis kalimat Maya selesai dengan "tidak akan bertanya lagi", padahal di pita kalimat itu diselesaikan suara lain |
 | Ujung Pita yang Terpotong | Tidak stabil | Hanya ada bila pemain membiarkan pita berputar sampai habis |
 
@@ -102,9 +102,28 @@ Alur yang diuji di `test/bab2.flow.test.js`: memiliki transkrip dan rekaman saja
 
 Motif penulis transkrip sengaja belum dijawab. Ia terhubung ke keputusan 8 di `docs/story-bible.md`.
 
+## Bab 3: delapan bukti, jebakan berita acara, dan pembersih kontaminasi
+
+Sumber setiap bukti Bab 3 unik (tidak ada kelompok sumber yang dibagi), jadi dua bukti hanya saling memverifikasi bila memang dua sumber berbeda.
+
+| Bukti | Status akhir (alur uji) | Alasan |
+|---|---|---|
+| Pelat Tujuh Nama di Dinding | Tidak stabil | Satu benda. Mendukung buku tamu (sumber ketiga untuk tujuh nama), tetapi dirinya sendiri belum didukung apa pun |
+| Ruang Rekam di Balik Dinding Kamar 307 | **Terverifikasi** (Twist 1) | Didukung buku catatan Maya dan foto, dua sumber terpisah. Berita acara palsu juga tampak mendukung, tetapi tidak dihitung setelah dibongkar |
+| Buku Catatan Maya | Tidak stabil | Tulisan tangan satu orang. Mendukung rekaman pertama dan bertentangan dengan berita acara 1998 (jebakan terbongkar lewat dia) |
+| Foto: Maya dan Anak Berkepang Dua | Tidak stabil | Satu foto lama. Mendukung buku catatan |
+| Kaset yang Sengaja Dihapus | Tidak stabil | Hanya labelnya yang terbaca ("Jangan biarkan Nara tahu."), pitanya kosong. Mendukung "Suara yang Berganti" |
+| Potongan Pita dan Penyambung | Tidak stabil | Goresan panah dan huruf B sama dengan ujung pita Bab 2 (bila ada). Satu benda |
+| Berita Acara Pemasangan Peralatan Keamanan, 1998 | **Palsu** (setelah dibandingkan) | **Jebakan.** Berkop hotel dan tampak resmi, menyebut manajemen yang memasang peralatan. Bertentangan dengan buku catatan Maya (Januari 2004, Maya sendiri yang memasangnya) |
+| Kaset Master M.W. 1 (Salinanmu) | Tidak stabil | Hanya ada bila memilih menyalin. Mendukung rekaman pertama dan "Suara yang Berganti". Master berbeda dari rekaman arsip: Maya menutup kalimatnya dengan suaranya sendiri, tanpa menjawab siapa penyunting arsip |
+
+Mekanisme jebakan yang diuji di `test/bab3.flow.test.js`: berita acara ikut menjadi pendukung ruang rekam sebelum dibongkar, jadi ruang rekam bisa tampak Terverifikasi dengan dukungan palsu. Setelah berita acara dibandingkan dengan buku catatan dan terbongkar Palsu, dukungannya tidak dihitung lagi dan ruang rekam turun menjadi Tidak stabil sampai foto ikut dibandingkan (dua sumber nyata).
+
+Pembersih kontaminasi: `ev_suara_berubah` (Terkontaminasi sejak Bab 2) memiliki `clearedBy: ['ev_kaset_master']`. Aturan mesin: kontaminasi hilang segera setelah bukti pembersih **dipegang**, bukan setelah dibandingkan. Setelah bersih, bukti itu bisa Terverifikasi lewat dua sumber (kaset master dan kaset terhapus). Bab 3 tidak menjawab siapa yang menyunting kaset arsip (keputusan 8) dan tidak menjawab suara Nara dewasa atau kecil (keputusan 13).
+
 ## Linimasa
 
-Data: `data/timeline.js` (tujuh peristiwa, urutan kebenaran di `order`). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2 tuntas bila linimasa lengkap, berurutan, dan berisi paling sedikit lima peristiwa (kondisi `{ timeline: { complete, ordered, min } }`).
+Data: `data/timeline.js` (delapan peristiwa, urutan kebenaran di `order`; peristiwa kedelapan, Maya mulai membangun ruang rekam, Januari 2004, dibuka oleh buku catatan Maya di Bab 3 dan ditaruh paling awal). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2 dan Bab 3 tuntas bila linimasa lengkap, berurutan, dan berisi paling sedikit lima peristiwa (kondisi `{ timeline: { complete, ordered, min } }`).
 
 ## Menambah bukti baru
 

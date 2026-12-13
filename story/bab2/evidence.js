@@ -6,8 +6,10 @@
  *   ev_kertas_lukisan      jejak Bima; Tidak stabil (satu kertas, satu pendukung)
  *   ev_rekaman_pertama     Tidak stabil dengan alasan tertulis: satu pita, tidak ada salinan kedua. Kredibel,
  *                          jadi dialah yang membongkar transkrip palsu
- *   ev_suara_berubah       Terkontaminasi: hanya telinga Nara yang mengenali suaranya. Belum ada `clearedBy`;
- *                          dipasang di Bab 3 bila kaset bersih ditemukan (lihat docs/story-bible.md)
+ *   ev_suara_berubah       Terkontaminasi: hanya telinga Nara yang mengenali suaranya. `clearedBy` (dipasang di
+ *                          Bab 3): ev_kaset_master, salinan master M.W. 1 yang hanya didapat bila Nara menyalin
+ *                          sendiri (keputusan_salinan 'salin'). Siapa yang menyunting pita arsip tetap terbuka
+ *                          (keputusan 8 di docs/story-bible.md)
  *   ev_transkrip_rekaman   JEBAKAN: Palsu setelah dibandingkan dengan rekaman. Siapa yang menulisnya dan mengapa
  *                          sengaja dibiarkan terbuka (keputusan 8 di story-bible)
  *   ev_ujung_pita          hanya bila pita dibiarkan sampai habis; jejak Bima (pita dipotong rapi)
@@ -90,6 +92,7 @@ export const bab2Evidence = [
     taint: {
       reason:
         'Hanya kamu yang mengenali suara itu sebagai suaramu sendiri, dan kamu mendengarnya dengan rasa takut yang sudah penuh. Bisa jadi pita ini disunting, bisa jadi telingamu yang keliru. Sampai ada pembanding dari luar dirimu, bukti ini tidak bisa dipegang.',
+      clearedBy: ['ev_kaset_master'],
     },
   },
   {

@@ -16,7 +16,7 @@ import {
 import { STATUS } from '../src/core/evidence.js';
 import { content } from '../story/index.js';
 import { makeGame } from './_helpers.js';
-import { ART_IDS } from '../src/ui/art.js';
+import { ART_IDS, renderArt } from '../src/ui/art.js';
 
 test('setiap status bukti punya kelas tampilan, dan teks selalu menyertai warna', () => {
   for (const s of Object.values(STATUS)) assert.ok(STATUS_CLASS[s], s);
@@ -96,4 +96,34 @@ test('pintasan keyboard: B bukti, C catatan, angka memilih opsi, mati saat menge
   assert.equal(shortcutFor({ key: 'b' }, { ...ctx, modalOpen: true }), null);
   assert.equal(shortcutFor({ key: 'b' }, { ...ctx, inGame: false }), null);
   assert.equal(shortcutFor({ key: '1' }, { ...ctx, options: 0 }), null);
+});
+
+test('gambar SVG semua ruangan: tiap keadaan varian tergambar tanpa atribut style, NaN, undefined, atau tanda hubung panjang', () => {
+  const dashes = [String.fromCharCode(0x2014), String.fromCharCode(0x2013)];
+  const states = {};
+  for (const room of Object.values(content.rooms)) {
+    const list = [{}, ...(room.variants || []).map((v) => v.state)];
+    // keadaan gabungan semua varian (yang bisa terjadi bersamaan di akhir cerita)
+    list.push(Object.assign({}, ...list));
+    states[room.id] = { art: room.art, list };
+  }
+  states.pelat_dinding.list.push(...[0, 1, 4, 7].map((pressed) => ({ pressed })));
+  for (const [id, { art, list }] of Object.entries(states)) {
+    for (const st of list) {
+      const svg = renderArt(art, st);
+      assert.match(svg, /^<svg /, `${id}`);
+      assert.doesNotMatch(svg, /\sstyle=|NaN|undefined|null/, `${id} ${JSON.stringify(st)}`);
+      for (const d of dashes) assert.equal(svg.includes(d), false, `${id} mengandung tanda hubung panjang`);
+      assert.match(svg, /aria-label="[^"]{20,}"/, `${id} punya teks alternatif`);
+    }
+  }
+  // Bab 3: pelat menampilkan ketujuh nama, dan paku yang sudah ditekan terlihat berbeda.
+  const dua = renderArt('pelat_dinding', { pressed: 2 });
+  for (const nama of ['Hendra', 'Sulastri', 'Surya', 'Wiryo', 'Lestari', 'Bambang', 'Gunawan']) assert.ok(dua.includes(`>${nama}<`), nama);
+  assert.notEqual(dua, renderArt('pelat_dinding', { pressed: 3 }));
+  assert.notEqual(renderArt('kamar_307', { wallTorn: true }), renderArt('kamar_307', { wallTorn: true, plateFound: true }));
+  assert.notEqual(renderArt('kamar_307', { plateFound: true }), renderArt('kamar_307', { plateFound: true, wallOpen: true }));
+  assert.ok(renderArt('lorong_3', { flicker: true, flickerHard: true }).includes('flick-hard'));
+  assert.equal(renderArt('lorong_3', { flicker: true }).includes('flick-hard'), false);
+  assert.notEqual(renderArt('ruang_rekam', {}), renderArt('ruang_rekam', { rackEmpty: true }));
 });

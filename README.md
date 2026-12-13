@@ -4,7 +4,7 @@ Game horor investigasi psikologis di browser. Detektif Nara Prameswari menyelidi
 
 Bukti tidak selalu bisa dipercaya: Nara harus menilai, membandingkan, dan menyusun kebenaran sendiri. Horor dibangun dari suara, ruang kosong, dan perubahan halus. Tidak ada jumpscare visual, tidak ada pertarungan.
 
-**Status**: tahap fondasi. Bab 1 dan Bab 2 (potongan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 2". Bab 3 sampai 6 baru kerangka. Lihat `docs/roadmap.md`.
+**Status**: tahap fondasi. Bab 1 sampai Bab 3 (potongan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 3". Bab 4 sampai 6 baru kerangka. Lihat `docs/roadmap.md`.
 
 Bermain pakai headphone. Audio dibuat langsung di browser dengan Web Audio API, tanpa berkas audio.
 
@@ -27,11 +27,12 @@ Butuh Node 20 atau lebih baru (dikembangkan di Node 22).
 ```sh
 node --test                 # semua uji unit dan alur (tanpa browser)
 node tools/smoke.mjs        # uji end-to-end di Chrome headless
+node tools/smoke.mjs --dari bab3   # lewati Bab 1 dan 2: mulai dari simpanan akhir Bab 2 (tambah --biarkan atau --serahkan untuk jalur lain)
 ```
 
-`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 dan Bab 2 sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 diputar real-time, jadi satu putaran memakan sekitar 5 menit). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
+`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1, Bab 2, dan Bab 3 sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 diputar real-time, jadi satu putaran penuh memakan sekitar 10 menit; mode `--dari bab3` sekitar 2 menit). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
 
-Uji kompatibilitas simpanan memakai dua simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
+Uji kompatibilitas simpanan memakai lima simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2 dan sebelum Bab 3). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
 
 Memeriksa sintaks semua berkas:
 

@@ -7,14 +7,25 @@
  *          peristiwa ditandai tidak andal (tetap boleh disusun).
  * label memuat waktunya, supaya urutan bisa disimpulkan dari bacaan.
  *
+ * Bab 3 menambah satu peristiwa di awal (t_maya_bangun, dibuka oleh buku catatan Maya); urutan lainnya bergeser satu.
+ *
  * Tahun-tahun di sini mengikuti usulan di docs/story-bible.md (bagian 10 dan 11): usulan, bisa diubah.
  */
 export const TIMELINE = [
   {
+    id: 't_maya_bangun',
+    label: 'Maya membangun ruang rekam di balik dinding Kamar 307, sendirian dan tanpa sepengetahuan ayahnya (Januari 2004, sebelum kaset pertamanya).',
+    at: 'Januari 2004',
+    order: 1,
+    requires: ['ev_catatan_maya'],
+    source: 'ev_catatan_maya',
+    mystery: 'maya',
+  },
+  {
     id: 't_maya_rekam',
     label: 'Maya merekam percakapannya dengan Pak Arya di Kamar 307 (tahun 2004, dua puluh dua tahun lalu).',
     at: '2004',
-    order: 1,
+    order: 2,
     requires: ['ev_rekaman_pertama'],
     source: 'ev_rekaman_pertama',
     mystery: 'maya',
@@ -23,7 +34,7 @@ export const TIMELINE = [
     id: 't_hilang_pertama',
     label: 'Hendra Pratama, wartawan, check-in di Kamar 307 dan tidak pernah check-out (tahun 2006).',
     at: '2006',
-    order: 2,
+    order: 3,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
@@ -32,7 +43,7 @@ export const TIMELINE = [
     id: 't_hilang_wiryo',
     label: 'Wiryo Kusnadi, kurir, check-in di Kamar 307 dan tidak pernah check-out (tahun 2014).',
     at: '2014',
-    order: 3,
+    order: 4,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
@@ -41,7 +52,7 @@ export const TIMELINE = [
     id: 't_hilang_ketujuh',
     label: 'Gunawan Setiadi, polisi, check-in di Kamar 307 dan tidak pernah check-out (tahun 2023).',
     at: '2023',
-    order: 4,
+    order: 5,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
@@ -50,7 +61,7 @@ export const TIMELINE = [
     id: 't_bima_masuk',
     label: 'Bima check-in di Kamar 307 (tanggal 9, pukul 21.10).',
     at: '21.10',
-    order: 5,
+    order: 6,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
     mystery: 'bima',
@@ -59,7 +70,7 @@ export const TIMELINE = [
     id: 't_bima_keluar_register',
     label: 'Register mencatat Bima check-out pukul 02.40 (dini hari, tanggal 10).',
     at: '02.40',
-    order: 6,
+    order: 7,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
     mystery: 'bima',
@@ -68,7 +79,7 @@ export const TIMELINE = [
     id: 't_jam_berhenti',
     label: 'Jam tangan Bima berhenti di dalam kamar pukul 03.13 (dini hari, tanggal 10).',
     at: '03.13',
-    order: 7,
+    order: 8,
     requires: ['ev_jam_bima'],
     source: 'ev_jam_bima',
     mystery: 'bima',

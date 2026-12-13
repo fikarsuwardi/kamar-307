@@ -35,7 +35,7 @@ test('validator benar-benar menangkap kerusakan (bukan lolos karena longgar)', (
   assert.match(msg, /em dash atau en dash/);
 });
 
-test('enam bab: judul bertitik dua, Bab 1 dan 2 yang bisa dimainkan, tiap bab punya empat unsur wajib', () => {
+test('enam bab: judul bertitik dua, Bab 1 sampai 3 yang bisa dimainkan, tiap bab punya empat unsur wajib', () => {
   assert.equal(content.chapters.length, 6);
   assert.deepEqual(content.chapters.map((c) => c.label), [
     'Bab 1: Check-in',
@@ -45,7 +45,7 @@ test('enam bab: judul bertitik dua, Bab 1 dan 2 yang bisa dimainkan, tiap bab pu
     'Bab 5: Malam Ketujuh',
     'Bab 6: Check-out',
   ]);
-  assert.deepEqual(content.chapters.map((c) => c.playable), [true, true, false, false, false, false]);
+  assert.deepEqual(content.chapters.map((c) => c.playable), [true, true, true, false, false, false]);
   const ids = new Set(MYSTERIES.map((m) => m.id));
   for (const c of content.chapters) {
     assert.ok(c.mystery.length >= 1 && c.mystery.every((m) => ids.has(m)), `Bab ${c.n} mengarah ke misteri`);

@@ -4,7 +4,7 @@ Rencana bertahap. Tiap fase punya tujuan, isi, dan kriteria selesai yang bisa di
 
 ## Status saat ini (13 Des 2026)
 
-**Fase 0 (fondasi) dan Fase 2 (Bab 2) selesai. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.2.0.
+**Fase 0 (fondasi), Fase 2 (Bab 2), dan Fase 3 (Bab 3) selesai. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.3.0.
 
 Yang sudah ada:
 
@@ -12,14 +12,15 @@ Yang sudah ada:
 - Layar permainan dengan panggung, titik periksa, narasi, dialog bercabang, panel Bukti dan Catatan Kasus.
 - Sistem adegan (ruangan, hotspot, varian menurut progres), dialog, bukti, reliabilitas, perbandingan, Catatan Kasus dengan kesimpulan yang bisa diubah dan riwayat revisi.
 - Linimasa: struktur data, API, dan UI (tab Linimasa di Catatan Kasus, tombol Tambahkan, Naik, Turun, Lepas, jalan dengan sentuh dan keyboard sampai 360 piksel). Tuduhan: API siap, UI belum.
-- Sistem audio: bus peristiwa, 26 resep sintesis Web Audio (termasuk tiga suara rekaman berfilter pita tua), ambience per bab, suara acak bervariasi, suara arah, keheningan mendadak, teks suara.
+- Sistem audio: bus peristiwa, 27 resep sintesis Web Audio (termasuk tiga suara rekaman berfilter pita tua), ambience per bab, suara acak bervariasi, suara arah, keheningan mendadak, teks suara.
 - Kerangka enam bab. Bab 1 dimainkan penuh (tiga ruangan, lima bukti, satu keputusan, adegan malam pertama, akhir potongan).
 - Bab 2, Tiga Belas Menit, dimainkan penuh: ruang arsip (ruangan keempat), buku tamu dengan tujuh nama dan nama kedelapan Bima, rekaman pertama 30 detik di mana suara Maya berubah menjadi suara yang terdengar seperti suara Nara, satu keputusan (hentikan pita atau biarkan sampai habis), lorong yang memanjang, Dimas yang menghindar, enam bukti baru (satu jebakan transkrip palsu), dan linimasa tujuh peristiwa. Kartu "Akhir potongan Bab 1" kini mengarah ke "Lanjut ke Bab 2", dan Bab 2 berakhir di kartu "Akhir potongan Bab 2" (Bab 3 belum bisa dimainkan).
-- Simpanan versi 1 dari sebelum Bab 2 (tengah Bab 1 dan Bab 1 selesai) tetap bisa dimuat dan diteruskan ke Bab 2 tanpa migrasi. Diuji dengan dua simpanan nyata di `test/fixtures/`.
+- Bab 3, Dinding yang Berbicara, dimainkan penuh: pelat tujuh nama dengan teka-teki urutan paku (petunjuk bertingkat, bisa dengan sentuh dan keyboard), dinding Kamar 307 terbuka permanen, ruang rekam (ruangan kelima dan keenam: pelat di dinding dan ruang rekam), Twist 1 terungkap (ruang bukti buatan Maya, bukan kutukan), kaset yang sengaja dihapus ("Jangan biarkan Nara tahu."), suara mesin ketik dari dalam dinding, Bu Ratna, satu keputusan (menyerahkan atau menyimpan dan menyalin sendiri), delapan bukti baru (satu jebakan berita acara), kaset master yang membersihkan kontaminasi "Suara yang Berganti", peristiwa linimasa kedelapan. Kartu akhir Bab 2 kini mengarah ke "Lanjut ke Bab 3", dan Bab 3 berakhir di kartu "Akhir potongan Bab 3" (Bab 4 belum bisa dimainkan).
+- Simpanan versi 1 dari sebelum Bab 2 dan sebelum Bab 3 (tengah Bab 1, Bab 1 selesai, tengah Bab 2, akhir Bab 2 jalur hentikan dan biarkan) tetap bisa dimuat dan diteruskan tanpa migrasi (`SAVE_VERSION` tetap 1, keadaan teka-teki disimpan di flag). Diuji dengan lima simpanan nyata di `test/fixtures/`.
 - Simpan dan muat (`k307:` di localStorage, berversi), Pengaturan (volume, teks suara, kurangi gerakan, dan lainnya).
-- Uji: `node --test` (104 tes) dan `node tools/smoke.mjs` (131 pemeriksaan di Chrome headless sampai akhir Bab 2 dengan klik dan tombol nyata, termasuk linimasa, rekaman 30 detik real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel).
+- Uji: `node --test` (133 tes) dan `node tools/smoke.mjs` (187 pemeriksaan di Chrome headless sampai akhir Bab 3 dengan klik dan tombol nyata, mode `--dari bab3` 88 pemeriksaan, termasuk linimasa, rekaman 30 detik real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel).
 
-Yang belum: Bab 3 sampai 6, UI tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2 yang baru), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
+Yang belum: Bab 4 sampai 6, UI tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2 yang baru), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
 
 ## Fase 0: Fondasi (SELESAI)
 
@@ -60,12 +61,22 @@ Kriteria selesai (terpenuhi): aturan bab terpenuhi (penemuan besar: buku tamu; e
 
 Yang sengaja ditunda ke Bab 3: kaset bersih yang akan membersihkan status Terkontaminasi pada "Suara yang Berganti"; kelanjutan flag `pita_macet`, `pita_terpotong`, `nara_goyah`; jawaban keputusan cerita 8 (siapa penyunting kaset) dan 13 (suara Nara dewasa atau anak).
 
-## Fase 3: Bab 3, Dinding yang Berbicara
+## Fase 3: Bab 3, Dinding yang Berbicara (SELESAI, 13 Des 2026)
 
-- Panel dinding Kamar 307 terbuka permanen.
-- Kaset, foto, dokumen. Satu kaset sengaja dihapus ("Jangan biarkan Nara tahu.").
-- Keputusan: menyalin sendiri atau menyerahkan ke Bu Ratna (menentukan bacaan "Kamu yang membuka pintu itu" di Bab 6).
-- Twist 1 terungkap: Kamar 307 ruang bukti, bukan kutukan.
+Tujuan: panel dinding terbuka, ruang rekam, Twist 1.
+
+- Pelat kuningan di balik kertas dinding Kamar 307 dengan tujuh paku dan tujuh nama. **Teka-teki yang adil**: urutannya bisa disimpulkan dari buku tamu (panel Bukti) dan suara dinding Bab 1, ada petunjuk bertingkat (meraba tepi pelat), salah menekan mengembalikan semuanya ke awal tanpa hukuman lain, bisa dengan sentuh dan keyboard.
+- Panel dinding Kamar 307 terbuka permanen. Lampu lorong berkedip tidak teratur (tidak lebih dari tiga redup per detik, hampir diam bila "Kurangi gerakan" aktif).
+- Ruang rekam: mikrofon, rak kaset M.W., foto, meja kerja, buku catatan Maya, lemari berkas. Twist 1 terungkap: Kamar 307 ruang bukti buatan Maya, bukan kutukan.
+- Satu kaset sengaja dihapus ("Jangan biarkan Nara tahu."). Event audio khas: mesin ketik dari dalam dinding.
+- Bu Ratna muncul di ambang pintu setelah semua diperiksa. Keputusan: menyerahkan semuanya ke Bu Ratna atau menyimpan dan menyalin sendiri (flag `keputusan_salinan`, menentukan bacaan "Kamu yang membuka pintu itu" di Bab 6).
+- Delapan bukti baru, satu jebakan (berita acara 1998), satu Terverifikasi lewat dua sumber (ruang rekam). Kaset master (hanya bila menyalin) membersihkan kontaminasi "Suara yang Berganti" lewat `clearedBy`. Peristiwa linimasa kedelapan.
+
+Kriteria selesai (terpenuhi): aturan bab terpenuhi (penemuan besar: ruang rekam; event audio: mesin ketik; keputusan: serahkan atau salin; perubahan hotel: dinding terbuka dan lorong berkedip), uji alur penuh Bab 3 untuk kedua keputusan lulus, simpanan nyata dari sebelum Bab 3 tetap bisa dilanjutkan, dan smoke test memainkan Bab 3 sampai akhir.
+
+Yang sengaja tidak dijawab (menunggu Fikar): keputusan 1, 2, 3, 8, 12, 13. Keputusan baru dari bab ini ada di `docs/story-bible.md` bagian 11 (nomor 14 sampai 23, semuanya usulan).
+
+Yang sengaja dibiarkan untuk Bab 4 sampai 6: kunci cadangan di ruang utilitas dan pesan terakhir Bima, kaset M.W. 2 sampai 5 yang tidak diputar (M.W. 5 = rekaman terakhir, untuk Bab 6), dua twist opsional yang menyangkut Bu Ratna.
 
 ## Fase 4: Bab 4, Tamu yang Tidak Pernah Keluar
 

@@ -73,7 +73,7 @@ Tokoh dan pembicara dalam kode ada di `data/characters.js`.
 
 ## 5. Enam bab
 
-Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 dan Bab 2 yang bisa dimainkan di tahap ini.
+Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 sampai Bab 3 yang bisa dimainkan di tahap ini.
 
 | Bab | Judul | Misteri utama | Penemuan besar | Event audio khas | Keputusan pemain | Perubahan nyata |
 |---|---|---|---|---|---|---|
@@ -103,6 +103,26 @@ Isi yang dimainkan di `story/bab2/` dan cabang `chapter >= 2` di `story/bab1/roo
 **Yang sengaja tidak dijawab di Bab 2** (keputusan 1, 2, 3, dan 8 tetap terbuka): suara yang menyelesaikan kalimat Maya hanya "terdengar seperti suaramu", tidak ada yang menyebut siapa penyunting atau mengapa; transkrip palsu hanya terbongkar sebagai palsu, tanpa penulis atau motif; "resepsionis" di bisikan Maya tidak ditunjuk (bukan Dimas dua puluh dua tahun lalu; catatan Nara sendiri menyebut itu).
 
 **Flag untuk bab berikutnya:** `keputusan_rekaman`, `pita_macet`, `pita_terpotong`, `nara_goyah`, `dimas_menghindar`, `dimas_kusnadi_ditanya`, `lihat_papan_nama_dimas`, `lorong_memanjang`, `utilitas_300_dilihat`.
+
+### Bab 3 yang bisa dimainkan (13 Des 2026)
+
+Isi yang dimainkan di `story/bab3/` dan cabang `chapter >= 3` di `story/bab1/rooms.js`. Kecuali yang tertulis "dari brief", semuanya **usulan, bisa diubah**.
+
+**Alur:** Bab 3 dimulai di Kamar 307 pukul 04.02. Tiga belas ketukan lambat terdengar dari dalam dinding (bunyi yang tidak dijelaskan bab ini). Menekan dinding di belakang ranjang menemukan pelat kuningan dengan tujuh paku dan tujuh nama (satu paku satu nama). Teka-tekinya: tekan paku sesuai urutan orang-orang itu hilang, dari yang paling lama ke yang paling baru. Urutannya ada di buku tamu (panel Bukti), di suara dinding Bab 1 yang membacakan enam nama pertama, dan di petunjuk bertingkat bila meraba tepi pelat. Salah menekan mengembalikan semuanya ke awal. Urutan benar membuka panel: keheningan 2 sampai 3 detik, lalu dinding bergeser (04.12). Di baliknya ada ruang rekam yang sempit: mikrofon di lubang dinding, rak kaset M.W., papan foto, meja kerja dengan alat sambung pita, buku catatan, dan lemari berkas. Saat Nara keluar membawa temuannya, Bu Ratna sudah menunggu di ambang pintu (04.35) dan menawarkan menyimpan semuanya.
+
+- **Penemuan besar (Twist 1, dari brief):** Kamar 307 bukan kamar kutukan. Ia ruang bukti yang dibangun Maya untuk merekam, bukan membunuh. Terungkap saat Nara masuk ruang rekam, lalu dikuatkan buku catatan Maya dan fotonya.
+- **Kaset yang sengaja dihapus (dari brief):** kaset tanpa isi dengan label tulisan tangan "Jangan biarkan Nara tahu." Siapa yang menulis label dan siapa yang menghapus pita tidak dijawab.
+- **Event audio khas (dari brief):** menemukan rak kaset memicu suara mesin ketik dari dalam dinding (`nara_temukan_kaset`). Tidak dijelaskan siapa yang mengetik.
+- **Keputusan pemain (dari brief):** `keputusan_salinan` = `serahkan` (semua kaset, foto, dan berkas diserahkan ke Bu Ratna, Nara hanya menyimpan foto label sebagai bukti) atau `salin` (Nara menyimpan semuanya, dan menyalin kaset master M.W. 1 malam itu juga, flag `punya_salinan`). Keputusan ini menentukan bacaan "Kamu yang membuka pintu itu" di Bab 6 (bagian 9). Dengan `salin`, kaset master membersihkan kontaminasi bukti "Suara yang Berganti" dari Bab 2 dan memuat suara Maya yang menutup kalimatnya dengan "Aku tidak akan menyentuhnya lagi", berbeda dari transkrip palsu ("tidak akan bertanya lagi") dan dari rekaman arsip ("pernah ada di sini"). Kaset M.W. 5 (rekaman terakhir) sengaja tidak diputar, disimpan untuk Bab 6.
+- **Perubahan nyata (dari brief):** dinding Kamar 307 terbuka permanen (`dinding_terbuka`, lubang di belakang ranjang tampil di semua kunjungan berikutnya) dan lampu lorong berkedip tidak teratur (varian `flickerHard`, paling banyak tiga redup per detik dan hampir diam bila "Kurangi gerakan" aktif).
+- **Bu Ratna:** kardigan abu-abu, ikatan rendah, kunci di sabuk, tas kain kosong. Ia tidak menyebut siapa pun sebagai pelaku, tidak menyebut Maya, dan hanya berkata "Saya tidak menulis itu." tentang label. Bekas luka tipis di pelipis sampai rahang disebut sekilas di narasi (petunjuk halus, bukan jawaban). Dua twist opsional yang menyangkut Ratna (Maya menyamar, Ratna pernah mencoba menyelamatkan Maya) **tidak dibuka**.
+- **Jejak Bima:** potongan pita di meja kerja berujung goresan yang sama dengan ujung pita Bab 2 (bila Nara membiarkan pita habis), dengan huruf "B". Rekaman yang sengaja dipotong. Kunci cadangan di ruang utilitas dan pesan terakhir Bima tidak disentuh di bab ini (untuk Bab 4 sampai 6).
+- **Bukti baru:** delapan, dengan reliabilitas berbeda-beda, termasuk satu jebakan (berita acara pemasangan peralatan keamanan 1998, palsu) dan satu yang Terverifikasi lewat dua sumber terpisah (ruang rekam, lewat buku catatan Maya dan foto). Lihat `docs/evidence-system.md`.
+- **Linimasa:** peristiwa kedelapan, Maya mulai membangun ruang rekam (Januari 2004), harus ditaruh paling awal. Bab 3 tuntas bila dinding terbuka, keputusan diambil, ruang rekam Terverifikasi, berita acara terbongkar palsu, dan linimasa tersusun benar.
+
+**Yang sengaja tidak dijawab di Bab 3** (keputusan 1, 2, 3, 8, 12, 13 tetap terbuka): siapa yang menyunting kaset pertama (hanya diketahui bahwa master berbeda dari rekaman arsip), siapa yang mengetik di dalam dinding, siapa yang menulis label dan menghapus kaset, siapa yang memahat tujuh nama di pelat, siapa yang meletakkan berita acara palsu, suara Nara dewasa atau kecil.
+
+**Flag untuk bab berikutnya:** `keputusan_salinan`, `punya_salinan`, `dinding_terbuka`, `pelat_ditemukan`, `masuk_ruang_rekam`, `ratna_datang`, `ratna_pergi`, serta flag Bab 2 yang tetap dibawa (`keputusan_rekaman`, `pita_macet`, `pita_terpotong`, `nara_goyah`).
 
 ## 6. Tiga twist wajib
 
@@ -213,3 +233,21 @@ Semua yang di bawah ini adalah **usulan, bisa diubah**. Tidak ada yang sudah fin
 11. **Umur Nara dan Bima saat malam kematian Maya (usulan 9 dan 4 tahun).** Mengubahnya mengubah ingatan Nara dan jalan cerita Bab 6.
 12. **Mengapa suara dinding di Bab 1 hanya membacakan enam dari tujuh nama korban, lalu Nara?** Usulan: Gunawan Setiadi (polisi, 2023) adalah korban yang paling baru dan paling dekat ke Bab 5 ("Malam Ketujuh"): ia dibawa ke ruang bawah tanah dan masih diperlakukan berbeda dari yang lain, sehingga namanya tidak masuk daftar "rekaman yang sudah selesai". Bab 2 hanya mencatat ketidakhadiran namanya sebagai kejanggalan. Alternatif: suara itu mengikuti daftar yang sudah disalin Bima.
 13. **Seperti apa suara "Nara" di rekaman Bab 2: Nara dewasa atau Nara kecil?** Bab 2 sengaja ambigu, teks hanya menyebut "terdengar seperti suaramu". Bila Nara dewasa, rekaman 2004 itu pasti disunting baru-baru ini (petunjuk kuat penyuntingan oleh orang jaringan). Bila Nara kecil (usulan bagian 10, poin 4), penyuntingan terjadi dua puluh dua tahun lalu dan Nara mengenali suaranya sendiri sebagai anak. Perlu diputuskan sebelum Bab 3 menyajikan kaset bersih.
+
+### Keputusan baru dari Bab 3 (usulan, bisa diubah)
+
+Dibuat saat membangun Bab 3 tanpa menunggu jawaban Fikar. Tidak mengunci jawaban 1, 2, 3, 8, 12, dan 13 di atas.
+
+14. **Maya membangun ruang rekam sendirian pada Januari 2004.** Nara mengenal Maya: foto di papan bertanggal Februari 2004 berisi dua orang dan tulisan "Maya dan N.". Nara memang tinggal di hotel itu waktu kecil, tetapi ia tidak ingat pernah bertemu Maya. Mengubah ini mengubah `ev_foto_maya_nara`, `ev_catatan_maya`, dan `t_maya_bangun`.
+15. **Pelat tujuh nama dipahat belakangan oleh tangan yang tidak disebut.** Nama-namanya dengan alat yang berbeda-beda (dalam dan tegas, tipis seperti jarum). Bab 3 tidak menyebut siapa pemahatnya atau mengapa nama Gunawan ada di pelat padahal suara dinding tidak membacakannya (keputusan 12 tetap terbuka).
+16. **Master M.W. 1 berakhir dengan Maya berkata "Aku tidak akan menyentuhnya lagi."** Rekaman arsip Bab 2 ("pernah ada di sini") jadi hasil suntingan, tanpa penyunting. Keputusan 8 tetap terbuka: hanya terbukti bahwa kaset arsip bukan master.
+17. **Label "Jangan biarkan Nara tahu." tidak ada penulisnya.** Bu Ratna hanya berkata "Saya tidak menulis itu." Kaset itu terhapus bersih. Isinya tidak diketahui.
+18. **Bu Ratna tahu ruang rekam itu ada.** Ia datang tepat setelah semuanya ditemukan, tidak menyebut nama siapa pun, tidak menyebut Maya, dan membawa tas kain kosong. Bekas luka tipis di wajahnya hanya sekilas (petunjuk halus untuk twist opsional yang tidak dibuka).
+19. **Huruf "B" di potongan pita adalah Bima atau "bawah"** (ruang bawah tanah). Bab 3 menampilkan panah ke bawah dan tidak memilih salah satu.
+20. **Flag `keputusan_salinan` dan `punya_salinan` dipakai di Bab 6, mengikuti mekanisme dua bacaan di bagian 9.** `salin`: Nara memegang kaset M.W. 5 (rekaman terakhir) yang sengaja tidak diputar di Bab 3, jadi Bab 6 bisa menyajikan kaset bersih ("Bukan salahmu. Pulanglah ke ibumu.") bila pemain membandingkannya dengan salinan yang dirusak. `serahkan`: kaset ada di tangan Bu Ratna, Bab 6 hanya menyajikan salinan yang dirusak (terdengar seperti tuduhan), kecuali bab-bab sebelumnya memberi jalan lain. Kaset M.W. 2 sampai 4 tidak diputar di Bab 3.
+21. **Suara mesin ketik dari dalam dinding tidak dijelaskan.** Ruang rekam kosong dan tidak ada mesin ketik di dalamnya.
+22. **Penulis berita acara 1998 tidak ditunjuk.** Dokumen itu palsu karena bertentangan dengan buku catatan Maya, tanpa penulis atau motif.
+23. **Kabel mikrofon ruang rekam juga tersambung ke telepon kamar.** Ini yang menjelaskan statis di telepon pada Bab 1 (tetap tanpa menjelaskan suara yang lewat di dalamnya).
+
+Yang masih menunggu jawaban Fikar sebelum Bab 4 sampai 6: keputusan 1, 2, 3, 8, 12, dan 13 (siapa pembunuh Maya, siapa orang yang dipercaya Nara kecil, siapa pengirim pesan palsu, siapa penyunting kaset, mengapa Gunawan tidak dibacakan, suara Nara dewasa atau kecil). Bab 4 butuh 1 dan 9, Bab 5 butuh 2, 3, 5, dan 12, Bab 6 butuh 4, 6, 7, 11, dan 13.
+

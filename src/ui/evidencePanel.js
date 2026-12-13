@@ -6,7 +6,7 @@
 import { h, append, statusChip } from './dom.js';
 import { statusClass, toggleSelection, pruneSelection } from './model.js';
 
-const KIND_LABEL = { dokumen: 'Dokumen', benda: 'Benda', kunci: 'Benda', kesaksian: 'Kesaksian', rekaman: 'Rekaman', catatan: 'Catatan' };
+const KIND_LABEL = { dokumen: 'Dokumen', benda: 'Benda', kunci: 'Benda', kesaksian: 'Kesaksian', rekaman: 'Rekaman', catatan: 'Catatan', foto: 'Foto', kaset: 'Kaset' };
 
 export function createEvidencePanel({ game }) {
   let selected = [];

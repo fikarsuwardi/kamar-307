@@ -49,7 +49,7 @@ Alasan pemisahan ini: logika cerita cukup menyebut `{ audio: 'id' }` pada efek a
 
 `dist` (`dekat`, `sedang`, `jauh`) menggeser volume, lowpass, dan kirim reverb. Keheningan mendadak menurunkan bus suasana dalam 0,15 detik dan mengembalikannya dalam 1,6 detik tanpa bunyi klik.
 
-## Resep suara (26)
+## Resep suara (27)
 
 Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyusun simpul Web Audio dan mengembalikan durasinya.
 
@@ -68,6 +68,7 @@ Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyu
 | `langkah_jauh`, `kayu_berderit`, `gesekan_kursi` | Suara acak dasar |
 | `bisikan_tak_jelas`, `tangis_anak`, `lift_jauh` | Suara yang tidak dijelaskan |
 | `tetes_air`, `pita_mundur`, `nada_putus` | Ruang bawah, rekaman, panggilan terputus |
+| `dinding_bergeser` | Panel dinding Kamar 307 bergeser (Bab 3): gemuruh rendah sekitar 3,7 detik (sawtooth 34 sampai 52 Hz melalui lowpass), gesekan, lalu satu hentakan di akhir |
 | `pita_putar` | Tombol PLAY pemutar kaset: klik, motor naik, lalu desis pita (parameter `bed` = lama desis, 8 detik bawaan, 36 detik di cerita) |
 | `pita_stop` | Tombol STOP (klik berat, roda melambat), atau `potong: true`: pita terputus, satu klik tajam |
 | `suara_arya_rekaman`, `suara_maya_rekaman`, `suara_nara_rekaman` | Tiga suara di dalam rekaman, disintesis dengan formant lalu disaring seperti pita tua (highpass 260 Hz, lowpass 3,3 kHz) |
@@ -107,6 +108,23 @@ Urutan `putar_rekaman` (`story/bab2/sequences.js`) adalah satu momen dengan tiga
 Dua akibat keputusan. Hentikan: `pita_dihentikan` (`stopSfx` memotong desis, klik STOP), lalu `pita_berputar_mundur`. Biarkan: `rekaman_lanjutan` (suara seperti Nara dan Maya membisikkan "Jangan percaya resepsionis." tidak serempak, sengaja tumpang tindih), lalu `pita_dipotong` (suara terputus dengan satu klik tajam), lalu `pita_berputar_mundur`. Suara yang berganti itu disebut "seperti suara Nara", bukan suara Nara: Bab 2 sengaja tidak memutuskan apakah ia suara dewasa atau anak kecil, dan tidak menjawab siapa yang menyuntingnya (keputusan 8 dan 13 di `docs/story-bible.md`). Keheningan di sini hanya mematikan ambience (bukan total), sehingga desis pita tetap terdengar.
 
 Suara yang tidak pernah dijelaskan di Bab 2: pita berputar mundur dari balik dinding (`pita_berputar_mundur`, arah `dinding`), padahal pemutar di meja sudah berhenti. Ia terjadi di kedua cabang keputusan dan hanya diberi teks suara netral "[Pita berputar mundur]".
+
+## Bab 3: dinding yang berbicara
+
+Semua suara Bab 3 disintesis (resep lama dipakai ulang kecuali `dinding_bergeser`). Penempatan dan teks suara ada di `audio/events.js`, urutan adegan di `story/bab3/sequences.js` dan `story/bab3/rooms.js`.
+
+| Momen | Id | Isi |
+|---|---|---|
+| Ambience | profil `dinding_hidup` | Dengung tinggi, angin dalam pipa, tik pita. Dua ruangan baru punya campuran sendiri di `ROOM_MIX`: `pelat_dinding` (hujan 0,7, dengung 1,6, jam mati) dan `ruang_rekam` (hujan mati, jam 0,5, dengung 1,9) |
+| Suara acak khas | `ketukan_pintu` | Diundi oleh penjadwal suara acak (arah, jarak, volume, nada, dan jeda berubah tiap kali) |
+| Suara yang tidak dijelaskan | `ketukan_tiga_belas` | Tiga belas ketukan lambat dari dalam dinding saat Kamar 307 dimasuki. Teks suara netral, tidak diikuti apa pun yang terlihat |
+| Teka-teki pelat | `pelat_ditekan`, `pelat_melenting` | Paku benar: klik logam kecil. Paku salah: bunyi logam melenting (nada lebih tinggi) dan semuanya kembali ke awal |
+| Keheningan 2,8 detik | `hening_sebelum_panel` | Ambience mati tepat sebelum panel terbuka. Urutan `panel_terbuka`: 0 ms hening, 2800 ms `dinding_bergeser`, 6900 ms dinding terbuka dan hotel berubah |
+| Peristiwa cerita | `nara_temukan_kaset` | Rak kaset diperiksa: mesin ketik dari dalam dinding, padahal tidak ada mesin ketik di ruang rekam. Tidak dijelaskan |
+| Bu Ratna | `ratna_mengetuk`, `ratna_pergi` | Dua ketukan sopan di pintu kamar, lalu langkah menjauh di lorong dengan kunci berdenting |
+| Menyalin master | `nara_salin_master` | Desis pita sekitar 9 detik, lalu Maya (suara rekaman berfilter pita tua) menjawab ayahnya: "Baik, Yah. Aku tidak akan menyentuhnya lagi." dengan teks suara bernama pembicara |
+
+Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita, satu keheningan mendadak, satu suara tak dijelaskan. Lampu lorong berkedip tidak teratur setelah dinding terbuka (visual saja, tanpa suara tambahan). Setiap suara penting punya teks suara, diuji `test/audio.test.js` dan `tools/smoke.mjs`.
 
 Di Bab 1, "Nara masuk Kamar 307: kunci berputar perlahan" benar-benar terdengar saat pemain memutar kunci di pintu 307 di lorong (diuji di `tools/smoke.mjs`: resep dimainkan, `played: true`, teks suara muncul).
 

@@ -116,10 +116,10 @@ assets/                    kosong (.gitkeep), disediakan bila nanti ada aset yan
 
 ## Batasan yang diketahui
 
-- Hanya Bab 1 dan Bab 2 yang bisa dimainkan. Bab 3 sampai 6 hanya kerangka data.
+- Hanya Bab 1 sampai Bab 3 yang bisa dimainkan. Bab 4 sampai 6 hanya kerangka data.
 - Tata letak HP dalam posisi mendatar (landscape) masih menggulir halaman, karena panggung dan narasi tidak muat bersamaan. Belum diperbaiki.
-- Gambar adalah ilustrasi SVG sederhana untuk empat ruangan. Cukup untuk menguji fondasi, belum matang secara visual.
-- Kualitas suara belum dinilai oleh telinga manusia (lihat `docs/audio-design.md`).
+- Gambar adalah ilustrasi SVG sederhana untuk enam ruangan (termasuk pelat di dinding dan ruang rekam Bab 3). Cukup untuk menguji fondasi, belum matang secara visual.
+- Kualitas suara belum dinilai oleh telinga manusia (lihat `docs/audio-design.md`), termasuk resep baru `dinding_bergeser` dan suara Maya di master M.W. 1 (Bab 3).
 - Linimasa sudah punya UI (tab Linimasa di Catatan Kasus, tombol bukan seret). Tuduhan baru berupa data dan API, belum ada UI.
 - Standar rilis Ciptasa belum dipasang (disengaja, sesuai tahap).
 

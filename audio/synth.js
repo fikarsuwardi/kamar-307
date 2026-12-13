@@ -528,6 +528,34 @@ export const RECIPES = {
     for (let i = 0; i < 3; i++) tone(ctx, out, t + i * 0.5, { f: 425, dur: 0.05, hold: 0.22, gain: 0.14, attack: 0.004 });
     return { dur: 1.6 };
   },
+
+  // Dinding tebal bergeser di rel berkarat (Bab 3): geraman rendah yang naik pelan, gesekan kasar, lalu
+  // dentuman berat saat berhenti. Sekitar 3,6 detik.
+  dinding_bergeser(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    const dur = 3.1;
+    const rumble = ctx.createOscillator();
+    rumble.type = 'sawtooth';
+    rumble.frequency.setValueAtTime(34 * p, t);
+    rumble.frequency.linearRampToValueAtTime(52 * p, t + dur);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 170;
+    const rg = ctx.createGain();
+    env(rg, t, { attack: 0.8, peak: 0.28, hold: dur - 1.6, decay: 0.8 });
+    rumble.connect(lp);
+    lp.connect(rg);
+    rg.connect(out);
+    rumble.start(t);
+    rumble.stop(t + dur + 0.1);
+    burst(ctx, out, t + 0.2, { dur: dur - 0.4, type: 'bandpass', freq: 420 * p, freqEnd: 260 * p, q: 1.2, gain: 0.16, attack: 0.6 });
+    for (let x = 0.5; x < dur - 0.5; x += rand(0.25, 0.5)) {
+      burst(ctx, out, t + x, { dur: 0.09, type: 'bandpass', freq: rand(700, 1700) * p, q: 4, gain: 0.07 });
+    }
+    thump(ctx, out, t + dur, { f: 62 * p, dur: 0.4, gain: 0.7 });
+    burst(ctx, out, t + dur, { dur: 0.35, type: 'lowpass', freq: 300, gain: 0.25 });
+    return { dur: dur + 0.6 };
+  },
 };
 
 export const RECIPE_IDS = Object.freeze(Object.keys(RECIPES));

@@ -5,6 +5,8 @@
  *
  * Lobi dan lorong lantai 3 juga dipakai Bab 2. Cabang untuk Bab 2 memakai kondisi `chapter >= 2` atau flag
  * Bab 2 supaya perilaku Bab 1 tidak berubah. Ruang arsip (ruangan baru Bab 2) ada di story/bab2/rooms.js.
+ * Kamar 307 dan lorong lantai 3 juga dipakai Bab 3 (cabang `chapter >= 3`). Pelat di dinding dan ruang rekam
+ * (ruangan baru Bab 3) ada di story/bab3/rooms.js.
  */
 const n = (text, kind) => (kind ? { narrate: text, kind } : { narrate: text });
 
@@ -261,6 +263,8 @@ const lorong3 = {
   variants: [
     { when: { flag: 'malam1_selesai' }, state: { flicker: true, door307Ajar: true } },
     { when: { flag: 'lorong_memanjang' }, state: { longer: true } },
+    // Bab 3: dinding Kamar 307 terbuka permanen, lampu lorong berkedip lebih gelisah dan tidak teratur lagi.
+    { when: { flag: 'dinding_terbuka' }, state: { flickerHard: true } },
   ],
   description: [
     {
@@ -274,6 +278,10 @@ const lorong3 = {
     {
       when: { flag: 'lorong_memanjang' },
       text: 'Lorong ini lebih panjang dari yang kamu ingat, dengan pintu-pintu di dindingnya yang tadi tidak ada.',
+    },
+    {
+      when: { flag: 'dinding_terbuka' },
+      text: 'Lampu-lampu dinding berkedip gelisah, tidak berurutan, seolah lorong ini tahu ada yang terbuka di ujungnya.',
     },
   ],
   onEnter: [
@@ -416,6 +424,9 @@ const kamar307 = {
   variants: [
     { when: { flag: 'malam1_selesai' }, state: { wallTorn: true } },
     { when: { has: 'ev_daftar_tamu_lama' }, state: { gapEmpty: true } },
+    // Bab 3: pelat di balik kertas dinding terlihat, lalu dinding terbuka permanen.
+    { when: { flag: 'pelat_ditemukan' }, state: { plateFound: true } },
+    { when: { flag: 'dinding_terbuka' }, state: { wallOpen: true } },
   ],
   description: [
     {
@@ -426,6 +437,18 @@ const kamar307 = {
       when: { flag: 'malam1_selesai' },
       text: 'Kamar 307. Dingin yang bukan dari hujan. Kertas dinding di belakang ranjang mengelupas di satu sudut.',
     },
+    {
+      when: { all: [{ chapter: { gte: 3 } }, { not: { flag: 'pelat_ditemukan' } }] },
+      text: 'Kertas dinding di belakang ranjang cekung di satu tempat, seperti ada yang menekannya dari dalam.',
+    },
+    {
+      when: { all: [{ flag: 'pelat_ditemukan' }, { not: { flag: 'dinding_terbuka' } }] },
+      text: 'Di balik kertas dinding yang sobek ada pelat kuningan kecil dengan tujuh paku.',
+    },
+    {
+      when: { flag: 'dinding_terbuka' },
+      text: 'Dinding di belakang ranjang terbuka: lubang gelap berbingkai cahaya kuning. Di luar pintu, lampu lorong berkedip.',
+    },
   ],
   onEnter: [
     {
@@ -434,6 +457,18 @@ const kamar307 = {
         { set: 'intro_kamar' },
         n('Kamar 307. Kamu menutup pintu dan memutar kunci dari dalam. Dua kali. Tidak ada yang bisa masuk. Seharusnya.'),
         n('Di kamar ini adikmu terakhir kali tidur. Tempat tidurnya sudah dirapikan, rapi sekali, seperti kamar yang tidak pernah dipakai.'),
+      ],
+    },
+    // Bab 3: tiga belas ketukan lambat dari dinding (suara yang tidak pernah dijelaskan).
+    {
+      when: { all: [{ chapter: { gte: 3 } }, { not: { flag: 'intro_kamar_bab3' } }] },
+      do: [
+        { set: 'intro_kamar_bab3' },
+        n('Pukul 04.02. Kamar yang sama, dan sesuatu di dalam dindingnya sudah tidak mau menunggu lagi.'),
+        { audio: 'ketukan_tiga_belas' },
+        n('Tiga belas ketukan, lambat, seperti seseorang menghitung. Kamu ikut menghitung tanpa sadar, dan baru ingat pesan Bima setelah ketukan terakhir: jangan jawab ketukannya.', 'suara'),
+        n('Kamu tidak menjawab. Tetapi ketukan itu datang dari sudut tempat kertas dinding mengelupas, dan kamu tahu dari mana harus mulai.', 'pikiran'),
+        { note: 'note_ketukan_tiga_belas' },
       ],
     },
   ],
@@ -523,12 +558,31 @@ const kamar307 = {
     },
     {
       id: 'h_dinding',
-      label: 'Dinding di belakang ranjang',
+      labels: [
+        { when: { flag: 'dinding_terbuka' }, text: 'Lubang di dinding: ruang rekam' },
+        { when: { flag: 'pelat_ditemukan' }, text: 'Pelat kuningan di dinding' },
+        { text: 'Dinding di belakang ranjang' },
+      ],
       x: 65,
       y: 14,
       w: 26,
       h: 22,
       on: [
+        // Bab 3: dinding terbuka, pelat teka-teki, atau pelat belum ditemukan.
+        { when: { flag: 'dinding_terbuka' }, do: [{ goto: 'ruang_rekam' }] },
+        { when: { flag: 'pelat_ditemukan' }, do: [{ goto: 'pelat_dinding' }] },
+        {
+          when: { all: [{ chapter: { gte: 3 } }, { flag: 'malam1_selesai' }] },
+          do: [
+            { set: 'pelat_ditemukan' },
+            n('Kamu menekan telapak tangan ke kertas dinding di tempat ketukan itu datang. Di bawahnya bukan plester. Sesuatu yang dingin, rata, dan keras.'),
+            n('Kertas bunga-bunga itu sobek di bawah kukumu, dan memperlihatkan pelat kuningan sebesar telapak tangan, tertanam rata di dinding. Tujuh paku tekan berkepala bulat. Di samping tiap paku ada sebuah nama yang digores.'),
+            n('Kamu mengenali nama-nama itu. Enam di antaranya sudah kamu dengar dibacakan seorang perempuan malam tadi.', 'pikiran'),
+            { evidence: 'ev_pelat_nama' },
+            { note: 'note_pelat_nama' },
+            { goto: 'pelat_dinding' },
+          ],
+        },
         {
           when: { flag: 'malam1_selesai' },
           do: [n('Dinding itu diam lagi. Terlalu diam.')],

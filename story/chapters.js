@@ -1,5 +1,5 @@
 /*
- * Kerangka enam bab. Bab 1 dan Bab 2 bisa dimainkan (playable: true); Bab 3 sampai 6 hanya kerangka data
+ * Kerangka enam bab. Bab 1 sampai 3 bisa dimainkan (playable: true); Bab 4 sampai 6 hanya kerangka data
  * supaya sistem lain (audio, catatan kasus, progres) sudah tahu bentuk akhirnya.
  *
  * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
@@ -17,6 +17,7 @@
  */
 import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
 import { bab2Objectives, bab2CompleteWhen } from './bab2/objectives.js';
+import { bab3Objectives, bab3CompleteWhen } from './bab3/objectives.js';
 
 export const chapters = [
   {
@@ -56,7 +57,7 @@ export const chapters = [
     n: 3,
     title: 'Dinding yang Berbicara',
     label: 'Bab 3: Dinding yang Berbicara',
-    playable: false,
+    playable: true,
     mystery: ['maya', 'nara'],
     summary:
       'Nara membongkar panel dinding dan menemukan kaset, foto, dan dokumen. Kamar itu dipakai untuk merekam, bukan untuk membunuh. Salah satu kaset sengaja dihapus; labelnya: "Jangan biarkan Nara tahu."',
@@ -64,6 +65,10 @@ export const chapters = [
     audioEvent: 'nara_temukan_kaset',
     decision: 'Menyalin isi ruang rekam dan menyimpannya sendiri, atau menyerahkannya kepada Bu Ratna yang menawarkan untuk menjaganya.',
     hotelChange: 'Dinding di belakang ranjang Kamar 307 terbuka permanen dan lampu lorong mulai berkedip tidak teratur.',
+    objectives: bab3Objectives,
+    completeWhen: bab3CompleteWhen,
+    endText: 'Kamar 307 tidak dikutuk. Ia disadap, oleh seseorang yang membangunnya untuk mengumpulkan bukti. Dan satu kaset sengaja dihapus agar kamu tidak tahu.',
+    enter: [{ chapter: 3 }, { time: '04.02' }, { goto: 'kamar_307' }],
   },
   {
     n: 4,

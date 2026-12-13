@@ -4,7 +4,7 @@ Game horor investigasi psikologis di browser. Detektif Nara Prameswari menyelidi
 
 Bukti tidak selalu bisa dipercaya: Nara harus menilai, membandingkan, dan menyusun kebenaran sendiri. Horor dibangun dari suara, ruang kosong, dan perubahan halus. Tidak ada jumpscare visual, tidak ada pertarungan.
 
-**Status**: versi 0.5.0, tahap fondasi. Bab 1 sampai Bab 5 (potongan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 5". Bab 6 (Check-out dan empat ending) baru kerangka. Lihat `docs/roadmap.md`.
+**Status**: versi 0.6.0, tahap fondasi. Bab 1 sampai Bab 5 (potongan) dan bagian pertama Bab 6 (Tahap A: rekaman terakhir Maya, Twist 3, pesan terakhir Bima, antarmuka tuduhan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 6 (bagian pertama)". Keputusan akhir dan empat ending (Bab 6 Tahap B) belum ada. Lihat `docs/roadmap.md`.
 
 Bermain pakai headphone. Audio dibuat langsung di browser dengan Web Audio API, tanpa berkas audio.
 
@@ -30,11 +30,12 @@ node tools/smoke.mjs        # uji end-to-end di Chrome headless
 node tools/smoke.mjs --dari bab3   # lewati Bab 1 dan 2: mulai dari simpanan akhir Bab 2 (tambah --biarkan atau --serahkan untuk jalur lain)
 node tools/smoke.mjs --dari bab4   # lewati Bab 1 sampai 3: mulai dari simpanan akhir Bab 3 (tambah --serahkan, --ancam, dan --percaya-dimas untuk jalur lain)
 node tools/smoke.mjs --dari bab5   # lewati Bab 1 sampai 4: mulai dari simpanan akhir Bab 4 (tambah --ancam, --percaya-dimas untuk jalur kunci lain, dan --cari-rekaman untuk keputusan Bab 5 yang lain)
+node tools/smoke.mjs --dari bab6   # lewati Bab 1 sampai 5: mulai dari simpanan akhir Bab 5 (tambah --cari-rekaman dan --serahkan untuk tiga kombinasi jalur lain)
 ```
 
-`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 sampai Bab 5 sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 dan pita Bab 4 diputar real-time, jadi satu putaran penuh memakan sekitar 40 menit dan menghasilkan 366 pemeriksaan; mode `--dari bab5` sekitar 4 menit dan 153 pemeriksaan, 154 untuk jalur Dimas dan `cari_rekaman`). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
+`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 sampai Bab 6 Tahap A sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 dan pita Bab 4 diputar real-time, jadi satu putaran penuh memakan sekitar 60 menit dan menghasilkan 455 pemeriksaan; mode `--dari bab5` sekitar 4 menit dan 153 pemeriksaan, 154 untuk jalur Dimas dan `cari_rekaman`; mode `--dari bab6` sekitar 5 menit dan 174 sampai 181 pemeriksaan menurut kombinasi jalur). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
 
-Uji kompatibilitas simpanan memakai lima belas simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, dan sebelum Bab 5). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
+Uji kompatibilitas simpanan memakai dua puluh simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, sebelum Bab 5, dan sebelum Bab 6). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
 
 Memeriksa sintaks semua berkas:
 

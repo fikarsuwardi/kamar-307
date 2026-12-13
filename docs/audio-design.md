@@ -161,6 +161,24 @@ Tidak ada resep baru (tetap 28, `synth.length === 28` dikunci smoke). Empat peri
 
 Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita (dua dari brief), satu keheningan mendadak, satu suara tak dijelaskan. Tidak ada kejutan keras: napas berat terdengar pelan dan tidak diikuti apa pun yang terlihat. Rekaman terakhir ("Kamu yang membuka pintu itu") dan suara anak **tidak** diputar di Bab 5 (dijaga tes), dan kaset M.W. 5 salinan rusak yang bisa ditemukan di jalur `cari_rekaman` tidak punya peristiwa pemutaran.
 
+## Bab 6, Tahap A: rekaman terakhir
+
+Tiga resep baru (jadi 31, `synth.length === 31` dikunci smoke): dua suara bicara berfilter pita tua (jumlah suara pita tua jadi enam) dan satu bunyi benda. `suara_hadi_rekaman` (laki-laki, nada dasar 120 Hz, sedikit lebih tinggi dari Pak Arya di 108 Hz), `suara_ratna_sekarang` (Bu Ratna yang sekarang di kaset sapaan malam, nada dasar 200 Hz dan irama sengaja dekat dengan `suara_maya_rekaman` yang 208 Hz, bukan sama), dan `jam_tik` (tik jam dinding lobi, dipakai `jam_berdetak_lagi`). Sembilan peristiwa baru di `audio/events.js`. Urutan adegan di `story/bab6/sequences.js`, waktunya dikunci `test/bab6.flow.test.js`.
+
+| Momen | Id | Isi |
+|---|---|---|
+| Keheningan sebelum rekaman | `hening_sebelum_rekaman_terakhir` | 2,8 detik, di detik 0 urutan `putar_m5_asli` dan `putar_m5_rusak`, sebelum pita bergerak (pembuka mulai di 3000 ms). Brief: matikan ambience 2 sampai 3 detik sebelum momen penting |
+| Bagian pembuka (kedua kaset) | `rekaman_terakhir_pembuka` | 11,4 detik. Desis pita (`bed`), Pak Hadi berbisik "Cepat, Nak. Nona sudah menunggu." (mulai 1000 ms, selesai sekitar 4267 ms), kunci Kamar 307 diputar dari luar (4700 ms, 2,5 detik), pintu terbuka (7500 ms), Maya "Kamu yang membuka pintu itu." (9000 ms, selesai sekitar 11424 ms) |
+| Kaset asli bersambung | `rekaman_terakhir_asli_lanjut` | Maya: "Bukan salahmu. Pulanglah ke ibumu." Arya dari jauh: "Maya." (4200 ms). Maya: "Ayah." (5800 ms). Pita berhenti di tengah napas (`pita_stop` dengan `potong`, 7200 ms) |
+| Salinan rusak terpotong | `rekaman_terakhir_rusak_potong`, `nara_temukan_rekaman_kecil`, `rekaman_terakhir_rusak_habis` | Satu klik tajam tepat sesudah "itu", 0,8 detik kemudian suara anak kecil dari atas: "Kamu yang membuka pintu." (tanpa kata "itu", dari brief), lalu pita habis tanpa napas dan tanpa langkah |
+| Kaset sapaan malam | `sapaan_malam_diputar` | Desis saluran, lalu Bu Ratna yang sekarang: "Selamat malam. Hotel Aruna. Resepsi dibuka kembali pukul enam pagi." |
+| Jam dinding lobi | `jam_berdetak_lagi` | Enam tik satu per satu (`jam_tik`, `count: 6`), sekali saja (flag `jam_berdetak`), ke arah depan, 27000 ms sesudah rekaman asli dimulai atau 21300 ms sesudah salinan rusak. Gambar lobi juga berganti keadaan |
+| Palka Bima | `palka_diketuk` | Tiga ketukan pelan dari bawah lantai tiap Nara masuk ruang rekam (jalur `cari_rekaman`) |
+| Pesan lewat celah palka | `pesan_bima_diselipkan` | Selembar kertas diselipkan lewat celah di lantai |
+| Suara tak dijelaskan | `langkah_anak_kecil` | Langkah kecil di belakang pemain, lima langkah, ringan |
+
+Aturan bab terpenuhi untuk Tahap A: ambience `subuh_kosong`, suara acak `kayu_berderit`, peristiwa cerita `nara_temukan_rekaman_kecil` (dari brief), keheningan `hening_sebelum_rekaman_terakhir`, suara tak dijelaskan `langkah_anak_kecil`. Tidak ada kejutan keras: tak satu pun langkah suara melebihi gain 0,95. **Tidak dipicu di Tahap A:** `nara_hampir_keluar` ("hampir keluar", semua suara berhenti total 6,5 detik) dan `ending_maya` ("Sekarang kamu tahu."), keduanya tetap di peta peristiwa untuk Tahap B (dijaga tes). Suara sapaan, Pak Hadi, dan Maya belum dinilai telinga manusia.
+
 ## Peta per bab
 
 Setiap bab wajib punya: satu ambience utama, satu suara acak khas, satu peristiwa audio terikat cerita, satu keheningan mendadak, dan satu suara yang tidak dijelaskan. Data ada di `audio/ambience.js` (`CHAPTER_AUDIO`), dan `test/audio.test.js` memastikan keenam bab memenuhi kontrak ini.
@@ -172,9 +190,9 @@ Setiap bab wajib punya: satu ambience utama, satu suara acak khas, satu peristiw
 | 3 | `dinding_hidup`: dengung tinggi, angin dalam pipa, tik pita | `ketukan_pintu` | `nara_temukan_kaset` | `hening_sebelum_panel` (2,8 dtk) | `ketukan_tiga_belas` |
 | 4 | `lantai_sepi`: hujan reda, dengung, jam | `telepon_jauh` | `panggilan_terputus` | `hening_sambungan` (2,2 dtk) | `tangis_jauh` |
 | 5 | `ruang_bawah`: dengung rendah, tetesan, pipa | `tetes_air` | `nara_dekati_bawah_tanah` | `hening_sebelum_pintu_bawah` (3,0 dtk) | `lift_berhenti_lantai_minus` |
-| 6 | `subuh_kosong`: angin subuh, dengung hampir hilang | `kayu_berderit` | `nara_temukan_rekaman_kecil` | `nara_hampir_keluar` (6,5 dtk, total) | `langkah_anak_kecil` |
+| 6 | `subuh_kosong`: angin subuh, dengung hampir hilang | `kayu_berderit` | `nara_temukan_rekaman_kecil` | Tahap A: `hening_sebelum_rekaman_terakhir` (2,8 dtk). Tahap B: `nara_hampir_keluar` (6,5 dtk, total) | `langkah_anak_kecil` |
 
-Keheningan sengaja 2 sampai 3 detik, sesuai brief ("matikan ambience 2 sampai 3 detik sebelum momen penting"), kecuali momen Bab 6 yang memang "semua suara berhenti total".
+Keheningan sengaja 2 sampai 3 detik, sesuai brief ("matikan ambience 2 sampai 3 detik sebelum momen penting"), kecuali momen Bab 6 Tahap B (`nara_hampir_keluar`) yang memang "semua suara berhenti total".
 
 Suara yang tidak dijelaskan hanya diberi teks suara netral ("Suara lift dari kejauhan") tanpa sumber, dan tidak pernah diikuti sesuatu yang terlihat.
 

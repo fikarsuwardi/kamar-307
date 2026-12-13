@@ -1,6 +1,6 @@
 # Kamar 307: Sistem Bukti
 
-Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti: `story/bab1/evidence.js` sampai `story/bab5/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`, `test/bab2.flow.test.js`, `test/bab3.flow.test.js`, `test/bab4.flow.test.js`, `test/bab5.flow.test.js`.
+Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti: `story/bab1/evidence.js` sampai `story/bab6/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`, `test/bab2.flow.test.js`, `test/bab3.flow.test.js`, `test/bab4.flow.test.js`, `test/bab5.flow.test.js`, `test/bab6.flow.test.js`, `test/bab6.compat.test.js`.
 
 ## Prinsip
 
@@ -53,8 +53,9 @@ Hubungan antarbukti ditulis sekali di data (`links` pada salah satu bukti), arah
 | Membandingkan dua bukti | Pilih dua di daftar lalu tekan Bandingkan | `game.compareEvidence(a, b)` |
 | Mengubah kesimpulan | Catatan Kasus, bukti yang diandalkan | `game.setConclusion(...)` |
 | Menyusun linimasa | Catatan Kasus (tombol C), tab Linimasa: Tambahkan, Naik, Turun, Lepas | `game.placeOnTimeline`, `moveOnTimeline`, `removeFromTimeline`, `timelineView` |
+| Menuduh | Catatan Kasus, tab Pembunuh Maya (mulai Bab 6): pilih tersangka dan sedikitnya tiga bukti | `game.accuse` |
 
-Aksi yang struktur datanya sudah ada tetapi UI-nya menyusul: **menuduh tersangka** (`game.accuse`, aturan di `MYSTERIES[].accusation`).
+Menuduh tersangka (`game.accuse`, aturan di `MYSTERIES[].accusation`, `game.casebookView().mysteries[].accusation`): UI di Catatan Kasus mulai Bab 6 (lihat bagian Bab 6 di bawah). Penilaian `correct` disimpan tanpa ditampilkan.
 
 ## Catatan Kasus dan bukti
 
@@ -96,7 +97,7 @@ Alur pemain yang membuktikan keempat tingkat (juga diuji di `test/chapter1.flow.
 | Transkrip Rekaman "M.W. 1" | Palsu (setelah dibandingkan) | **Jebakan.** Tampak biasa saat ditemukan di rak. Menulis kalimat Maya selesai dengan "tidak akan bertanya lagi", padahal di pita kalimat itu diselesaikan suara lain |
 | Ujung Pita yang Terpotong | Tidak stabil | Hanya ada bila pemain membiarkan pita berputar sampai habis |
 
-Tiga bukti dari kaset (rekaman, suara berubah, ujung pita) sengaja memakai `source: 'kaset_arsip'`, satu kelompok. Mereka tidak boleh saling memverifikasi: tiga bagian dari satu pita tetap satu sumber. Uji `test/content.test.js` mengunci bahwa satu-satunya kelompok sumber yang dibagi adalah `kaset_arsip` (tiga bukti).
+Tiga bukti dari kaset (rekaman, suara berubah, ujung pita) sengaja memakai `source: 'kaset_arsip'`, satu kelompok. Mereka tidak boleh saling memverifikasi: tiga bagian dari satu pita tetap satu sumber. Uji `test/content.test.js` mengunci kelompok sumber yang sengaja dibagi: `kaset_arsip` (tiga bukti, Bab 2) dan `salinan_jaringan` (dua bukti, Bab 5 dan Bab 6).
 
 Alur yang diuji di `test/bab2.flow.test.js`: memiliki transkrip dan rekaman saja belum membongkar apa pun. Bandingkan transkrip dengan rekaman (transkrip Palsu, rekaman asli tidak ikut jatuh). Bandingkan buku tamu dengan berkas polisi (masih Tidak stabil, satu pendukung), lalu dengan kertas dari lukisan (Terverifikasi). Buku tamu dengan register menghasilkan pertentangan.
 
@@ -159,9 +160,30 @@ Satu perubahan lintas bab: **Tulisan Tangan Bu Ratna** (Bab 4, opsional) naik ke
 
 Dua cara membongkar jebakan diuji: bandingkan pesan dengan riwayat ponsel (pesan Palsu, riwayat tidak ikut jatuh, kesaksian Bima tidak ikut jatuh karena sudah Terkontaminasi), dan perhatikan bahwa pesan palsu yang belum dibongkar masih bisa ikut menjadi pendukung kesaksian Bima. Bab 5 tuntas bila `keputusan_bima` diambil, pesan terbongkar Palsu, kesaksian Bima dipegang, dan empat belas peristiwa linimasa tersusun benar (lihat di bawah).
 
+## Bab 6, Tahap A: delapan bukti, jebakan salinan rusak, dan lima bukti Ratna-Maya lengkap
+
+Jenis bukti Bab 6 Tahap A: kaset (kaset asli, salinan rusak, kaset sapaan malam), kesaksian (pengakuan dan ucapan Pak Hadi), benda (gerendel, modem), dan surat (pesan terakhir Bima). Satu-satunya kelompok sumber yang sengaja dibagi: **`salinan_jaringan`**, dipakai `ev_kaset_m5_rusak` (Bab 5, kaset fisik di laci kelima) dan `ev_rekaman_terakhir_rusak` (Bab 6, isi kaset yang sama setelah diputar). Dua bukti itu satu sumber, jadi tidak saling memverifikasi. Detail data di `story/bab6/evidence.js`.
+
+| Bukti | Ada di | Status akhir (alur uji) | Alasan |
+|---|---|---|---|
+| Rekaman Terakhir Maya, Kaset Asli M.W. 5 | Jalur `salin` | **Terverifikasi** | Mendukung buku catatan Maya dan kaset master. Didukung pengakuan Pak Hadi dan ucapan Pak Hadi |
+| Rekaman Terakhir Maya, Salinan Rusak M.W. 5 | Semua jalur yang memutar salinan | **Palsu** (setelah dibandingkan dengan yang asli) atau tampak **Terverifikasi** (jalur `serahkan`) | **Jebakan.** Kalimat Maya dipotong di "itu" dan disambung suara anak kecil. Bertentangan dengan kaset asli. Tanpa pembanding ia didukung pengakuan Pak Hadi dan kaset sapaan sehingga tampak kuat (keputusan 47) |
+| Pengakuan Pak Hadi: Gerendel dan Kunci Linen | Semua jalur | **Terverifikasi** | Didukung rekaman terakhir (asli atau rusak) dan gerendel pintu servis, dua sumber yang berdiri sendiri |
+| Gerendel Pintu Servis Lantai 3 | Semua jalur, hanya setelah Pak Hadi mengaku | Tidak stabil | Satu benda dengan satu pendukung (pengakuan Pak Hadi). Sengaja tidak naik: ia hanya memperkuat pengakuan |
+| Modem di Balik Telepon Dinding Bertanda 3 | Semua jalur | **Terverifikasi** | Didukung riwayat ponsel Nara. Pengirim pesan palsu yang diakui Bu Ratna (keputusan 45) |
+| Pesan Terakhir Bima: "Jangan Percaya" | Semua jalur | **Terverifikasi** | Didukung kertas dari balik lukisan (Bab 2) dan modem jalur 3. Bima menulisnya di sel |
+| Kaset Sapaan Malam: Suara Bu Ratna | Semua jalur | **Terverifikasi** | Didukung rekaman pertama dan kaset master (suara Maya), dan rekaman terakhir. Bukti suara dari lima |
+| Ucapan Pak Hadi: "Nona" | Semua jalur, hanya bila Nara menanyakannya | **Terverifikasi** | Didukung rekaman terakhir dan pengakuan Pak Hadi. Bukti ucapan dari lima |
+
+**Lima bukti Ratna-Maya (syarat ending rahasia, keputusan 32, 39, dan 53)** Terverifikasi di keempat kombinasi jalur: tulisan tangan (`ev_tulisan_ratna`), bekas luka (`ev_bekas_luka`), buku besar (`ev_buku_besar`), suara (`ev_suara_ratna_sekarang`), dan ucapan Pak Hadi (`ev_ucapan_hadi`). Syaratnya pemain mengambil bukti opsional Bab 5 (ceruk lorong bawah, buku besar, kotak foto) dan membandingkan bukti yang saling terkait. Tidak ada teks Bab 6 yang menyatakan Ratna adalah Maya, dijaga `test/bab6.flow.test.js` dengan pola pencarian terhadap seluruh dialog, bukti, catatan, dan urutan.
+
+**Delapan bukti inti** untuk ending (`BUKTI_INTI` di `data/ending.js`): buku tamu, papan daftar selesai, pelat nama, log panggilan, rekaman panggilan, catatan Maya, buku besar, pengakuan Pak Hadi. Semuanya Terverifikasi di keempat kombinasi jalur (`hitungBuktiInti`, minimal tiga untuk Kebenaran Terbuka).
+
+**Antarmuka tuduhan** ada di Catatan Kasus, tab "Pembunuh Maya", mulai Bab 6 (`unlockChapter: 6`). Pemain memilih satu dari empat tersangka (radio), mengutip sedikitnya tiga bukti yang dipegang (kotak centang, dengan chip status tiap bukti), dan menekan "Catat tuduhan" (atau "Ubah tuduhan"). Kekuatan dihitung dari status bukti yang dikutip: lemah (tidak ada Terverifikasi), sedang (satu), kuat (dua atau lebih), rapuh (ada bukti Palsu yang sudah terbongkar). Hasil tampil sebagai "Tuduhanmu: nama. Kekuatan: X." beserta chip status tiap bukti, dan **tidak mengatakan benar atau salah** (`correct` disimpan di `casebook.accusations` untuk epilog Tahap B). Tuduhan ditolak dengan pesan bila tanpa tersangka atau kurang dari tiga bukti, dan pilihan tidak hilang saat ditolak. Riwayat tuduhan tampil bila lebih dari satu. Tahap A tuntas begitu satu tuduhan tercatat (`tuduhan_dibuat`). Semua kontrol asli (bisa dengan keyboard dan sentuh sampai 360 piksel), dengan pesan aria-live.
+
 ## Linimasa
 
-Data: `data/timeline.js` (lima belas peristiwa, urutan kebenaran di `order`; peristiwa kedelapan, Maya mulai membangun ruang rekam, Januari 2004, dibuka oleh buku catatan Maya di Bab 3 dan ditaruh paling awal; tiga peristiwa Bab 4 dibuka oleh log PABX, surat Dimas, dan kesaksian Bu Ratna: Bu Ratna menelepon polisi Maret 2004, surat Dimas Oktober 2024, Pak Arya meninggal Desember 2024; empat peristiwa Bab 5: pesan ke Bima (dibuka oleh pesan di ponselnya, sumbernya meragukan setelah pesan itu Palsu), teh sambutan dan Bima dibawa turun (dibuka oleh kesaksian Bima, sumbernya meragukan karena Terkontaminasi), dan satu opsional yang dibuka buku besar: pemakaman "Ratna" Maret 2004, urutan 3,5, setelah Bu Ratna menelepon polisi dan sebelum yang hilang pertama). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2, Bab 3, Bab 4, dan Bab 5 tuntas bila linimasa lengkap (semua peristiwa yang sudah terbuka ditaruh), berurutan, dan berisi paling sedikit lima peristiwa (Bab 4: sebelas, Bab 5: empat belas, lima belas bila buku besar dibaca) (kondisi `{ timeline: { complete, ordered, min } }`).
+Data: `data/timeline.js` (tujuh belas peristiwa, urutan kebenaran di `order`; peristiwa kedelapan, Maya mulai membangun ruang rekam, Januari 2004, dibuka oleh buku catatan Maya di Bab 3 dan ditaruh paling awal; tiga peristiwa Bab 4 dibuka oleh log PABX, surat Dimas, dan kesaksian Bu Ratna: Bu Ratna menelepon polisi Maret 2004, surat Dimas Oktober 2024, Pak Arya meninggal Desember 2024; empat peristiwa Bab 5: pesan ke Bima (dibuka oleh pesan di ponselnya, sumbernya meragukan setelah pesan itu Palsu), teh sambutan dan Bima dibawa turun (dibuka oleh kesaksian Bima, sumbernya meragukan karena Terkontaminasi), dan satu opsional yang dibuka buku besar: pemakaman "Ratna" Maret 2004, urutan 3,5, setelah Bu Ratna menelepon polisi dan sebelum yang hilang pertama; dua peristiwa Bab 6, keduanya dibuka oleh bukti pengakuan Pak Hadi: Pak Hadi dipaksa membuka jalan, urutan 2,5, dan Nara kecil membuka pintu Kamar 307, urutan 3,2). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2 sampai Bab 6 tuntas bila linimasa lengkap (semua peristiwa yang sudah terbuka ditaruh), berurutan, dan berisi paling sedikit lima peristiwa (Bab 4: sebelas, Bab 5: empat belas, lima belas bila buku besar dibaca, Bab 6: enam belas, tujuh belas bila buku besar dibaca) (kondisi `{ timeline: { complete, ordered, min } }`).
 
 ## Menambah bukti baru
 

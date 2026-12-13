@@ -86,8 +86,8 @@ src/
 audio/                     data murni dan mesin Web Audio
   events.js, ambience.js, scheduler.js, phonemes.js   data dan logika murni
   engine.js, synth.js, director.js                    graf Web Audio, resep, direktur
-data/                      mysteries, characters, timeline, pelat, pelat_sel, release
-story/                     chapters.js (kerangka 6 bab), index.js, bab1/ sampai bab5/ (isi lengkap)
+data/                      mysteries, characters, timeline, pelat, pelat_sel, release, ending (data murni Tahap B, belum dipakai UI)
+story/                     chapters.js (kerangka 6 bab), index.js, bab1/ sampai bab5/ (isi lengkap), bab6/ (Tahap A)
 test/                      node --test
 tools/smoke.mjs            uji end-to-end memakai Chrome headless
 docs/                      dokumentasi
@@ -116,11 +116,11 @@ assets/                    kosong (.gitkeep), disediakan bila nanti ada aset yan
 
 ## Batasan yang diketahui
 
-- Hanya Bab 1 sampai Bab 5 yang bisa dimainkan. Bab 6 (Check-out, empat ending) hanya kerangka data, jadi kartu akhir Bab 5 menyatakan Bab 6 belum bisa dimainkan.
+- Bab 1 sampai Bab 5 bisa dimainkan penuh. Bab 6 (Check-out) baru bagian pertama (Tahap A): rekaman terakhir, Twist 3, pesan terakhir Bima, antarmuka tuduhan. Keputusan akhir, empat ending, dan layar ending belum ada (Tahap B). Kartu akhir Bab 6 berjudul "Akhir potongan Bab 6 (bagian pertama)" dan menyatakan hal itu.
 - Tata letak HP dalam posisi mendatar (landscape) masih menggulir halaman, karena panggung dan narasi tidak muat bersamaan. Belum diperbaiki.
-- Gambar adalah ilustrasi SVG sederhana untuk lima belas ruangan (termasuk pelat di dinding dan ruang rekam Bab 3, tangga servis, kantor Bu Ratna, gembok sandi, dan ruang utilitas Bab 4, serta pintu bawah, lorong bawah, pintu sel dengan tujuh pelat, sel Bima, dan arsip bawah Bab 5). Lobi berganti keadaan di Bab 4 (lift mati, tangga utama ditutup) dan Bab 5 (lampu padam, pintu depan berantai dari luar), Kamar 307 terasa kosong dan dingin di Bab 5. Cukup untuk menguji fondasi, belum matang secara visual.
-- Kualitas suara belum dinilai oleh telinga manusia (lihat `docs/audio-design.md`), termasuk resep baru `dinding_bergeser` dan suara Maya di master M.W. 1 (Bab 3) serta suara perempuan muda di pita jalur 1 (`suara_ratna_rekaman`, Bab 4). Napas berat di belakang dan telepon yang berdering satu kali (Bab 5) juga belum dinilai telinga.
-- Linimasa sudah punya UI (tab Linimasa di Catatan Kasus, tombol bukan seret). Tuduhan baru berupa data dan API, belum ada UI.
+- Gambar adalah ilustrasi SVG sederhana untuk lima belas ruangan (Bab 6 tidak menambah ruangan, hanya mengubah keadaan lobi, ruang rekam, dan arsip bawah; termasuk pelat di dinding dan ruang rekam Bab 3, tangga servis, kantor Bu Ratna, gembok sandi, dan ruang utilitas Bab 4, serta pintu bawah, lorong bawah, pintu sel dengan tujuh pelat, sel Bima, dan arsip bawah Bab 5). Lobi berganti keadaan di Bab 4 (lift mati, tangga utama ditutup) dan Bab 5 (lampu padam, pintu depan berantai dari luar), Kamar 307 terasa kosong dan dingin di Bab 5. Cukup untuk menguji fondasi, belum matang secara visual.
+- Kualitas suara belum dinilai oleh telinga manusia (lihat `docs/audio-design.md`), termasuk resep baru `dinding_bergeser` dan suara Maya di master M.W. 1 (Bab 3) serta suara perempuan muda di pita jalur 1 (`suara_ratna_rekaman`, Bab 4). Napas berat di belakang dan telepon yang berdering satu kali (Bab 5), serta suara Pak Hadi, suara Bu Ratna di kaset sapaan, dan suara anak di salinan rusak (Bab 6 Tahap A) juga belum dinilai telinga.
+- Linimasa dan tuduhan sudah punya UI (tab Linimasa dan tab Pembunuh Maya di Catatan Kasus, tombol bukan seret). Tuduhan terbuka mulai Bab 6, hasilnya hanya menyebut kekuatan (lemah, sedang, kuat, rapuh) dan tidak mengatakan benar atau salah.
 - Standar rilis Ciptasa belum dipasang (disengaja, sesuai tahap).
 
 ## Aturan pemilik yang berlaku

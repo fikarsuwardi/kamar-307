@@ -73,7 +73,7 @@ Tokoh dan pembicara dalam kode ada di `data/characters.js`.
 
 ## 5. Enam bab
 
-Ringkasan di tabel mengikuti `story/chapters.js`. Hanya Bab 1 sampai Bab 5 yang bisa dimainkan di tahap ini.
+Ringkasan di tabel mengikuti `story/chapters.js`. Bab 1 sampai Bab 5 bisa dimainkan penuh. Bab 6 baru **bagian pertama (Tahap A)**: rekaman terakhir Maya, Twist 3, pesan terakhir Bima, dua bukti Ratna-Maya yang tersisa, dan antarmuka tuduhan. Keputusan akhir dan empat ending (Tahap B) belum ada.
 
 | Bab | Judul | Misteri utama | Penemuan besar | Event audio khas | Keputusan pemain | Perubahan nyata |
 |---|---|---|---|---|---|---|
@@ -175,6 +175,77 @@ Isi yang dimainkan di `story/bab5/` dan cabang `chapter >= 5` di `story/bab1/roo
 | `cari_rekaman` | Nara memegang kaset M.W. 5 salinan jaringan yang rusak (tidak ada dek di bawah). Sel kosong, poros sempit di belakangnya menuju dinding Kamar 307, tertutup dari atas | Salinan rusak di tangan Nara (`ev_kaset_m5_rusak`). Bab 6 memutarnya, dan di jalur `salin` (kaset asli di tas Nara) Nara membandingkannya dengan yang bersih, di jalur `serahkan` (kaset asli di brankas Bu Ratna) hanya yang rusak yang bisa diputar kecuali bab-bab sebelumnya memberi jalan lain | Hilang, nasibnya ditentukan Bab 6 (ditemukan hidup di balik dinding, atau tidak). Kebenaran Terbuka butuh Bima "diselamatkan" di Bab 6 |
 
 Pemetaan ke empat ending (bagian 9): Kebenaran Terbuka butuh Bima ikut keluar (`bawa_naik` sekarang atau diselamatkan di Bab 6) ditambah rekaman terakhir didengar utuh. Keadilan Pahit: bukti disebar sementara Bima belum dibawa keluar (paling mudah di `cari_rekaman`). Hotel Menang: rekaman dihapus. Ending rahasia: lima bukti Ratna-Maya Terverifikasi (tiga sudah ada setelah Bab 5, tersisa suara lewat M.W. 5 dan ucapan Pak Hadi di Bab 6).
+
+### Bab 6 Tahap A yang bisa dimainkan (14 Des 2026)
+
+Isi yang dimainkan di `story/bab6/`, cabang `chapter >= 6` di `story/bab1/rooms.js` (lobi, meja resepsi), `story/bab3/rooms.js` (ruang rekam, palka, meja kerja), `story/bab4/rooms.js` (tangga servis, kantor Bu Ratna, ruang utilitas), `story/bab5/rooms.js` (arsip bawah), dan `data/ending.js` (data murni untuk Tahap B, belum dipakai UI). Semuanya **usulan, bisa diubah** (keputusan 44 sampai 56 di bagian 11), kecuali yang tertulis "dari brief".
+
+**Alur:** Bab 6 dimulai di lobi pukul 07.05. Dimas tidak ada di mejanya dan meninggalkan catatan di bawah cangkir (ia pergi mencari cara membuka pintu depan dari luar, dan minta maaf soal kakeknya). Jam dinding lobi masih berhenti di 03.13. Bima ada di sofa lobi (jalur `bawa_naik`) atau terdengar mengetuk tiga kali dari balik palka di lantai ruang rekam (jalur `cari_rekaman`). Bima akhirnya menjelaskan mengapa ia datang dan menyerahkan pesan terakhirnya: "Jangan percaya yang mengaku menyelamatkanmu." (dari brief). Nara memutar rekaman terakhir Maya (M.W. 5) di salah satu dari dua dek yang masih jalan: meja kerja di ruang rekam, atau dek perekam di ruang utilitas (pemutar di ruang arsip macet, M.W. 1 tersangkut). Sebelum pita bergerak semua suara berhenti 2,8 detik. Bagian pembuka sama di kedua kaset: Pak Hadi berbisik "Cepat, Nak. Nona sudah menunggu.", kunci Kamar 307 diputar dari luar oleh tangan kecil, pintu terbuka, Maya berkata "Kamu yang membuka pintu itu." Sesudahnya kaset asli bersambung ("Bukan salahmu. Pulanglah ke ibumu.", Arya memanggil "Maya.", Maya menjawab "Ayah.", pita berhenti di tengah napas), sedangkan salinan rusak terpotong tepat sesudah "itu" dan disambung suara anak kecil: "Kamu yang membuka pintu." (tanpa "itu", dari brief). Lalu Nara memutuskan menceritakan ingatannya kepada Bima atau menyimpannya, Pak Hadi mengaku soal gerendel pintu servis dan kunci linen, Nara memeriksa gerendel itu sendiri, menemukan modem di balik telepon dinding bertanda 3, memutar kaset SAPAAN MALAM di ruang utilitas, dan Bu Ratna mengakui jalur 3. Terakhir linimasa disusun dan satu tuduhan dicatat di Catatan Kasus.
+
+- **Penemuan besar (dari brief):** rekaman terakhir Maya, dengan Nara kecil di luar pintu (Twist 3 dengan dua bacaan, keputusan 47, usulan).
+- **Event audio khas (dari brief):** suara anak "Kamu yang membuka pintu." (`nara_temukan_rekaman_kecil`). Keheningan 2,8 detik sebelum rekaman (`hening_sebelum_rekaman_terakhir`) mengikuti aturan brief "matikan ambience 2 sampai 3 detik sebelum momen penting". `nara_hampir_keluar` (semua suara berhenti total 6,5 detik, Nara hampir keluar) tetap di peta peristiwa dan **tidak dipicu** di Tahap A.
+- **Perubahan nyata:** brief menyebut "hotel kosong menjelang subuh, wujudnya mengikuti ending", jadi wujud akhirnya menunggu Tahap B. Di Tahap A (usulan 51 dan 52): Dimas pergi dan meja resepsi kosong, jam dinding lobi berdetak lagi (03.14, jarum detik bergerak) begitu rekaman terakhir didengar, dan Pak Hadi menaruh sapunya.
+- **Keputusan pemain di Tahap A:** `keputusan_ingatan` = `cerita` (Nara menceritakan kepada Bima bahwa ia yang membuka pintu, `bima_tahu_masa_lalu`) atau `simpan` (`bima_curiga`). Hanya mengubah dialog dan catatan, tidak mengubah keadaan Bima. Keputusan akhir (empat pilihan) **bukan** bagian Tahap A.
+- **Bukti baru:** delapan, dengan satu jebakan (salinan rusak). Lihat `docs/evidence-system.md`.
+- **Linimasa:** tujuh belas peristiwa (enam belas wajib, satu opsional: buku besar). Dua peristiwa baru: Pak Hadi dipaksa membuka jalan (02.45, urutan 2,5) dan Nara kecil membuka pintu Kamar 307 (urutan 3,2).
+- **Akhir Tahap A:** sembilan tujuan berurutan di `story/bab6/objectives.js` terpenuhi: Bima sudah bercerita (`bima_cerita`), satu kaset M.W. 5 yang bisa diputar dipegang, rekaman terakhir diputar, `keputusan_ingatan` diambil, pengakuan Pak Hadi, gerendel servis, modem jalur 3, linimasa lengkap dan berurutan (sedikitnya enam belas peristiwa), dan satu tuduhan tercatat. Kartu akhir: "Akhir potongan Bab 6 (bagian pertama)", dengan teks bahwa keputusan terakhir belum bisa dimainkan.
+
+**Yang sengaja tidak ada di Tahap A** (dijaga tes): teks yang menyatakan Ratna adalah Maya, keputusan 4 ("hanya terungkap di ending rahasia"), kalimat "Sekarang kamu tahu.", keputusan akhir (`keputusan_akhir`), empat ending, layar ending, dan semua standar rilis Ciptasa.
+
+**Peta tempat (kaset dan dek):**
+
+| Benda | Di mana | Catatan |
+|---|---|---|
+| M.W. 5 asli (`ev_rekaman_terakhir_asli`) | Tas Nara (jalur `salin` dari Bab 3) | Jalur `serahkan`: di brankas Bu Ratna, tidak bisa diambil di Tahap A |
+| M.W. 5 salinan rusak (`ev_kaset_m5_rusak` lalu `ev_rekaman_terakhir_rusak`) | Laci kelima lemari kaset, arsip bawah | Jalur `cari_rekaman`: sudah diambil di Bab 5. Jalur `bawa_naik`: diambil di Bab 6, Bima turun bersama Nara dan menyerahkan kunci laci dari lehernya |
+| Kaset SAPAAN MALAM (`ev_suara_ratna_sekarang`) | Rak di samping dek perekam, ruang utilitas | Rekaman lama untuk jawaban otomatis saluran malam. Suara Bu Ratna yang sekarang, sengaja mirip suara Maya (nada dasar berdekatan, tidak identik) |
+| Dek yang berfungsi | Meja kerja ruang rekam (`h_meja_kerja`), dek perekam ruang utilitas (`h_dek_pita`) | Pemutar ruang arsip macet |
+| Modem jalur 3 (`ev_jalur_tiga`) | Di balik telepon dinding bertanda 3, arsip bawah | SIM nomor lama Nara, kabel ke kantor pengelola, stiker J3 PENGELOLA |
+| Gerendel pintu servis (`ev_gerendel_servis`) | Pintu servis lantai 3, hanya setelah Pak Hadi mengaku | Hanya bisa dibuka tanpa kunci dari sisi lorong |
+| Pesan terakhir Bima (`ev_pesan_terakhir_bima`) | Dari tangan Bima (jalur `bawa_naik`) atau diselipkan lewat celah palka (jalur `cari_rekaman`) | Isinya sama |
+
+**Flag yang dibawa ke Tahap B** (semua sudah disimpan di simpanan v1, tidak ada kunci state baru):
+
+| Flag | Arti |
+|---|---|
+| `keputusan_bima` (`bawa_naik` atau `cari_rekaman`), `bima_naik`, `bima_hilang` | Jalur Bab 5. Tahap A tidak mengubahnya: tidak ada yang membebaskan Bima dari palka |
+| `keputusan_salinan` (`salin` atau `serahkan`), `punya_kunci_laci`, `m5_diambil` | Kaset yang bisa diputar dan jalan ke laci kelima |
+| `m5_terputar`, `m5_asli_didengar`, `m5_rusak_didengar`, `m5_banding` | Kaset mana yang sudah didengar. `m5_banding` bila keduanya |
+| `twist3_pembebasan`, `twist3_tuduhan` | Bacaan kalimat Maya yang pernah didengar (bisa keduanya di jalur `salin`) |
+| `keputusan_ingatan` (`cerita` atau `simpan`), `bima_tahu_masa_lalu`, `bima_curiga` | Keputusan ingatan dan akibatnya pada dialog Bima |
+| `bima_cerita`, `palka_didengar`, `palka_dicoba`, `palka_diperiksa` | Kemajuan di sekitar Bima dan palka |
+| `hadi_mengaku`, `ratna_mengaku_jalur3` | Pengakuan Pak Hadi dan Bu Ratna |
+| `jam_berdetak`, `bab6_dimulai`, `tuduhan_dibuat`, `tuntas_bab6` | Perubahan hotel, awal bab, tuduhan pertama, bab tuntas |
+
+**Nasib Bima per jalur di akhir Tahap A:**
+
+| Jalur | Keadaan Bima | Yang dibawa ke Tahap B |
+|---|---|---|
+| `bawa_naik` | Hidup, di sofa lobi, ia tahu atau curiga soal masa lalu Nara menurut `keputusan_ingatan`. Ikut ke arsip bawah bila salinan rusak dibutuhkan | Bima sudah aman: `sebar_bukti` dan `selamatkan_bima` sama-sama menuju Kebenaran Terbuka bila cukup bukti (lihat tabel pemetaan) |
+| `cari_rekaman` | Hidup di poros di bawah palka lantai ruang rekam, tidak bisa dibebaskan (gembok baja baru, lubang kunci menghadap ke atas, kuncinya tidak ada). Tetap mengobrol lewat celah, diberi makan hangat tiap pagi oleh seseorang yang menutup palka itu (keputusan 46) | Tahap B menentukan siapa yang memegang kunci palka dan apakah Bima bisa diselamatkan. Lewat `sebar_bukti` pemetaan usulan berujung Keadilan Pahit, lewat `selamatkan_bima` Kebenaran Terbuka |
+
+**Status lima bukti Ratna-Maya di akhir Tahap A** (keputusan 32, 39, dan 53): kelimanya Terverifikasi di keempat kombinasi jalur bila pemain mengambil bukti opsional Bab 5 (ceruk lorong bawah, buku besar, kotak foto). Tanpa bukti opsional itu tulisan tangan dan bekas luka bisa tetap Tidak stabil di sebagian jalur, jadi ending rahasia butuh pemain yang menjelajah.
+
+| Bukti | Id | Terverifikasi lewat |
+|---|---|---|
+| Tulisan tangan | `ev_tulisan_ratna` | buku besar dan buku catatan Maya |
+| Bekas luka | `ev_bekas_luka` | buku catatan perawat dan buku besar |
+| Buku besar | `ev_buku_besar` | buku tamu dan pelat nama |
+| Suara | `ev_suara_ratna_sekarang` | rekaman pertama, kaset master (dan kaset terakhir bila ada) |
+| Ucapan Pak Hadi | `ev_ucapan_hadi` | pengakuan Pak Hadi dan kaset terakhir |
+
+**Hasil tuduhan.** Tuduhan Maya terbuka di Bab 6 (`unlockChapter: 6`), memakai tersangka `arya`, `ratna`, `dimas`, `hadi` dan sedikitnya tiga bukti. Kekuatan: lemah (tidak ada yang Terverifikasi), sedang (satu), kuat (dua atau lebih), rapuh (ada bukti Palsu yang sudah terbongkar). `correct` dihitung dari `data/mysteries.js` (`arya`) dan **disimpan tanpa ditampilkan**, untuk epilog di Tahap B. Mencoba tuduhan lain tidak menghapus yang lama (riwayat). Hasil uji alur: tuduhan `arya` dengan salinan rusak, pengakuan Hadi, dan buku tamu rapuh di jalur `salin` (salinan rusak sudah terbongkar Palsu) dan kuat di jalur `serahkan` (salinan rusak belum terbongkar dan tampak Terverifikasi: ini jebakan yang disengaja, keputusan 47).
+
+**Pemetaan usulan keputusan akhir ke ending** (keputusan 56; sudah ada sebagai fungsi murni `endingFor` di `data/ending.js` dan diuji, tetapi **belum dipakai UI**). "Cukup bukti" berarti sedikitnya tiga dari delapan bukti inti Terverifikasi. `selamatkan_bima` selalu membuat Bima aman.
+
+| Keputusan akhir | Ending |
+|---|---|
+| `hapus_rekaman` | Hotel Menang, selalu |
+| `selamatkan_bima` | Kebenaran Terbuka bila cukup bukti, bila tidak Hotel Menang |
+| `ungkap_masa_lalu` | Ending Rahasia bila kelima bukti Ratna-Maya Terverifikasi. Bila tidak, mengikuti `sebar_bukti` |
+| `sebar_bukti` | Bima belum aman (jalur `cari_rekaman`): Keadilan Pahit, apa pun buktinya (**perlu diputuskan Fikar**, lihat catatan di kode). Bima aman (jalur `bawa_naik`): Kebenaran Terbuka bila cukup bukti, bila tidak Hotel Menang |
+
+Delapan bukti inti (`BUKTI_INTI`): buku tamu, papan daftar selesai, pelat nama, log panggilan, rekaman panggilan, catatan Maya, buku besar, pengakuan Pak Hadi. `MIN_BUKTI_INTI` = 3.
 
 ## 6. Tiga twist wajib
 
@@ -340,4 +411,22 @@ Dibuat saat membangun Bab 5 tanpa menunggu jawaban Fikar. Tidak mengunci jawaban
 42. **Wiryo Kusnadi: kurir kecil jaringan yang ingin keluar (twist opsional 2, dibuka).** Buku besar: kurir sejak 2009, "ingin keluar, tidak diizinkan" 2014. Kunci yang disalin Wiryo yang dipakai Dimas di jalur Dimas membuktikan ia pernah punya akses. Dimas tidak tahu mengapa kakeknya bisa menyalin kunci itu. Mengubah ini mengubah `ev_buku_besar` dan `dimas_bab5`.
 43. **Kaset M.W. 5 salinan jaringan rusak di laci kelima (hanya `cari_rekaman`).** Label "M.W. 5, SALINAN", pita kusut dan sebagian putus, disambung selotip, tidak ada dek di ruangan itu. Pada jalur `salin` (kaset asli di tas Nara, tidak pernah diputar) ada dua kaset berlabel sama dan salah satunya sudah diubah; pada jalur `serahkan` (kaset asli di brankas Bu Ratna) satu-satunya M.W. 5 yang bisa diputar adalah yang rusak. Isinya tidak diputar di Bab 5.
 
-Yang masih menunggu jawaban Fikar sebelum Bab 6: keputusan 1, 2, 3, 8, dan 13 (siapa pembunuh Maya, siapa orang yang dipercaya Nara kecil, siapa pengirim pesan palsu, siapa penyunting kaset, suara Nara dewasa atau kecil). Keputusan 12 dijawab sebagai usulan di nomor 36, tinggal disetujui. Bab 6 butuh 2, 3, 4, 6, 7, 11, dan 13, serta nasib Bima di jalur `cari_rekaman` (nomor 40).
+### Keputusan baru dari Bab 6 Tahap A (usulan, bisa diubah)
+
+Dibuat saat membangun Bab 6 Tahap A tanpa menunggu jawaban Fikar. Sebagian besar menjawab keputusan 1, 2, 3, 8, dan 13 **sebagai usulan** supaya kodenya punya jawaban untuk dimainkan. Tidak ada yang final.
+
+44. **Pembunuh Maya: Pak Arya, dibantu Pak Hadi yang dipaksa (menjawab keputusan 1 dan 2 sebagai usulan).** Malam 14 Maret 2004 sekitar 02.45 Pak Arya menahan anak Pak Hadi di ruang staf dan memaksa Pak Hadi membukakan jalan ke Kamar 307 tanpa bunyi. Pintu servis lantai 3 dikunci dari dalam, jadi Pak Hadi meminta Nara kecil (sembilan tahun, anak "linen" yang suka mengikutinya) menarik gerendel dari dalam, lalu memberinya kunci linen milik ibunya dan berkata "ketuk kamar 307, Nona minta handuk". Pak Hadi berbalik sebelum pintu terbuka dan tidak melihat apa pun yang terjadi sesudahnya. Nasib anak Pak Hadi tidak disebut (ia hanya diancam "tidak pulang"). Pak Hadi meminta Nara kecil membuka gerendel karena pintu servis lantai tiga dikunci dari dalam oleh Maya ("Nona"). Tuduhan benar di `data/mysteries.js` tetap `arya`. Mengubah ini mengubah `story/bab6/dialogues.js` (`hadi_bab6`), `ev_pengakuan_hadi`, dan `t_hadi_dipaksa`.
+45. **Pengirim pesan palsu: Bu Ratna lewat jalur PABX 3 (menjawab keputusan 3 sebagai usulan).** Modem di balik telepon dinding bertanda 3 di arsip bawah: SIM dengan nomor lama Nara, kabel ke kantor pengelola, stiker J3 PENGELOLA. Pesan itu terkirim sekali ke Bima, pada tanggal 3. Bu Ratna mengakui bila Nara menunjukkannya, dengan satu alasan: "supaya Ibu pulang". Ia menyangkal menyuruh orang menukar teh Bima. Alasan terdalamnya sengaja **tidak disebut** di Tahap A dan menunggu Tahap B (kemungkinan kedua yang disebut di keputusan 3, Maya dalam peran Ratna, tetap terbuka).
+46. **Nasib Bima di jalur `cari_rekaman`: hidup di balik palka lantai ruang rekam, tidak bisa dibebaskan di Tahap A (menjawab keputusan 40).** Palka baja digembok baru dari atas (lubang kunci menghadap ke atas), kuncinya tidak ada pada Nara. Bima bicara dari bawah, menyelipkan pesan terakhirnya lewat celah, dan berkata ada air dan makanan hangat dari pintu logam tiap pagi. Tiga ketukan dari bawah lantai terdengar tiap Nara masuk ruang rekam. Tahap B memutuskan siapa memegang kuncinya. Dijaga tes: tidak ada flag atau efek yang membebaskan Bima di Tahap A.
+47. **Twist 3 dua bacaan diwujudkan, dan siapa yang menyunting salinan rusak.** Bagian pembuka (Pak Hadi berbisik, kunci, pintu, "Kamu yang membuka pintu itu.") sama di kedua kaset. Kaset asli bersambung ("Bukan salahmu. Pulanglah ke ibumu.") dan terbaca sebagai pembebasan. Salinan rusak terpotong tepat sesudah "itu" dan disambung suara anak ("Kamu yang membuka pintu.", tanpa "itu") dan terbaca sebagai tuduhan. Dibandingkan di panel Bukti, salinan rusak terbongkar **Palsu** (telah disunting). Pada jalur `serahkan` tidak ada pembanding: salinan rusak tidak bisa dibongkar, dan ia tampak Terverifikasi karena didukung pengakuan Pak Hadi dan kaset sapaan (jebakan yang disengaja). Penyuntingnya orang jaringan tak bernama yang bekerja untuk Pak Arya (menjawab keputusan 8), dan suara anak itu Nara kecil, disunting dua puluh dua tahun lalu (menjawab keputusan 13). Mengubah ini mengubah `story/bab6/evidence.js` dan `audio/events.js` (`rekaman_terakhir_*`).
+48. **Keputusan ingatan: `cerita` atau `simpan`.** Sesudah rekaman terakhir, Bima bertanya apa yang Nara dengar. `cerita` ("Aku yang membuka pintu Kamar 307 malam Maya meninggal, Bim. Aku sembilan tahun.") menetapkan `bima_tahu_masa_lalu`. `simpan` ("Belum, Bim.") menetapkan `bima_curiga`. Hanya mengubah dialog dan catatan di Tahap A. Tahap B bisa memakai flag ini untuk nada keputusan akhir.
+49. **Kronologi malam 14 Maret 2004 diperinci.** 02.45 Pak Arya memaksa Pak Hadi. 02.58 Maya menelepon resepsi dari 307 (21 detik). 03.00 Ratna asli menelepon 110 (38 detik, terputus oleh sambungan 4 detik dari jalur 4 "Kantor P"). Sekitar 03.00 sampai 03.13 M.W. 5 berjalan di ruang rekam: bisikan Pak Hadi, kunci, pintu, Maya, Arya memanggil "Maya.", kabel mikrofon dipotong pada 03.13 (waktu kematian resmi). 03.40 jenazah ditemukan di tangga servis. Buku catatan kakek Dimas salah soal jam. Dua peristiwa linimasa baru: `t_hadi_dipaksa` (urutan 2,5) dan `t_nara_membuka_pintu` (3,2), jadi linimasa menjadi tujuh belas (enam belas wajib).
+50. **Pengakuan Pak Hadi dan satu salah sebut.** Pak Hadi baru mengaku bila Nara bilang ia sudah mendengar rekaman terakhir. Ia tidak menyalahkan Nara kecil: "Saya tahu itu bohong waktu saya mengucapkannya." Satu kali ia menyebut Bu Ratna "Nona", lalu meralat ("Bu Ratna, maksud saya"). Nara dan teks menolak menyimpulkan apa pun ("Orang tua sering salah menyebut nama"). Ini bukti kelima Ratna-Maya (`ev_ucapan_hadi`), dan satu-satunya petunjuk teks di Tahap A.
+51. **Dimas pergi.** Perubahan nyata hotel: meja resepsi kosong, cangkir dingin, satu catatan tanpa tanda tangan ("Maaf soal kakek saya. Saya pergi mencari cara membuka pintu depan dari luar. Jangan percaya yang bilang pintu ini bisa dibuka dari dalam."). Tidak dijelaskan ke mana ia pergi. Dimas tidak muncul lagi di Tahap A.
+52. **Jam dinding lobi berdetak lagi.** Begitu rekaman terakhir didengar (sekali saja), jam yang berhenti di 03.13 sejak malam pertama menjadi 03.14 dan jarum detiknya bergerak (kurangi gerakan mematikan animasinya). Perubahan nyata kedua.
+53. **Bukti suara dan ucapan (menyelesaikan rencana lima bukti keputusan 32, 39).** Kaset SAPAAN MALAM di rak ruang utilitas: suara Bu Ratna yang sekarang, dengan nada dasar dan irama sengaja berdekatan dengan suara Maya di kaset (nada dasar sekitar 200 Hz melawan 208 Hz, bukan sama). Terverifikasi lewat rekaman pertama dan kaset master. Lima bukti Terverifikasi bila bukti opsional Bab 5 diambil.
+54. **Dek yang berfungsi hanya dua.** Meja kerja ruang rekam dan dek perekam ruang utilitas. Pemutar di ruang arsip macet (M.W. 1 tersangkut sejak Bab 2). Ini menjaga agar Nara harus kembali ke tempat yang bermakna untuk memutar rekaman terakhir.
+55. **Antarmuka tuduhan.** Terbuka mulai Bab 6 (sebelumnya data menunggu Bab 5). Radio untuk satu tersangka, kotak centang untuk bukti, sedikitnya tiga bukti, kekuatan lemah, sedang, kuat, atau rapuh. Hasil sengaja tidak mengatakan benar atau salah. Dapat diubah kapan saja, riwayat disimpan. Tahap A tuntas bila satu tuduhan tercatat.
+56. **Pemetaan usulan keputusan akhir ke ending (menjawab keputusan 7 sebagian).** Di `data/ending.js`, fungsi murni `endingFor`: `hapus_rekaman` selalu Hotel Menang. `selamatkan_bima` ke Kebenaran Terbuka bila sedikitnya tiga dari delapan bukti inti Terverifikasi, bila tidak Hotel Menang. `ungkap_masa_lalu` ke Ending Rahasia bila lima bukti Ratna-Maya Terverifikasi, bila tidak mengikuti `sebar_bukti`. `sebar_bukti` ke Kebenaran Terbuka bila Bima aman (`bawa_naik`) dan bukti inti cukup, Hotel Menang bila bukti kurang, dan Keadilan Pahit bila Bima belum aman (`cari_rekaman`), apa pun buktinya. **Catatan:** pada jalur `cari_rekaman` Keadilan Pahit tidak bergantung pada kualitas bukti, ini perlu diputuskan Fikar. Belum dipakai UI dan tidak membuka keputusan 7 sepenuhnya (apakah menghapus rekaman selalu Hotel Menang).
+
+**Yang masih menunggu jawaban Fikar:** keputusan 1, 2, 3, 8, dan 13 kini punya jawaban usulan (nomor 44, 47) dan tinggal disetujui atau diubah. Tahap B butuh keputusan 4 (Ratna asli yang meninggal, hanya di Ending Rahasia), 5 (apakah ada korban lain yang hidup, termasuk anak Pak Hadi), 6, 7 (pemetaan nomor 56), 11, siapa yang memegang kunci palka Bima di jalur `cari_rekaman` (nomor 46), alasan terdalam Bu Ratna mengirim pesan (nomor 45), dan siapa orang jaringan yang menyunting salinan rusak (nomor 47). Keputusan akhir, empat ending, "Sekarang kamu tahu.", peristiwa `nara_hampir_keluar`, dan layar ending dikerjakan di Tahap B.

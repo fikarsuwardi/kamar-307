@@ -1,6 +1,6 @@
 {
   "name": "kamar-307",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "description": "Kamar 307: game horor investigasi psikologis di browser. Vanilla JavaScript, tanpa build, tanpa dependensi.",

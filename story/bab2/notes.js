@@ -9,11 +9,11 @@ export const bab2Notes = {
     chapter: 2,
     text: 'Delapan nama di buku tamu, bukan tujuh. Tujuh dilingkari tinta merah. Yang kedelapan, Bima, belum dilingkari. Belum.',
   },
-  note_santoso: {
+  note_kusnadi: {
     mystery: 'tamu',
     kind: 'catatan',
     chapter: 2,
-    text: 'Wiryo Santoso, kurir, hilang tahun 2014. Papan nama cadangan di laci Dimas: D. SANTOSO. Nama yang umum, tetapi aku akan mengingatnya.',
+    text: 'Wiryo Kusnadi, kurir, hilang tahun 2014. Papan nama cadangan di laci Dimas: D. KUSNADI. Nama yang umum, tetapi aku akan mengingatnya.',
   },
   note_utilitas_300: {
     mystery: 'bima',

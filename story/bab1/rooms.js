@@ -236,13 +236,13 @@ const lobi = {
       on: [
         {
           when: { flag: 'punya_kunci_arsip' },
-          do: [n('Laci yang tadi kamu buka. Tinggal papan nama kecil di dalamnya: D. SANTOSO.')],
+          do: [n('Laci yang tadi kamu buka. Tinggal papan nama kecil di dalamnya: D. KUSNADI.')],
         },
         {
           do: [
             { set: 'punya_kunci_arsip' },
             { set: 'lihat_papan_nama_dimas' },
-            n('Laci tidak dikunci. Dimas pergi begitu tergesa-gesa sampai lupa. Di dalamnya: pena, sebungkus permen jahe, papan nama cadangan bertuliskan D. SANTOSO, dan sebuah kunci kuningan dengan tag kertas: ARSIP.'),
+            n('Laci tidak dikunci. Dimas pergi begitu tergesa-gesa sampai lupa. Di dalamnya: pena, sebungkus permen jahe, papan nama cadangan bertuliskan D. KUSNADI, dan sebuah kunci kuningan dengan tag kertas: ARSIP.'),
             n('Kamu mengambil kuncinya.'),
           ],
         },

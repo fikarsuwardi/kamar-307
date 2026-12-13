@@ -441,8 +441,8 @@ async function main() {
     await shot('27-dimas-kembali');
     await hotspot('h_resepsionis');
     await waitFor(`!document.querySelector('.dialogue').hidden`, 'dialog Dimas menghindar');
-    await playDialogue(['Buku tamu di arsip', 'Wiryo Santoso', 'Cukup.']);
-    check(await game(`g.flag('dimas_pergi') === true && g.flag('dimas_santoso_ditanya') === true`), 'Dialog Dimas menghindar selesai dan ia pergi');
+    await playDialogue(['Buku tamu di arsip', 'Wiryo Kusnadi', 'Cukup.']);
+    check(await game(`g.flag('dimas_pergi') === true && g.flag('dimas_kusnadi_ditanya') === true`), 'Dialog Dimas menghindar selesai dan ia pergi');
     await hotspot('h_tangga');
     await waitFor(`document.querySelector('.stage-title').textContent === 'Lorong Lantai 3'`, 'lorong memanjang');
     check(await game(`g.flag('lorong_diperiksa_ulang') === true && g.roomView().artState.longer === true`), 'Lorong lantai 3 memanjang dan sudah diperiksa ulang');
@@ -496,7 +496,7 @@ async function main() {
       await sleep(100);
     };
     // Urutan sengaja keliru: peristiwa pukul 03.13 ditaruh sebelum catatan register pukul 02.40.
-    const tlSalah = ['Maya merekam', 'Hendra Pratama', 'Wiryo Santoso', 'Gunawan Setiadi', 'Bima check-in', 'Jam tangan Bima', 'Register mencatat'];
+    const tlSalah = ['Maya merekam', 'Hendra Pratama', 'Wiryo Kusnadi', 'Gunawan Setiadi', 'Bima check-in', 'Jam tangan Bima', 'Register mencatat'];
     for (const t of tlSalah) await clickTl('tambah', t);
     check((await evalJs(`document.querySelectorAll('ol.tl-list .tl-item').length`)) === 7, 'Ketujuh peristiwa sudah ditaruh di susunan');
     check(await evalJs(`document.querySelector('.tl-status').textContent.includes('keliru')`), 'Status linimasa menyebut ada urutan yang keliru', await evalJs(`document.querySelector('.tl-status').textContent`));

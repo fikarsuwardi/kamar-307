@@ -30,7 +30,7 @@ export const TIMELINE = [
   },
   {
     id: 't_hilang_wiryo',
-    label: 'Wiryo Santoso, kurir, check-in di Kamar 307 dan tidak pernah check-out (tahun 2014).',
+    label: 'Wiryo Kusnadi, kurir, check-in di Kamar 307 dan tidak pernah check-out (tahun 2014).',
     at: '2014',
     order: 3,
     requires: ['ev_buku_tamu'],

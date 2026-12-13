@@ -22,7 +22,7 @@ export const bab2Evidence = [
     source: 'buku_tamu',
     summary: 'Buku tamu dari ruang arsip. Tujuh nama dilingkari tinta merah, kolom keluarnya kosong. Nama kedelapan: Bima.',
     detail:
-      'Sampul kulit retak. Kolom: tanggal, nama, umur, pekerjaan, kamar, masuk, keluar. Tujuh baris dilingkari merah dan tidak pernah diparaf keluar: Hendra Pratama (2006), Sulastri (2009), Surya Atmadja (2012), Wiryo Santoso (2014), Lestari Hadiwijaya (2017), Bambang Harun (2020), Gunawan Setiadi (2023). Baris kedelapan, tanggal 9 bulan ini: Bima Prameswari, masuk 21.10, kolom keluar kosong dan belum dilingkari. Satu halaman setelahnya dirobek.',
+      'Sampul kulit retak. Kolom: tanggal, nama, umur, pekerjaan, kamar, masuk, keluar. Tujuh baris dilingkari merah dan tidak pernah diparaf keluar: Hendra Pratama (2006), Sulastri (2009), Surya Atmadja (2012), Wiryo Kusnadi (2014), Lestari Anggraini (2017), Bambang Harun (2020), Gunawan Setiadi (2023). Baris kedelapan, tanggal 9 bulan ini: Bima Prameswari, masuk 21.10, kolom keluar kosong dan belum dilingkari. Satu halaman setelahnya dirobek.',
     mysteries: ['tamu'],
     entry: 'Buku tamu mencatat delapan nama di Kamar 307 yang tidak pernah check-out, bukan tujuh. Yang kedelapan adalah Bima.',
     unstableReason:

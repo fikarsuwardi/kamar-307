@@ -15,7 +15,7 @@ export const bacaBukuTamu = {
     { set: 'buku_tamu_dibaca' },
     { evidence: 'ev_buku_tamu' },
     { note: 'note_delapan_nama' },
-    { note: 'note_santoso', when: { flag: 'lihat_papan_nama_dimas' } },
+    { note: 'note_kusnadi', when: { flag: 'lihat_papan_nama_dimas' } },
   ],
   nodes: {
     buka: {
@@ -40,10 +40,10 @@ export const bacaBukuTamu = {
     nama: {
       lines: [
         { who: 'narator', text: 'Kamu kembali ke halaman, dari yang tertua. 2006: Hendra Pratama, 41, wartawan. 2009: Sulastri, 38, perawat. 2012: Surya Atmadja, 52, notaris.' },
-        { who: 'narator', text: '2014: Wiryo Santoso, 61, kurir. 2017: Lestari Hadiwijaya, 44, auditor. 2020: Bambang Harun, 58, bekas sopir.' },
+        { who: 'narator', text: '2014: Wiryo Kusnadi, 61, kurir. 2017: Lestari Anggraini, 44, auditor. 2020: Bambang Harun, 58, bekas sopir.' },
         {
           who: 'narator',
-          text: 'Papan nama cadangan di laci tadi: D. SANTOSO. Nama yang umum, katamu pada dirimu sendiri. Kamu tidak sepenuhnya percaya.',
+          text: 'Papan nama cadangan di laci tadi: D. KUSNADI. Nama yang umum, katamu pada dirimu sendiri. Kamu tidak sepenuhnya percaya.',
           when: { flag: 'lihat_papan_nama_dimas' },
         },
         {
@@ -125,9 +125,9 @@ export const dimasMenghindar = {
       options: [
         { id: 'buku', text: 'Buku tamu di arsip. Tujuh nama dilingkari merah. Kamu tahu soal itu.', goto: 'buku', once: true },
         {
-          id: 'santoso',
-          text: 'Wiryo Santoso, kurir, hilang tahun 2014. Namamu Dimas Santoso.',
-          goto: 'santoso',
+          id: 'kusnadi',
+          text: 'Wiryo Kusnadi, kurir, hilang tahun 2014. Namamu Dimas Kusnadi.',
+          goto: 'kusnadi',
           once: true,
           when: { all: [{ flag: 'lihat_papan_nama_dimas' }, { flag: 'buku_tamu_dibaca' }] },
         },
@@ -143,14 +143,14 @@ export const dimasMenghindar = {
       ],
       next: 'halo',
     },
-    santoso: {
+    kusnadi: {
       lines: [
         { who: 'narator', text: 'Pena di tangannya berhenti bergerak.' },
-        { who: 'dimas', text: 'Santoso itu nama yang sangat umum, Bu.' },
+        { who: 'dimas', text: 'Kusnadi itu nama yang sangat umum, Bu.' },
         { who: 'nara', text: 'Itu bukan jawaban.' },
         { who: 'dimas', text: 'Saya harus ke pantri.' },
       ],
-      effects: [{ set: 'dimas_santoso_ditanya' }],
+      effects: [{ set: 'dimas_kusnadi_ditanya' }],
     },
   },
 };

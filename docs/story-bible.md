@@ -90,7 +90,7 @@ Setiap bab juga punya satu ambience utama, satu suara acak khas, satu momen kehe
 
 Isi yang dimainkan di `story/bab2/` dan cabang `chapter >= 2` di `story/bab1/rooms.js`. Kecuali yang tertulis "dari brief", semuanya **usulan, bisa diubah**.
 
-**Alur (urutan bebas dalam batas gating):** Nara turun lagi ke lobi pukul 03.14 sambil menggenggam kertas kuning dari Bab 1. Dimas masih tidak ada, tetapi laci mejanya tidak dikunci: ada kunci arsip (tag ARSIP) dan papan nama cadangan "D. SANTOSO". Pintu kecil ARSIP di dinding sebelah papan kunci terbuka dengan kunci itu. Di ruang arsip: buku tamu, pemutar kaset (kaset "M.W. 1, 13 menit"), dan rak dengan laci bawah (transkrip). Lukisan di lorong ternyata menyimpan kertas sobek Bima. Setelah buku tamu dibaca, Dimas kembali ke mejanya dan menghindar.
+**Alur (urutan bebas dalam batas gating):** Nara turun lagi ke lobi pukul 03.14 sambil menggenggam kertas kuning dari Bab 1. Dimas masih tidak ada, tetapi laci mejanya tidak dikunci: ada kunci arsip (tag ARSIP) dan papan nama cadangan "D. KUSNADI". Pintu kecil ARSIP di dinding sebelah papan kunci terbuka dengan kunci itu. Di ruang arsip: buku tamu, pemutar kaset (kaset "M.W. 1, 13 menit"), dan rak dengan laci bawah (transkrip). Lukisan di lorong ternyata menyimpan kertas sobek Bima. Setelah buku tamu dibaca, Dimas kembali ke mejanya dan menghindar.
 
 - **Penemuan besar:** buku tamu. Tujuh nama dilingkari merah, kolom keluar kosong, tahun 2006 sampai 2023. Nama kedelapan, Bima, ada di halaman paling baru, tanggal 9 bulan ini, baris keempat, belum dilingkari. Satu halaman sesudahnya dirobek belum lama ini.
 - **Event audio khas:** "Nara membaca buku tamu: halaman dibalik di belakangnya" dan "Nara memutar rekaman: Maya berbisik 'Jangan percaya resepsionis.'" (lihat `docs/audio-design.md`). Keheningan 2,5 detik tepat sebelum suara Maya berubah menjadi suara yang terdengar seperti suara Nara.
@@ -102,7 +102,7 @@ Isi yang dimainkan di `story/bab2/` dan cabang `chapter >= 2` di `story/bab1/roo
 
 **Yang sengaja tidak dijawab di Bab 2** (keputusan 1, 2, 3, dan 8 tetap terbuka): suara yang menyelesaikan kalimat Maya hanya "terdengar seperti suaramu", tidak ada yang menyebut siapa penyunting atau mengapa; transkrip palsu hanya terbongkar sebagai palsu, tanpa penulis atau motif; "resepsionis" di bisikan Maya tidak ditunjuk (bukan Dimas dua puluh dua tahun lalu; catatan Nara sendiri menyebut itu).
 
-**Flag untuk bab berikutnya:** `keputusan_rekaman`, `pita_macet`, `pita_terpotong`, `nara_goyah`, `dimas_menghindar`, `dimas_santoso_ditanya`, `lihat_papan_nama_dimas`, `lorong_memanjang`, `utilitas_300_dilihat`.
+**Flag untuk bab berikutnya:** `keputusan_rekaman`, `pita_macet`, `pita_terpotong`, `nara_goyah`, `dimas_menghindar`, `dimas_kusnadi_ditanya`, `lihat_papan_nama_dimas`, `lorong_memanjang`, `utilitas_300_dilihat`.
 
 ## 6. Tiga twist wajib
 
@@ -183,16 +183,17 @@ Ditulis saat Bab 2 dikerjakan (13 Des 2026), tahun sekarang 2026. Urutan sama de
 | 1 | Hendra Pratama | 41 | wartawan | 2006 |
 | 2 | Sulastri | 38 | perawat | 2009 |
 | 3 | Surya Atmadja | 52 | notaris | 2012 |
-| 4 | Wiryo Santoso | 61 | kurir (kakek Dimas, Dimas bernama belakang Santoso) | 2014 |
-| 5 | Lestari Hadiwijaya | 44 | auditor | 2017 |
+| 4 | Wiryo Kusnadi | 61 | kurir (kakek Dimas, Dimas bernama belakang Kusnadi) | 2014 |
+| 5 | Lestari Anggraini | 44 | auditor | 2017 |
 | 6 | Bambang Harun | 58 | bekas sopir | 2020 |
 | 7 | Gunawan Setiadi | 49 | polisi | 2023 |
 | 8 (bukan korban jaringan lama) | Bima Prameswari | 26 | wartawan lepas | tanggal 9 bulan ini, masuk 21.10 |
 
 Catatan untuk penulisan bab berikutnya:
 
-- Nama keluarga Dimas ("Santoso") hanya muncul sebagai papan nama cadangan di laci dan dibantah Dimas sebagai "nama yang sangat umum". Bab 2 menanamnya, Bab 4 (surat ancaman) dan Bab 5 membukanya (twist opsional 2).
+- Nama keluarga Dimas ("Kusnadi") hanya muncul sebagai papan nama cadangan di laci dan dibantah Dimas sebagai "nama yang sangat umum". Bab 2 menanamnya, Bab 4 (surat ancaman) dan Bab 5 membukanya (twist opsional 2).
 - Suara dinding di Bab 1 membacakan enam nama lalu "Nara Prameswari", tidak menyebut Gunawan Setiadi (korban ketujuh). Bab 2 hanya mencatat bahwa nama itu tidak disebut. Alasannya belum diputuskan (keputusan 12).
+- Nama keluarga semula "Santoso" dan "Hadiwijaya", diganti koordinator menjadi "Kusnadi" dan "Anggraini" (13 Des 2026): "Santoso" terlalu mirip keluarga Santosa di game lain Ciptasa (Rumah Terakhir), dan "Hadiwijaya" bisa disangka petunjuk bahwa korban kelima kerabat Pak Hadi, padahal tidak.
 - Jarak antarkorban kira-kira tiga tahun. Korban pertama (2006) dua tahun setelah malam kematian Maya (2004).
 
 ## 11. Keputusan yang menunggu Fikar

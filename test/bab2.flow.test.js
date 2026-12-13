@@ -129,18 +129,18 @@ test('arsip: pintu terkunci sampai kunci dari laci diambil, lalu buku tamu memua
   const text = bacaDialog(game);
   assert.equal(game.flag('buku_tamu_dibaca'), true);
   assert.deepEqual(ofType('audio:event').slice(audioBefore).map((e) => e.id), ['nara_baca_buku_tamu']);
-  for (const nama of ['Hendra Pratama', 'Sulastri', 'Surya Atmadja', 'Wiryo Santoso', 'Lestari Hadiwijaya', 'Bambang Harun', 'Gunawan Setiadi', 'Bima Prameswari']) {
+  for (const nama of ['Hendra Pratama', 'Sulastri', 'Surya Atmadja', 'Wiryo Kusnadi', 'Lestari Anggraini', 'Bambang Harun', 'Gunawan Setiadi', 'Bima Prameswari']) {
     assert.ok(text.includes(nama), nama);
   }
-  assert.match(text, /D\. SANTOSO/);
+  assert.match(text, /D\. KUSNADI/);
   assert.equal(game.state.evidence.status.ev_buku_tamu, 'tidak_stabil');
   const ids = game.state.casebook.entries.map((e) => e.id);
-  assert.ok(ids.includes('note:note_delapan_nama') && ids.includes('note:note_santoso') && ids.includes('ev:ev_buku_tamu'));
+  assert.ok(ids.includes('note:note_delapan_nama') && ids.includes('note:note_kusnadi') && ids.includes('ev:ev_buku_tamu'));
   assert.equal(game.objective().id, 'o_lukisan');
   assert.equal(ctx.bus.errors.length, 0);
 });
 
-test('catatan Santoso tidak muncul bila pemain tidak melihat papan nama di laci', () => {
+test('catatan Kusnadi tidak muncul bila pemain tidak melihat papan nama di laci', () => {
   const ctx = makeGame();
   const { game } = ctx;
   finishBab1(ctx);
@@ -149,8 +149,8 @@ test('catatan Santoso tidak muncul bila pemain tidak melihat papan nama di laci'
   game.interact('h_pintu_arsip');
   game.interact('h_buku_tamu');
   const text = bacaDialog(game);
-  assert.equal(game.state.casebook.entries.some((e) => e.id === 'note:note_santoso'), false);
-  assert.doesNotMatch(text, /D\. SANTOSO/);
+  assert.equal(game.state.casebook.entries.some((e) => e.id === 'note:note_kusnadi'), false);
+  assert.doesNotMatch(text, /D\. KUSNADI/);
 });
 
 test('rekaman: urutan suara berwaktu, keheningan 2,5 detik, lalu keputusan hentikan', () => {
@@ -364,9 +364,9 @@ test('Dimas kembali ke mejanya dan menghindar; jawabannya bergantung pada keputu
       game.advanceDialogue();
     }
     assert.match(kata.join(' '), kunciDimas === 'ancam' ? /Kuncinya sudah Ibu bawa/ : /jangan dijawab/);
-    playDialogue(game, ['Buku tamu di arsip', 'Wiryo Santoso', 'Cukup.']);
+    playDialogue(game, ['Buku tamu di arsip', 'Wiryo Kusnadi', 'Cukup.']);
     assert.equal(game.flag('dimas_pergi'), true);
-    assert.equal(game.flag('dimas_santoso_ditanya'), true);
+    assert.equal(game.flag('dimas_kusnadi_ditanya'), true);
     assert.equal(game.roomView().artState.receptionist, false, 'Dimas pergi, kursi kosong lagi');
     assert.equal(game.roomView().hotspots.find((h) => h.id === 'h_resepsionis').label, 'Kursi resepsionis (kosong)');
     assert.ok(game.state.casebook.entries.some((e) => e.id === 'note:note_dimas_menghindar'));
@@ -374,7 +374,7 @@ test('Dimas kembali ke mejanya dan menghindar; jawabannya bergantung pada keputu
   }
 });
 
-test('opsi Santoso hanya muncul bila papan nama terlihat dan buku tamu dibaca', () => {
+test('opsi Kusnadi hanya muncul bila papan nama terlihat dan buku tamu dibaca', () => {
   const ctx = makeGame();
   const { game } = ctx;
   finishBab1(ctx);
@@ -387,7 +387,7 @@ test('opsi Santoso hanya muncul bila papan nama terlihat dan buku tamu dibaca', 
   game.interact('h_resepsionis');
   while (game.dialogueView().kind === 'line') game.advanceDialogue();
   const opts = game.dialogueView().options.map((o) => o.text);
-  assert.equal(opts.some((t) => t.includes('Wiryo Santoso')), false);
+  assert.equal(opts.some((t) => t.includes('Wiryo Kusnadi')), false);
   assert.equal(opts.some((t) => t.includes('Buku tamu di arsip')), true);
 });
 

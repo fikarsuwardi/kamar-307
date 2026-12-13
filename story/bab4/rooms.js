@@ -144,7 +144,14 @@ const kantorRatna = {
       when: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }, { not: { flag: 'kantor_kosong_dilihat' } }] },
       do: [
         { set: 'kantor_kosong_dilihat' },
-        n('Kantor itu kosong. Lampu mejanya masih menyala dan cangkir tehnya masih hangat, tetapi jendela tempat Bu Ratna biasa berdiri hanya memantulkan wajahmu. Ia sudah pergi ke pintu besi di dasar tangga, menunggu.'),
+        {
+          ...n('Kantor itu kosong. Lampu mejanya masih menyala dan cangkir tehnya masih hangat, tetapi jendela tempat Bu Ratna biasa berdiri hanya memantulkan wajahmu. Ia sudah pergi ke pintu besi di dasar tangga, menunggu.'),
+          when: { not: { flag: 'ratna_ikut' } },
+        },
+        {
+          ...n('Kantor itu kosong. Lampu mejanya masih menyala dan cangkir tehnya masih hangat, tetapi jendela tempat Bu Ratna biasa berdiri hanya memantulkan wajahmu. Ia sedang di bawah sana, menunggu di lorong.'),
+          when: { flag: 'ratna_ikut' },
+        },
       ],
     },
   ],

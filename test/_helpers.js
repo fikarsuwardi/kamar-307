@@ -211,3 +211,77 @@ export function selesaikanBab2(ctx, { pilih }) {
     game.placeOnTimeline(id);
   }
 }
+
+// ---------- Jalur Bab 5 (dipakai bab5.flow dan bab5.compat) ----------
+// Empat belas peristiwa wajib dalam urutan kanonik, dan satu lagi (t_ratna_dimakamkan) bila buku besar dibaca.
+export const URUTAN_LINIMASA_BAB5 = [
+  't_maya_bangun',
+  't_maya_rekam',
+  't_ratna_menelepon',
+  't_hilang_pertama',
+  't_hilang_wiryo',
+  't_hilang_ketujuh',
+  't_surat_dimas',
+  't_arya_meninggal',
+  't_pesan_bima',
+  't_bima_masuk',
+  't_teh_bima',
+  't_bima_keluar_register',
+  't_jam_berhenti',
+  't_bima_dipindah',
+];
+export const URUTAN_LINIMASA_BAB5_LENGKAP = [
+  ...URUTAN_LINIMASA_BAB5.slice(0, 3),
+  't_ratna_dimakamkan',
+  ...URUTAN_LINIMASA_BAB5.slice(3),
+];
+
+// Dari lobi Bab 5 ke pintu besi, membuka kedua gembok (jalur Ratna lewat dialog, jalur Dimas lewat tiga percobaan).
+export function bukaPintuBawah(ctx) {
+  const { game, sched } = ctx;
+  game.interact('h_tangga');
+  game.interact('h_pintu_bawah');
+  game.interact('h_gembok_tua');
+  if (game.flag('keputusan_percaya') === 'ratna') {
+    game.interact('h_gembok_baru');
+    playDialogue(game, ['tolong buka gembok barunya']);
+  } else {
+    for (let i = 0; i < 3; i++) game.interact('h_gembok_baru');
+  }
+  game.interact('h_buka_pintu');
+  sched.advance(9000);
+}
+
+// Dari awal Bab 5 (akhir Bab 4, atau lobi Bab 5 setelah pembuka) sampai tuntas.
+// `keputusan`: 'bawa_naik' atau 'cari_rekaman'. `opsional`: baca buku besar dan kotak foto di arsip bawah sebelum memutuskan.
+export function mainkanBab5(ctx, { keputusan = 'bawa_naik', opsional = false } = {}) {
+  const { game, sched } = ctx;
+  if (game.state.chapter < 5) game.beginNextChapter();
+  sched.advance(9500);
+  game.interact('h_pintu_depan');
+  bukaPintuBawah(ctx);
+  game.interact('h_papan_selesai');
+  game.interact('h_ceruk_a');
+  game.interact('h_ceruk_b');
+  if (opsional) {
+    game.interact('h_pintu_arsip');
+    game.interact('h_buku_besar');
+    game.interact('h_kotak_foto');
+    game.interact('h_telepon_dinding');
+    game.interact('h_keluar_arsip');
+  }
+  game.interact('h_pintu_sel');
+  game.interact('h_pelat_gunawan');
+  sched.advance(6500);
+  game.interact('h_bima');
+  playDialogue(game, ['Kenapa kamu', 'Tunjukkan pesan', 'Tehnya', 'Ada apa lagi', 'harus memutuskan', keputusan === 'bawa_naik' ? 'Kita naik' : 'Berikan kuncinya']);
+  sched.advance(7500);
+  if (keputusan === 'cari_rekaman') {
+    game.interact('h_keluar_sel');
+    game.interact('h_pintu_arsip');
+    game.interact('h_lemari_tape');
+    sched.advance(5500);
+  }
+  game.compareEvidence('ev_pesan_bima', 'ev_riwayat_nara');
+  game.setTimeline(opsional ? URUTAN_LINIMASA_BAB5_LENGKAP : URUTAN_LINIMASA_BAB5);
+}

@@ -10,6 +10,9 @@
  * Lobi, lorong lantai 3, dan Kamar 307 juga dipakai Bab 4 (cabang `chapter >= 4`): lift mati dan tangga utama gelap, jadi
  * naik dan turun lewat tangga servis. Ruangan baru Bab 4 (tangga servis, kantor Bu Ratna, gembok dan ruang utilitas)
  * ada di story/bab4/rooms.js.
+ * Lobi dan Kamar 307 juga dipakai Bab 5 (cabang `chapter >= 5`): lobi gelap dan pintu depan terkunci dari luar, Kamar 307
+ * kosong dan dingin. Ruangan baru Bab 5 (pintu besi ke bawah, lorong bawah, pintu sel, sel Bima, arsip bawah) ada di
+ * story/bab5/rooms.js.
  */
 import { KEPUTUSAN_SIAP } from '../bab4/objectives.js';
 
@@ -35,6 +38,8 @@ const lobi = {
     { when: DIMAS_DI_MEJA, state: { receptionist: true } },
     // Bab 4: lift mati total dan tangga utama gelap (satu aliran listrik).
     { when: { chapter: { gte: 4 } }, state: { liftDead: true, stairsDark: true } },
+    // Bab 5: semua lampu lobi padam dan pintu depan terkunci dari luar.
+    { when: { chapter: { gte: 5 } }, state: { dark: true, frontDoor: true } },
   ],
   description: [
     {
@@ -52,6 +57,10 @@ const lobi = {
     {
       when: { chapter: { gte: 4 } },
       text: 'Lift dan tangga utama mati. Sebilah cahaya kuning keluar dari pintu servis yang terbuka sedikit di samping tangga.',
+    },
+    {
+      when: { chapter: { gte: 5 } },
+      text: 'Semua lampu padam. Hanya cahaya kelabu dari kaca yang masih sampai ke lantai. Pintu depan terkunci dari luar.',
     },
   ],
   onEnter: [
@@ -118,6 +127,8 @@ const lobi = {
       w: 27,
       h: 20,
       on: [
+        // Bab 5: Dimas di meja yang gelap. Jalur percaya menentukan seberapa terbuka ia, dan twist opsional 2 dibuka di sini.
+        { when: { chapter: { gte: 5 } }, do: [{ say: 'dimas_bab5' }] },
         // Bab 4: setelah keputusan Dimas hanya bicara seperlunya, sebelum itu wawancara lalu keputusan.
         {
           when: { all: [{ chapter: { gte: 4 } }, { flag: 'keputusan_percaya', is: 'ratna' }] },
@@ -228,6 +239,12 @@ const lobi = {
       h: 42,
       on: [
         {
+          when: { chapter: { gte: 5 } },
+          do: [
+            n('Pintu lift tertutup rapat seperti tadi. Waktu telapak tanganmu menempel ke logamnya, logam itu dingin sekali dan bergetar halus, seperti ada yang besar baru saja berhenti di bawahnya. Tidak ada lantai di bawah lobi.'),
+          ],
+        },
+        {
           when: { chapter: { gte: 4 } },
           do: [n('Papan RUSAK masih di tempatnya, dan lampu indikator di atas pintu padam. Kamu menekan tombolnya sekali. Tidak ada kabel yang mengeluh lagi. Lift ini sudah berhenti sepenuhnya.')],
         },
@@ -297,6 +314,40 @@ const lobi = {
           ],
         },
       ],
+    },
+    {
+      id: 'h_pintu_depan',
+      label: 'Pintu depan (terkunci dari luar)',
+      when: { chapter: { gte: 5 } },
+      x: 12.5,
+      y: 31,
+      w: 19,
+      h: 40,
+      on: [
+        {
+          when: { flag: 'pintu_depan_dicoba' },
+          do: [n('Pintu kaca dan rantai di sisi luarnya. Tidak ada lubang kunci di sisi ini, dan tidak ada yang akan datang membukakannya.')],
+        },
+        {
+          do: [
+            { set: 'pintu_depan_dicoba' },
+            n('Kamu menarik pegangan pintu kaca dengan kedua tangan. Pintu itu bergeser sejengkal dan tertahan, lalu bergetar di engselnya. Tidak ada lubang kunci di sisi dalam. Hanya di sisi luar.'),
+            n('Di luar kaca, hujan, dan sebuah rantai tebal yang dilingkarkan di antara dua pegangan, digembok dari luar. Jalanan di balik rantai itu kosong sampai ujung.', 'suara'),
+            n('Siapa pun yang mengunci ini tidak berniat membiarkanmu pergi sebelum sesuatu selesai.', 'pikiran'),
+            { note: 'note_pintu_depan' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'h_bima_lobi',
+      label: 'Bima, di sofa lobi',
+      when: { flag: 'bima_naik' },
+      x: 15,
+      y: 66,
+      w: 19,
+      h: 22,
+      on: [{ do: [{ say: 'bima_lobi' }] }],
     },
   ],
 };
@@ -491,6 +542,8 @@ const kamar307 = {
     // Bab 3: pelat di balik kertas dinding terlihat, lalu dinding terbuka permanen.
     { when: { flag: 'pelat_ditemukan' }, state: { plateFound: true } },
     { when: { flag: 'dinding_terbuka' }, state: { wallOpen: true } },
+    // Bab 5: kamar terasa kosong dan dingin, tanpa ketukan dan tanpa napas di balik dinding.
+    { when: { chapter: { gte: 5 } }, state: { cold: true } },
   ],
   description: [
     {
@@ -513,6 +566,10 @@ const kamar307 = {
       when: { flag: 'dinding_terbuka' },
       text: 'Dinding di belakang ranjang terbuka: lubang gelap berbingkai cahaya kuning. Di luar pintu, lampu lorong berkedip.',
     },
+    {
+      when: { chapter: { gte: 5 } },
+      text: 'Kamar ini terasa kosong dan dingin, dingin yang bukan dari hujan. Tidak ada yang mengetuk, tidak ada napas di balik dinding.',
+    },
   ],
   onEnter: [
     {
@@ -533,6 +590,17 @@ const kamar307 = {
         n('Tiga belas ketukan, lambat, seperti seseorang menghitung. Kamu ikut menghitung tanpa sadar, dan baru ingat pesan Bima setelah ketukan terakhir: jangan jawab ketukannya.', 'suara'),
         n('Kamu tidak menjawab. Tetapi ketukan itu datang dari sudut tempat kertas dinding mengelupas, dan kamu tahu dari mana harus mulai.', 'pikiran'),
         { note: 'note_ketukan_tiga_belas' },
+      ],
+    },
+    // Bab 5: kamar yang sudah selesai menunggu.
+    {
+      when: { all: [{ chapter: { gte: 5 } }, { not: { flag: 'intro_kamar_bab5' } }] },
+      do: [
+        { set: 'intro_kamar_bab5' },
+        n('Kamar 307 lagi, dan sesuatu yang berbeda tentangnya membuat bulu kudukmu naik sebelum kamu tahu apa.'),
+        n('Tidak ada ketukan. Tidak ada mesin ketik, tidak ada napas di balik kertas dinding. Dingin yang bukan dingin hujan, tetapi dingin ruangan yang sudah lama tidak menunggu siapa pun.', 'suara'),
+        n('Kamar ini sudah menyelesaikan apa pun yang menahanmu di sini. Sekarang giliranmu menyelesaikan yang tersisa.', 'pikiran'),
+        { note: 'note_kamar_kosong' },
       ],
     },
   ],

@@ -590,9 +590,9 @@ test('Bab 4 tuntas hanya setelah keputusan, surat terverifikasi, laporan terbong
   assert.equal(game.flag('tuntas_bab4'), true);
   const done = ctx.ofType('chapter:complete').filter((c) => c.chapter === 4);
   assert.equal(done.length, 1);
-  assert.deepEqual(done[0].next, { n: 5, label: 'Bab 5: Malam Ketujuh', playable: false });
+  assert.deepEqual(done[0].next, { n: 5, label: 'Bab 5: Malam Ketujuh', playable: true });
   assert.match(done[0].endText, /Dua orang bercerita tentang malam yang sama/);
-  assert.equal(game.pendingChapter(), null, 'Bab 5 belum bisa dimainkan');
+  assert.equal(game.pendingChapter().n, 5, 'Bab 5 bisa dimulai dari akhir Bab 4');
   assert.equal(game.objective(), null);
   game.moveOnTimeline('t_surat_dimas', 1);
   game.moveOnTimeline('t_surat_dimas', -1);

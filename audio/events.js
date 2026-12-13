@@ -244,6 +244,32 @@ export const AUDIO_EVENTS = {
     chapter: 5,
     steps: [{ cue: 'lift_jauh', dir: 'sebelah', dist: 'sedang', gain: 0.7, ding: true, caption: '[Lift berhenti, pintunya terbuka]' }],
   },
+  // Pintu depan hotel dikunci dari sisi luar, dua putaran pelan (pembuka Bab 5). Kunci dan pintu sungguhan, bukan kiasan.
+  pintu_depan_dikunci: {
+    chapter: 5,
+    steps: [
+      { cue: 'kunci_berputar', dir: 'depan', dist: 'sedang', gain: 0.8, caption: '[Kunci berputar di sisi luar pintu depan]' },
+      { at: 1300, cue: 'kunci_berputar', dir: 'depan', dist: 'sedang', gain: 0.85, pitch: 0.9, caption: '[Kunci berputar sekali lagi]' },
+    ],
+  },
+  // Pelat nama di pintu sel ketujuh: yang salah melenting kembali dengan bunyi buntu, yang benar menggeser palang besi.
+  pelat_sel_salah: {
+    chapter: 5,
+    steps: [{ cue: 'pita_stop', pitch: 0.8, dir: 'dekat', dist: 'dekat', gain: 0.7, caption: '[Pelat melenting kembali dengan bunyi buntu]' }],
+  },
+  sel_dibuka: {
+    chapter: 5,
+    steps: [{ cue: 'kunci_berputar', pitch: 0.75, dir: 'dekat', dist: 'dekat', gain: 0.85, caption: '[Palang besi di dalam pintu bergeser pelan]' }],
+  },
+  // Jalur cari_rekaman: sel Bima kosong sewaktu Nara kembali. Langkah pelan menjauh lewat poros di balik sel, lalu kunci
+  // jauh. Tidak menjawab siapa dan ke mana.
+  bima_dibawa_pergi: {
+    chapter: 5,
+    steps: [
+      { cue: 'langkah_jauh', count: 4, light: true, dir: 'dinding', dist: 'jauh', gain: 0.45, caption: '[Langkah pelan menjauh, lewat dinding]' },
+      { at: 3200, cue: 'kunci_berputar', dir: 'atas', dist: 'jauh', gain: 0.5, caption: '[Kunci berputar, jauh di atas]' },
+    ],
+  },
 
   // ----- Bab 6: Check-out -----
   langkah_anak_kecil: {

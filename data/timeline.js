@@ -11,6 +11,10 @@
  * Bab 4 menambah tiga peristiwa: panggilan Bu Ratna ke polisi (Maret 2004), surat Dimas (Oktober 2024), dan wafatnya
  * Pak Arya (Desember 2024). Yang lain bergeser menurut kronologi sebenarnya, jadi sebelas peristiwa seluruhnya.
  *
+ * Bab 5 menambah tiga peristiwa wajib (pesan dari nomor lama Nara kepada Bima, teh sambutan yang rasanya biasa, Bima dibawa
+ * turun) dan satu peristiwa opsional yang hanya terbuka bagi yang membaca buku besar (pemakaman "Ratna", Maret 2004).
+ * Urutan kanonik 3,5 menyelipkan peristiwa opsional itu di antara panggilan ke polisi dan hilangnya tamu pertama.
+ *
  * Tahun-tahun di sini mengikuti usulan di docs/story-bible.md (bagian 10 dan 11): usulan, bisa diubah.
  */
 export const TIMELINE = [
@@ -39,6 +43,15 @@ export const TIMELINE = [
     order: 3,
     requires: ['ev_log_panggilan'],
     source: 'ev_log_panggilan',
+    mystery: 'maya',
+  },
+  {
+    id: 't_ratna_dimakamkan',
+    label: 'Buku besar mencatat biaya pemakaman atas nama "Ratna", dibayar tunai, tanpa keluarga yang hadir (Maret 2004).',
+    at: 'Maret 2004',
+    order: 3.5,
+    requires: ['ev_buku_besar'],
+    source: 'ev_buku_besar',
     mystery: 'maya',
   },
   {
@@ -87,19 +100,37 @@ export const TIMELINE = [
     mystery: 'maya',
   },
   {
+    id: 't_pesan_bima',
+    label: 'Bima menerima pesan dari nomor lama Nara: ia diminta datang ke Hotel Aruna dan mengambil Kamar 307 (beberapa hari sebelum tanggal 9 bulan ini).',
+    at: 'Sebelum tanggal 9',
+    order: 9,
+    requires: ['ev_pesan_bima'],
+    source: 'ev_pesan_bima',
+    mystery: 'bima',
+  },
+  {
     id: 't_bima_masuk',
     label: 'Bima check-in di Kamar 307 (tanggal 9, pukul 21.10).',
     at: '21.10',
-    order: 9,
+    order: 10,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
+    mystery: 'bima',
+  },
+  {
+    id: 't_teh_bima',
+    label: 'Bima meminum teh sambutan di Kamar 307, dan rasanya biasa saja (tanggal 9, sekitar pukul 21.30).',
+    at: '21.30',
+    order: 11,
+    requires: ['ev_kesaksian_bima'],
+    source: 'ev_kesaksian_bima',
     mystery: 'bima',
   },
   {
     id: 't_bima_keluar_register',
     label: 'Register mencatat Bima check-out pukul 02.40 (dini hari, tanggal 10).',
     at: '02.40',
-    order: 10,
+    order: 12,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
     mystery: 'bima',
@@ -108,9 +139,18 @@ export const TIMELINE = [
     id: 't_jam_berhenti',
     label: 'Jam tangan Bima berhenti di dalam kamar pukul 03.13 (dini hari, tanggal 10).',
     at: '03.13',
-    order: 11,
+    order: 13,
     requires: ['ev_jam_bima'],
     source: 'ev_jam_bima',
+    mystery: 'bima',
+  },
+  {
+    id: 't_bima_dipindah',
+    label: 'Dua orang membawa Bima turun ke ruang bawah tanah dalam keadaan hidup, sesudah pukul 03.13 (dini hari, tanggal 10).',
+    at: 'Sesudah 03.13',
+    order: 14,
+    requires: ['ev_kesaksian_bima'],
+    source: 'ev_kesaksian_bima',
     mystery: 'bima',
   },
 ];

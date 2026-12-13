@@ -8,6 +8,9 @@
  *   tangga_servis <-> kantor_ratna        (pintu "Pengelola" di dinding tangga)
  *   lorong_3 -> gembok_utilitas -> ruang_utilitas   (sandi pintu 300, "307 > 300" dari Bab 2)
  *
+ * Bab 5 memakai ruangan-ruangan ini lagi lewat cabang `chapter >= 5` (pintu besi ke bawah, Pak Hadi, kantor Bu Ratna). Cabang
+ * Bab 5 selalu ditulis paling depan, supaya perilaku Bab 4 tidak berubah.
+ *
  * Teka-teki gembok (satu jawaban, tiga petunjuk bertingkat, bisa dengan sentuhan atau keyboard):
  *   empat tombol angka ditekan lalu dinilai sekaligus (tidak ada umpan balik per angka), jadi tidak bisa ditebak
  *   satu per satu. Sandinya 0313: jam yang berhenti di lobi dan di jam tangan Bima. Hanya tombol 0, 1, dan 3 yang
@@ -25,7 +28,10 @@ const tanggaServis = {
   id: 'tangga_servis',
   title: 'Tangga Servis',
   art: 'tangga_servis',
-  variants: [{ when: { not: { flag: 'hadi_pergi' } }, state: { hadi: true } }],
+  variants: [
+    { when: { not: { flag: 'hadi_pergi' } }, state: { hadi: true } },
+    { when: { flag: 'pintu_bawah_terbuka' }, state: { doorOpen: true } },
+  ],
   description: [{ text: 'Tangga beton dengan satu bohlam telanjang di langit-langit. Bau pel basah dan karat.' }],
   onEnter: [
     {
@@ -50,18 +56,22 @@ const tanggaServis = {
       w: 11,
       h: 38,
       on: [
+        { when: { chapter: { gte: 5 } }, do: [{ say: 'hadi_bab5' }] },
         { when: { flag: 'hadi_bicara' }, do: [n('Pak Hadi menyapu anak tangga yang sudah bersih. Ia mengangguk padamu tanpa berhenti.')] },
         { do: [{ say: 'hadi_tangga' }] },
       ],
     },
     {
       id: 'h_pintu_bawah',
-      label: 'Pintu besi ke bawah (terkunci)',
+      labels: [{ when: { flag: 'pintu_bawah_terbuka' }, text: 'Pintu besi ke bawah (terbuka)' }, { text: 'Pintu besi ke bawah (terkunci)' }],
       x: 14.4,
       y: 60,
       w: 14,
       h: 46,
       on: [
+        // Bab 5: pintu itu menjadi jalan ke bawah (dua gembok, lihat story/bab5/rooms.js).
+        { when: { flag: 'masuk_lorong_bawah' }, do: [{ goto: 'lorong_bawah' }] },
+        { when: { chapter: { gte: 5 } }, do: [{ goto: 'pintu_bawah' }] },
         {
           when: { flag: 'tahu_pintu_bawah' },
           do: [
@@ -117,6 +127,8 @@ const kantorRatna = {
   variants: [
     { when: { flag: 'lemari_dibuka' }, state: { drawerOpen: true } },
     { when: { flag: 'ratna_dingin' }, state: { turned: true } },
+    // Bab 5, jalur Ratna: ia menunggu di pintu besi di dasar tangga, jadi kantornya kosong.
+    { when: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }] }, state: { ratna: false } },
   ],
   description: [{ text: 'Kantor kecil dan rapi. Jendela berhujan, lemari arsip, rak berkas, brankas hijau, dan satu lampu meja.' }],
   onEnter: [
@@ -128,16 +140,28 @@ const kantorRatna = {
         n('Satu lemari arsip, satu brankas hijau, satu rak berkas, dan satu meja yang ditata seperti tidak ada yang pernah bekerja di sana. Bu Ratna berdiri di dekat jendela dan tidak menoleh sampai kamu menutup pintu.'),
       ],
     },
+    {
+      when: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }, { not: { flag: 'kantor_kosong_dilihat' } }] },
+      do: [
+        { set: 'kantor_kosong_dilihat' },
+        n('Kantor itu kosong. Lampu mejanya masih menyala dan cangkir tehnya masih hangat, tetapi jendela tempat Bu Ratna biasa berdiri hanya memantulkan wajahmu. Ia sudah pergi ke pintu besi di dasar tangga, menunggu.'),
+      ],
+    },
   ],
   hotspots: [
     {
       id: 'h_ratna',
       label: 'Bu Ratna, pengelola hotel',
+      when: { not: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }] } },
       x: 25,
       y: 50,
       w: 12,
       h: 36,
       on: [
+        {
+          when: { all: [{ chapter: { gte: 5 } }, { flag: 'ratna_dingin' }] },
+          do: [n('Bu Ratna tidak berbalik dari jendela. "Pintu bawah itu dikunci dua kali, Bu. Yang satu bukan urusan saya, dan saya tidak akan menghalangi Ibu. Tetapi saya tidak akan menemani Ibu juga."')],
+        },
         {
           when: { flag: 'ratna_dingin' },
           do: [n('Bu Ratna berdiri membelakangimu, menghadap jendela. "Saya sudah bilang apa yang bisa saya bilang, Bu." Ia tidak menoleh.')],

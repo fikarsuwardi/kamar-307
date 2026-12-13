@@ -77,6 +77,12 @@ export const ROOM_MIX = {
   kantor_ratna: { hujan: 0.55, jam: 0.7, dengung: 0.9 },
   gembok_utilitas: { hujan: 0.2, jam: 0, dengung: 1.5 },
   ruang_utilitas: { hujan: 0, jam: 0.2, dengung: 2 },
+  // Bab 5: pintu besi dan lorong di bawah tangga servis (beton basah, tanpa hujan), pintu sel, sel Bima, dan ruang arsip bawah.
+  pintu_bawah: { hujan: 0.1, jam: 0, dengung: 1.5 },
+  lorong_bawah: { hujan: 0, jam: 0, dengung: 1.8 },
+  pintu_sel: { hujan: 0, jam: 0, dengung: 1.7 },
+  sel_bima: { hujan: 0, jam: 0.1, dengung: 1.4 },
+  arsip_bawah: { hujan: 0, jam: 0.3, dengung: 1.6 },
 };
 
 /*

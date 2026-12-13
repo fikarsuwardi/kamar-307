@@ -207,14 +207,18 @@ test('linimasa: urutan benar menurut data, tanpa dua peristiwa dengan urutan sam
     't_maya_bangun',
     't_maya_rekam',
     't_ratna_menelepon',
+    't_ratna_dimakamkan',
     't_hilang_pertama',
     't_hilang_wiryo',
     't_hilang_ketujuh',
     't_surat_dimas',
     't_arya_meninggal',
+    't_pesan_bima',
     't_bima_masuk',
+    't_teh_bima',
     't_bima_keluar_register',
     't_jam_berhenti',
+    't_bima_dipindah',
   ]);
   for (const e of game.content.timeline) assert.ok(game.registry.get(e.source), `${e.id}: bukti sumber ada`);
 });

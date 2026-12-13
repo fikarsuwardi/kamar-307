@@ -1,5 +1,5 @@
 /*
- * Kerangka enam bab. Bab 1 sampai 4 bisa dimainkan (playable: true); Bab 5 dan 6 hanya kerangka data
+ * Kerangka enam bab. Bab 1 sampai 5 bisa dimainkan (playable: true); Bab 6 hanya kerangka data
  * supaya sistem lain (audio, catatan kasus, progres) sudah tahu bentuk akhirnya.
  *
  * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
@@ -19,6 +19,7 @@ import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
 import { bab2Objectives, bab2CompleteWhen } from './bab2/objectives.js';
 import { bab3Objectives, bab3CompleteWhen } from './bab3/objectives.js';
 import { bab4Objectives, bab4CompleteWhen } from './bab4/objectives.js';
+import { bab5Objectives, bab5CompleteWhen } from './bab5/objectives.js';
 
 export const chapters = [
   {
@@ -92,7 +93,7 @@ export const chapters = [
     n: 5,
     title: 'Malam Ketujuh',
     label: 'Bab 5: Malam Ketujuh',
-    playable: false,
+    playable: true,
     mystery: ['bima', 'tamu'],
     summary:
       'Nara menemukan ruang bawah tanah. Di sana ada Bima, masih hidup, tetapi tidak mau menjelaskan mengapa ia berada di hotel. Bima berkata: "Aku datang karena kamu yang memintaku." Nara tidak pernah mengirim pesan itu.',
@@ -100,6 +101,10 @@ export const chapters = [
     audioEvent: 'nara_temukan_bima',
     decision: 'Membawa Bima naik sekarang, atau mencari rekaman terakhir lebih dulu dan membiarkan Bima menunggu.',
     hotelChange: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas terasa kosong dan dingin.',
+    objectives: bab5Objectives,
+    completeWhen: bab5CompleteWhen,
+    endText: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas sudah kosong dan dingin. Bima hidup, dan pesan yang membawanya ke sini bukan dari tanganmu. Satu rekaman terakhir masih ada di bawah sana, dan seseorang tahu persis di mana kamu berada.',
+    enter: [{ chapter: 5 }, { time: '05.52' }, { goto: 'lobi' }, { sequence: 'bab5_pembuka' }],
   },
   {
     n: 6,

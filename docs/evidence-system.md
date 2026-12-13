@@ -1,6 +1,6 @@
 # Kamar 307: Sistem Bukti
 
-Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti: `story/bab1/evidence.js` dan `story/bab2/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`, `test/bab2.flow.test.js`.
+Kode: `src/core/evidence.js` (murni, tanpa DOM). Data bukti: `story/bab1/evidence.js` sampai `story/bab4/evidence.js`. Uji: `test/evidence.test.js`, `test/chapter1.flow.test.js`, `test/bab2.flow.test.js`, `test/bab3.flow.test.js`, `test/bab4.flow.test.js`.
 
 ## Prinsip
 
@@ -121,9 +121,28 @@ Mekanisme jebakan yang diuji di `test/bab3.flow.test.js`: berita acara ikut menj
 
 Pembersih kontaminasi: `ev_suara_berubah` (Terkontaminasi sejak Bab 2) memiliki `clearedBy: ['ev_kaset_master']`. Aturan mesin: kontaminasi hilang segera setelah bukti pembersih **dipegang**, bukan setelah dibandingkan. Setelah bersih, bukti itu bisa Terverifikasi lewat dua sumber (kaset master dan kaset terhapus). Bab 3 tidak menjawab siapa yang menyunting kaset arsip (keputusan 8) dan tidak menjawab suara Nara dewasa atau kecil (keputusan 13).
 
+## Bab 4: delapan bukti, lima jenis, jebakan laporan polisi, dan dua cara menjadi Terverifikasi
+
+Jenis bukti Bab 4: surat (`kind: 'surat'`, baru, label "Surat" di panel), dokumen (cetakan log PABX, laporan polisi), kesaksian (Dimas, Bu Ratna), rekaman (pita jalur 1), dan kunci (kunci cadangan). Setiap bukti punya sumber unik, jadi dua bukti hanya saling memverifikasi bila memang dua sumber yang berbeda.
+
+| Bukti | Status akhir (alur uji) | Alasan |
+|---|---|---|
+| Kesaksian Dimas: Malam Maya Meninggal | **Terkontaminasi** (permanen) | Versi dari buku kecil kakeknya yang hilang, diceritakan dari ingatan. Bertentangan dengan log PABX dan kesaksian Bu Ratna. Tidak punya pembersih |
+| Kesaksian Bu Ratna: Malam Maya Meninggal | **Terverifikasi** | Tidak stabil saat diambil (`unstableReason`: satu mulut). Didukung log PABX dan pita jalur 1, dua sumber yang tidak saling mengenal |
+| Surat Dimas kepada Pak Arya, Oktober 2024 | **Terverifikasi** | Didukung buku tamu (Wiryo Kusnadi tercatat di sana) dan pelat nama di dinding. Satu pendukung belum cukup |
+| Cetakan Catatan Sambungan PABX, 13 sampai 14 Maret 2004 | **Terverifikasi** | Didukung pita jalur 1 dan kesaksian Bu Ratna. Menjadi pembongkar laporan polisi 2004 |
+| Pita Perekam Jalur 1: Panggilan ke Polisi | **Terverifikasi** | Didukung log dan kesaksian Bu Ratna. Hanya ada setelah pita diputar sampai selesai |
+| Ringkasan Laporan Polisi 2004 | **Palsu** (setelah dibandingkan) | **Jebakan.** Ada di map merah di rak kantor Bu Ratna, tampak resmi, menyebut hotel tidak menelepon polisi. Bertentangan dengan log PABX. Sebelum dibongkar ia tampak mendukung kesaksian Dimas |
+| Kunci Cadangan dengan Tag Benang Merah | Terverifikasi lewat dua pembanding | Mendukung kertas lukisan (Bab 2) dan potongan pita (Bab 3), dua sumber lama yang berdiri sendiri. Satu pembanding belum cukup |
+| Tulisan Tangan Bu Ratna di Meja Kantornya (opsional) | Tidak stabil | Mendukung buku catatan Maya saja (huruf g berekor panjang). Sumber kedua baru datang di Bab 5 (buku besar), lihat rencana lima bukti Ratna-Maya di `docs/story-bible.md`, keputusan 32 |
+
+Dua rute ke surat (rute sabar dan ancam, keputusan 27) memberi bukti yang sama persis dengan `source: 'surat_dimas'`, sehingga status akhir tidak bergantung pada siapa yang menyerahkan.
+
+Dua cara membongkar jebakan diuji di `test/bab4.flow.test.js`: bandingkan laporan polisi dengan log PABX (Palsu, log tidak ikut jatuh), lalu bandingkan log, pita, dan kesaksian Bu Ratna satu sama lain (ketiganya naik ke Terverifikasi karena tiga kelompok sumber yang berbeda). Bab 4 tuntas bila surat Terverifikasi dan laporan 2004 Palsu, selain keputusan dan linimasa.
+
 ## Linimasa
 
-Data: `data/timeline.js` (delapan peristiwa, urutan kebenaran di `order`; peristiwa kedelapan, Maya mulai membangun ruang rekam, Januari 2004, dibuka oleh buku catatan Maya di Bab 3 dan ditaruh paling awal). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2 dan Bab 3 tuntas bila linimasa lengkap, berurutan, dan berisi paling sedikit lima peristiwa (kondisi `{ timeline: { complete, ordered, min } }`).
+Data: `data/timeline.js` (sebelas peristiwa, urutan kebenaran di `order`; peristiwa kedelapan, Maya mulai membangun ruang rekam, Januari 2004, dibuka oleh buku catatan Maya di Bab 3 dan ditaruh paling awal; tiga peristiwa Bab 4 dibuka oleh log PABX, surat Dimas, dan kesaksian Bu Ratna: Bu Ratna menelepon polisi Maret 2004, surat Dimas Oktober 2024, Pak Arya meninggal Desember 2024). Tiap peristiwa terbuka bila bukti `requires`-nya sudah ditemukan dan punya bukti sumber (`source`); bila bukti sumber itu Palsu atau Terkontaminasi, peristiwanya tetap boleh disusun tetapi ditandai "sumbernya meragukan". UI: Catatan Kasus, tab Linimasa. Pemain menaruh peristiwa dengan tombol Tambahkan, lalu menggeser dengan Naik dan Turun, atau melepas dengan Lepas. Tidak ada seret, jadi jalan dengan sentuh, keyboard, dan pembaca layar. Status satu kalimat (aria-live) melaporkan "tersusun X dari Y" dan, bila keliru, satu pasangan yang salah urutan, tanpa membocorkan urutan benar. Bab 2, Bab 3, dan Bab 4 tuntas bila linimasa lengkap, berurutan, dan berisi paling sedikit lima peristiwa (Bab 4: sebelas) (kondisi `{ timeline: { complete, ordered, min } }`).
 
 ## Menambah bukti baru
 

@@ -49,7 +49,7 @@ Alasan pemisahan ini: logika cerita cukup menyebut `{ audio: 'id' }` pada efek a
 
 `dist` (`dekat`, `sedang`, `jauh`) menggeser volume, lowpass, dan kirim reverb. Keheningan mendadak menurunkan bus suasana dalam 0,15 detik dan mengembalikannya dalam 1,6 detik tanpa bunyi klik.
 
-## Resep suara (27)
+## Resep suara (28)
 
 Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyusun simpul Web Audio dan mengembalikan durasinya.
 
@@ -71,11 +71,11 @@ Semua ada di `audio/synth.js` (`RECIPES`). Setiap resep adalah fungsi yang menyu
 | `dinding_bergeser` | Panel dinding Kamar 307 bergeser (Bab 3): gemuruh rendah sekitar 3,7 detik (sawtooth 34 sampai 52 Hz melalui lowpass), gesekan, lalu satu hentakan di akhir |
 | `pita_putar` | Tombol PLAY pemutar kaset: klik, motor naik, lalu desis pita (parameter `bed` = lama desis, 8 detik bawaan, 36 detik di cerita) |
 | `pita_stop` | Tombol STOP (klik berat, roda melambat), atau `potong: true`: pita terputus, satu klik tajam |
-| `suara_arya_rekaman`, `suara_maya_rekaman`, `suara_nara_rekaman` | Tiga suara di dalam rekaman, disintesis dengan formant lalu disaring seperti pita tua (highpass 260 Hz, lowpass 3,3 kHz) |
+| `suara_arya_rekaman`, `suara_maya_rekaman`, `suara_nara_rekaman`, `suara_ratna_rekaman` | Empat suara di dalam rekaman, disintesis dengan formant lalu disaring seperti pita tua (highpass 260 Hz, lowpass 3,3 kHz). `suara_ratna_rekaman` (Bab 4) adalah perempuan muda di pita jalur 1: nada dasar 236 Hz, lebih tinggi dan tipis daripada suara Maya (208 Hz), sengaja berbeda |
 
 ### Suara bicara
 
-Suara Maya, anak, perempuan, dan tiga suara di dalam rekaman Bab 2 memakai **sintesis formant** (`speak()` dan `speechPlan` di `audio/synth.js`, fonem di `audio/phonemes.js`). Hasilnya sengaja tidak jelas seperti rekaman lama, tetapi cukup terbaca. Karena sintesis ini bukan bicara sungguhan, **semua kalimat penting selalu punya teks suara** yang muncul sesuai waktu ucapan. Ini juga aksesibilitas: pemain tuli atau yang mematikan suara tidak kehilangan cerita.
+Suara Maya, anak, perempuan, dan empat suara di dalam rekaman (tiga di Bab 2, satu di Bab 4) memakai **sintesis formant** (`speak()` dan `speechPlan` di `audio/synth.js`, fonem di `audio/phonemes.js`). Hasilnya sengaja tidak jelas seperti rekaman lama, tetapi cukup terbaca. Karena sintesis ini bukan bicara sungguhan, **semua kalimat penting selalu punya teks suara** yang muncul sesuai waktu ucapan. Ini juga aksesibilitas: pemain tuli atau yang mematikan suara tidak kehilangan cerita.
 
 Satu langkah peristiwa boleh juga berupa `{ at, stop: detik }`: direktur memanggil `engine.stopSfx(detik)`, yang menurunkan dan melepas semua suara efek yang sedang berjalan (ambience tidak tersentuh). Dipakai saat pemain menekan STOP atau pita terputus. Bila pemain melewati sebuah urutan cerita (`sequence:skipped`), direktur membatalkan semua langkah suara yang belum jalan, memotong suara yang sedang jalan, dan menutup keheningan yang masih berlangsung.
 
@@ -127,6 +127,22 @@ Semua suara Bab 3 disintesis (resep lama dipakai ulang kecuali `dinding_bergeser
 Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita, satu keheningan mendadak, satu suara tak dijelaskan. Lampu lorong berkedip tidak teratur setelah dinding terbuka (visual saja, tanpa suara tambahan). Setiap suara penting punya teks suara, diuji `test/audio.test.js` dan `tools/smoke.mjs`.
 
 Di Bab 1, "Nara masuk Kamar 307: kunci berputar perlahan" benar-benar terdengar saat pemain memutar kunci di pintu 307 di lorong (diuji di `tools/smoke.mjs`: resep dimainkan, `played: true`, teks suara muncul).
+
+## Bab 4: tamu yang tidak pernah keluar
+
+Semua suara Bab 4 disintesis. Satu resep baru (`suara_ratna_rekaman`), sisanya memakai ulang resep lama. Penempatan dan teks suara ada di `audio/events.js`, urutan adegan di `story/bab4/sequences.js` dan `story/bab4/rooms.js`.
+
+| Momen | Id | Isi |
+|---|---|---|
+| Ambience | profil `lantai_sepi` | Hujan reda, dengung, jam. Empat ruangan baru punya campuran sendiri di `ROOM_MIX`: `tangga_servis` (hujan 0,3, jam mati, dengung 1,4), `kantor_ratna` (hujan 0,55, jam 0,7, dengung 0,9), `gembok_utilitas` (hujan 0,2, jam mati, dengung 1,5), `ruang_utilitas` (hujan mati, jam 0,2, dengung 2) |
+| Suara acak khas | `telepon_jauh` | Telepon berdering jauh, arah dan jarak diundi |
+| Peristiwa cerita (dikunci tes) | `panggilan_terputus` | Telepon di meja kamar berdering, 3,6 detik kemudian nada putus dari dekat. Dipicu di pembuka Bab 4 (urutan `bab4_pembuka`: 0 ms `panggilan_terputus`, 3600 ms narasi, 5800 ms `hening_sambungan`, 8400 ms bab mulai dan lift mati) |
+| Keheningan 2,2 detik | `hening_sambungan` | Ambience mati tepat setelah sambungan putus, sebelum lift berhenti total |
+| Suara yang tidak dijelaskan | `tangis_jauh` | Tangis anak jauh di atas, saat pertama masuk tangga servis. Tidak ada anak di lantai tiga. Tidak diikuti apa pun yang terlihat |
+| Pita jalur 1 | `rekaman_telepon_2004` | Desis pita, lalu suara perempuan muda mulai di 1200 ms: "Halo, polisi? Saya Ratna, dari Hotel Aruna. Tolong, di lantai tiga ada yang". Ucapan berhenti sekitar 8,7 detik (rate 0,95, dikunci tes: selesai sebelum klik pemotong di 8800 ms, jeda kurang dari 400 ms), lalu satu klik tajam dan 60 ms kemudian nada putus panjang. Kalimatnya sengaja tidak selesai. Urutan `putar_pita_pabx`: 0 ms hening, 2400 ms pita, 13000 ms bukti masuk |
+| Gembok sandi | `gembok_ditekan`, `gembok_salah`, `gembok_terbuka_klik` | Klik kecil tiap tombol, bunyi buntu bernada rendah saat kode salah, satu klik berat saat terbuka (`gembok_terbuka`: 0 ms bunyi, 1800 ms pintu terbuka) |
+
+Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita, satu keheningan mendadak, satu suara tak dijelaskan. Tidak ada kejutan keras. Setiap suara penting punya teks suara (diuji `test/audio.test.js`, `test/bab4.flow.test.js`, dan `tools/smoke.mjs` yang memeriksa bahwa pita jalur 1 benar-benar dimainkan: desis, suara perempuan muda, klik pemotong, dan nada putus).
 
 ## Peta per bab
 

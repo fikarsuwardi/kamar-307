@@ -3,7 +3,8 @@
  * dan tidak boleh ada subplot di luar mereka.
  *
  * hypotheses: pilihan kesimpulan pemain. `from` = bab paling awal pilihan itu tampil.
- * accusation: aturan menuduh tersangka (UI menyusul). unlockChapter = bab paling awal tuduhan terbuka.
+ * accusation: aturan menuduh tersangka; antarmukanya ada di Catatan Kasus mulai Bab 6 (src/ui/casebookPanel.js).
+ *              unlockChapter = bab paling awal tuduhan terbuka. Tuduhan tersimpan dan tidak menentukan ending.
  * truth: jawaban kebenaran untuk menilai tuduhan. Semuanya USULAN yang menunggu keputusan Fikar
  *        (lihat docs/story-bible.md, bagian "Keputusan yang menunggu Fikar").
  */
@@ -20,7 +21,7 @@ export const MYSTERIES = [
       { id: 'hadi', text: 'Pak Hadi, tukang kebun.' },
       { id: 'bukan_pembunuhan', text: 'Maya tidak dibunuh. Itu kecelakaan atau ia mengakhiri hidupnya sendiri.' },
     ],
-    accusation: { unlockChapter: 5, minEvidence: 3, suspects: ['arya', 'ratna', 'dimas', 'hadi'] },
+    accusation: { unlockChapter: 6, minEvidence: 3, suspects: ['arya', 'ratna', 'dimas', 'hadi'] },
     truth: { suspect: 'arya' }, // usulan, bisa diubah
   },
   {

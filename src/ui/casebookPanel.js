@@ -1,14 +1,15 @@
 /*
  * Panel Catatan Kasus: empat misteri tetap, tiap misteri berisi temuan otomatis dan kesimpulan pemain
- * yang bisa diubah kapan saja, ditambah tab Linimasa dan ringkasan bab. Tuduhan baru ada sebagai API
- * (Game.accuse) dan belum punya antarmuka di tahap ini.
+ * yang bisa diubah kapan saja, ditambah tab Linimasa dan ringkasan bab. Mulai Bab 6 pertanyaan "Siapa yang membunuh
+ * Maya" punya bagian Tuduhan: pilih tersangka dan bukti yang diandalkan, lihat kekuatannya, ubah kapan saja. Tuduhan
+ * tersimpan di casebook.accusations dan tidak menentukan ending.
  *
  * Linimasa disusun dengan tombol, bukan seret: "Tambahkan ke linimasa" menaruh peristiwa di akhir susunan,
  * lalu "Naik", "Turun", dan "Lepas" mengaturnya. Semuanya tombol biasa (44 px), jadi jalan di layar
  * sentuh, keyboard, dan pembaca layar tanpa gestur khusus.
  */
 import { h, statusChip } from './dom.js';
-import { statusClass, healthText, timelineSummary, CHAPTER_STATE_TEXT } from './model.js';
+import { statusClass, healthText, timelineSummary, CHAPTER_STATE_TEXT, accusationText, accusationSummary, accusationReason } from './model.js';
 
 const KIND_LABEL = { temuan: 'Temuan', catatan: 'Catatan', perubahan: 'Perubahan status' };
 const REASON_TEXT = {
@@ -21,6 +22,7 @@ export function createCasebookPanel({ game }) {
   let tab = 'maya';
   let dirty = false;
   let message = '';
+  let accMessage = '';
   const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Isi catatan kasus' });
   const body = h('div', { class: 'tab-body', role: 'tabpanel', tabindex: '-1' });
   const dialog = h(
@@ -75,7 +77,102 @@ export function createCasebookPanel({ game }) {
     tab = id;
     dirty = false;
     message = '';
+    accMessage = '';
     render();
+  }
+
+  // ---------- Tuduhan ----------
+
+  function accusationSection(m) {
+    const a = m.accusation;
+    const held = game.evidenceList();
+    const latest = a.latest;
+    const nameOf = (id) => (a.suspects.find((s) => s.id === id) || { name: id }).name;
+    const cited = new Set(latest ? latest.evidence : []);
+    const result = latest
+      ? h(
+          'div',
+          { class: 'accusation-result' },
+          h('p', null, accusationSummary(latest, nameOf(latest.suspect))),
+          h(
+            'ul',
+            null,
+            latest.evidence.map((id) => {
+              const ev = game.evidenceView(id);
+              return h('li', null, `${ev.title}: `, statusChip(ev.statusLabel, statusClass(ev.status)));
+            }),
+          ),
+        )
+      : h('p', { class: 'muted' }, 'Kamu belum menuduh siapa pun. Kamu boleh menuduh begitu bukti yang kamu pegang terasa cukup, dan boleh mengubahnya kapan saja.');
+    const status = h('p', { class: 'save-msg', role: 'status', 'aria-live': 'polite' }, accMessage);
+    const form = h(
+      'form',
+      {
+        class: 'conclusion-form accusation-form',
+        onsubmit: (e) => {
+          e.preventDefault();
+          const fd = new FormData(form);
+          const suspect = fd.get('tersangka');
+          const res = game.accuse(m.id, { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) });
+          dirty = false;
+          accMessage = res.ok ? `Tuduhan dicatat: ${nameOf(res.record.suspect)}. Kamu boleh mengubahnya kapan saja.` : accusationReason(res.reason, res.needed || a.minEvidence);
+          render();
+          const live = body.querySelector('.accusation-form .save-msg');
+          if (live) live.textContent = accMessage;
+        },
+        oninput: () => {
+          dirty = true;
+        },
+      },
+      h(
+        'fieldset',
+        null,
+        h('legend', null, 'Siapa yang kamu tuduh'),
+        a.suspects.map((s) =>
+          h(
+            'label',
+            { class: 'choice' },
+            h('input', { type: 'radio', name: 'tersangka', value: s.id, checked: Boolean(latest && latest.suspect === s.id) }),
+            h('span', null, s.name),
+          ),
+        ),
+      ),
+      h(
+        'fieldset',
+        null,
+        h('legend', null, `Bukti yang kamu andalkan (sedikitnya ${a.minEvidence})`),
+        held.length === 0
+          ? [h('p', { class: 'muted' }, 'Belum ada bukti yang bisa dikutip.')]
+          : held.map((ev) =>
+              h(
+                'label',
+                { class: 'choice' },
+                h('input', { type: 'checkbox', name: 'bukti', value: ev.id, checked: cited.has(ev.id) }),
+                h('span', null, ev.title, ' ', statusChip(ev.statusLabel, statusClass(ev.status))),
+              ),
+            ),
+      ),
+      h('button', { type: 'submit', class: 'btn btn-primary' }, latest ? 'Ubah tuduhan' : 'Catat tuduhan'),
+      status,
+    );
+    const history =
+      a.history.length > 1
+        ? [
+            h('h4', null, 'Riwayat tuduhan'),
+            h(
+              'ol',
+              { class: 'history' },
+              a.history.map((r) => h('li', null, `${nameOf(r.suspect)}, kekuatan ${accusationText(r.strength).label.toLowerCase()}, ${r.evidence.length} bukti`)),
+            ),
+          ]
+        : [];
+    return [
+      h('h4', null, 'Tuduhan'),
+      h('p', { class: 'muted' }, 'Tuduhan tidak mengakhiri apa pun. Ia hanya dicatat, dan kekuatannya dinilai dari status bukti yang kamu pilih. Kamu boleh menggantinya kapan saja.'),
+      result,
+      form,
+      ...history,
+    ];
   }
 
   function mysteryBody(m) {
@@ -191,6 +288,7 @@ export function createCasebookPanel({ game }) {
         ),
       );
     }
+    if (m.accusation) nodes.push(h('section', { class: 'accusation', 'aria-label': 'Tuduhan' }, accusationSection(m)));
     return nodes;
   }
 

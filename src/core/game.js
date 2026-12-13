@@ -536,8 +536,22 @@ export class Game {
         conclusion: cb.conclusions[m.id] || null,
         health: Cb.conclusionHealth(cb, this.state.evidence, m.id),
         canAccuse: Cb.canAccuse(m, chapter),
+        accusation: Cb.canAccuse(m, chapter) ? this.accusationView(m) : null,
       })),
       chapters: this.chapterOverview(),
+    };
+  }
+
+  // Data antarmuka tuduhan: tersangka (dengan nama), jumlah bukti minimal, tuduhan terakhir, dan riwayatnya.
+  accusationView(m) {
+    const cb = this.state.casebook;
+    const rule = m.accusation;
+    const mine = cb.accusations.filter((a) => a.mystery === m.id);
+    return {
+      minEvidence: rule.minEvidence,
+      suspects: rule.suspects.map((id) => ({ id, name: (this.content.characters[id] || {}).name || id })),
+      latest: Cb.finalAccusation(cb, m.id),
+      history: mine,
     };
   }
 

@@ -28,6 +28,35 @@ export function healthText(level) {
   return HEALTH_TEXT[level] || HEALTH_TEXT.kosong;
 }
 
+// Kekuatan tuduhan (casebook.accuse) dalam bahasa pemain. Sengaja tidak menyebut benar atau salahnya tuduhan:
+// penilaian itu disimpan (`correct`) untuk epilog di Tahap B dan tidak menentukan ending.
+export const ACCUSATION_TEXT = Object.freeze({
+  lemah: { label: 'Lemah', hint: 'Belum ada bukti terverifikasi di dalamnya.' },
+  sedang: { label: 'Sedang', hint: 'Ada satu bukti terverifikasi. Satu lagi akan menguatkannya.' },
+  kuat: { label: 'Kuat', hint: 'Bersandar pada dua bukti terverifikasi atau lebih.' },
+  rapuh: { label: 'Rapuh', hint: 'Ada bukti palsu di dalamnya. Ganti bukti pendukungnya.' },
+});
+
+export function accusationText(strength) {
+  return ACCUSATION_TEXT[strength] || ACCUSATION_TEXT.lemah;
+}
+
+// Satu kalimat hasil tuduhan untuk wilayah aria-live. `record` = satu entri casebook.accusations.
+export function accusationSummary(record, suspectName) {
+  if (!record) return 'Kamu belum menuduh siapa pun.';
+  const t = accusationText(record.strength);
+  return `Tuduhanmu: ${suspectName}. Kekuatan: ${t.label}. ${t.hint}`;
+}
+
+// Alasan penolakan Game.accuse dalam bahasa pemain.
+export function accusationReason(reason, needed) {
+  if (reason === 'bukti_kurang') return `Pilih sedikitnya ${needed} bukti yang kamu andalkan.`;
+  if (reason === 'tersangka_tidak_sah') return 'Pilih satu tersangka dulu.';
+  if (reason === 'bukti_belum_dimiliki') return 'Salah satu bukti itu belum kamu miliki.';
+  if (reason === 'belum_terbuka') return 'Tuduhan belum terbuka di bab ini.';
+  return 'Tuduhan tidak bisa dicatat.';
+}
+
 // Memilih maksimal dua bukti: yang terlama dilepas bila memilih yang ketiga.
 export function toggleSelection(selected, id, max = 2) {
   if (selected.includes(id)) return selected.filter((x) => x !== id);

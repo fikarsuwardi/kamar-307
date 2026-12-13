@@ -195,7 +195,8 @@ export function createApp({ root, game, bus, settings, director }) {
     const o = game.objective();
     const pending = game.pendingChapter();
     const done = Boolean(game.state.flags[`tuntas_bab${game.state.chapter}`]);
-    const closing = pending ? `Bab ${game.state.chapter} selesai. ${shortLabel(pending.label)} siap dimulai.` : `Potongan Bab ${game.state.chapter} selesai.`;
+    const part = (game.content.chapters.find((c) => c.n === game.state.chapter) || {}).partial;
+    const closing = pending ? `Bab ${game.state.chapter} selesai. ${shortLabel(pending.label)} siap dimulai.` : `Potongan Bab ${game.state.chapter} selesai${part ? ` (${part})` : ''}.`;
     hudObjective.textContent = o ? o.text : done ? closing : '-';
     btnNext.hidden = !pending || game.busy || Boolean(game.dialogue);
     if (pending) btnNext.textContent = `Lanjut ke ${shortLabel(pending.label)}`;
@@ -250,8 +251,12 @@ export function createApp({ root, game, bus, settings, director }) {
     // append() melewati null (bab terakhir tidak punya "next").
     endCard.replaceChildren();
     append(endCard, [
-      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, `Akhir potongan Bab ${c.chapter}`)),
-      h('p', null, `Kamu menyelesaikan ${c.label}. ${c.endText || ''}`.trim()),
+      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, `Akhir potongan Bab ${c.chapter}${c.part ? ` (${c.part})` : ''}`)),
+      h('p', null, `Kamu menyelesaikan ${c.part ? `${c.part} ` : ''}${c.label}. ${c.endText || ''}`.trim()),
+      // Bab yang baru sebagian (Bab 6 Tahap A): keputusan akhir dan ending sengaja belum ada.
+      c.part
+        ? h('p', { class: 'muted' }, 'Keputusan terakhir belum bisa dimainkan di versi ini, dan belum ada ending. Kamu boleh terus menjelajah, menyusun ulang linimasa, atau mengubah tuduhanmu di Catatan Kasus.')
+        : null,
       next
         ? h(
             'p',

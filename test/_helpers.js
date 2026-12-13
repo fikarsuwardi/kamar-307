@@ -193,3 +193,21 @@ export function mainkanBab4(ctx, { percaya = 'ratna' } = {}) {
 
   game.setTimeline(URUTAN_LINIMASA_BAB4);
 }
+
+// Dari lobi Bab 2 sampai akhir potongan Bab 2 (memakai API yang sama dengan UI). `pilih`: potongan teks opsi keputusan rekaman.
+export function selesaikanBab2(ctx, { pilih }) {
+  const { game, sched } = ctx;
+  game.interact('h_pemutar');
+  sched.advance(31000);
+  playDialogue(game, [pilih]);
+  sched.advance(15000);
+  game.interact('h_pintu_keluar');
+  game.interact('h_tangga');
+  game.interact('h_lukisan');
+  game.compareEvidence('ev_transkrip_rekaman', 'ev_rekaman_pertama');
+  game.compareEvidence('ev_buku_tamu', 'ev_berkas_polisi');
+  game.compareEvidence('ev_buku_tamu', 'ev_kertas_lukisan');
+  for (const id of ['t_maya_rekam', 't_hilang_pertama', 't_hilang_wiryo', 't_hilang_ketujuh', 't_bima_masuk', 't_bima_keluar_register', 't_jam_berhenti']) {
+    game.placeOnTimeline(id);
+  }
+}

@@ -353,7 +353,7 @@ export const ratnaBab4 = {
 export const hadiTangga = {
   id: 'hadi_tangga',
   start: 'awal',
-  onEnd: [{ set: 'hadi_bicara' }],
+  onEnd: [{ set: 'hadi_bicara' }, { note: 'note_hadi' }],
   nodes: {
     awal: {
       lines: [

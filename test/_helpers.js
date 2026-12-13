@@ -349,6 +349,29 @@ export function susunLinimasaBenar(game) {
   return game.setTimeline(urut.map((e) => e.id));
 }
 
+// Seperti playDialogue, tetapi boleh dilanjutkan dari tengah: pilihan yang tidak lagi ditawarkan dilewati (pilihan berikutnya
+// dalam daftar yang dipakai), dan bila tidak ada satu pun yang cocok, opsi penutup ("Nanti saja", "Istirahatlah", dan sejenisnya)
+// diambil. Dipakai mainkanBab6 supaya bisa melanjutkan simpanan di tengah Bab 6.
+function bicaraLonggar(game, picks) {
+  const sisa = [...picks];
+  let guard = 0;
+  while (game.dialogue && guard++ < 200) {
+    const v = game.dialogueView();
+    if (v.kind === 'line') {
+      game.advanceDialogue();
+      continue;
+    }
+    let opt = null;
+    while (sisa.length && !opt) {
+      const pick = sisa.shift();
+      opt = v.options.find((o) => o.text.includes(pick)) || null;
+    }
+    if (!opt) opt = v.options.find((o) => /Nanti saja|Istirahatlah|Aku kembali|Tidak apa-apa/.test(o.text)) || null;
+    if (!opt) throw new Error('Dialog tidak punya opsi penutup: ' + v.options.map((o) => o.text).join(' | '));
+    game.chooseOption(opt.index);
+  }
+}
+
 // Dari akhir Bab 5 sampai semua tujuan Bab 6 Tahap A selesai, hanya lewat interaksi yang dipakai UI. Opsi:
 //   ingatan  'cerita' atau 'simpan'   (keputusan_ingatan)
 //   putar    daftar kaset yang diputar menurut urutan: 'asli', 'rusak' (default semua yang bisa)
@@ -367,25 +390,28 @@ export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = tru
     pergiKe(ctx, 'lobi');
     game.interact('h_bima_lobi');
     if (turun) {
-      playDialogue(game, ['kamu bisa bilang kenapa', 'Ayo turun bersama']);
+      bicaraLonggar(game, ['kamu bisa bilang kenapa', 'Ayo turun bersama']);
       sched.advance(8000);
       game.interact('h_lemari_tape');
       sched.advance(8000);
     } else {
-      playDialogue(game, ['kamu bisa bilang kenapa', 'Istirahatlah']);
+      bicaraLonggar(game, ['kamu bisa bilang kenapa', 'Istirahatlah']);
     }
   } else {
     pergiKe(ctx, 'ruang_rekam');
     game.interact('h_palka_lantai');
-    playDialogue(game, ['kenapa kamu datang', 'Aku kembali']);
+    bicaraLonggar(game, ['kenapa kamu datang', 'Aku kembali']);
   }
 
   // Rekaman terakhir Maya, di meja kerja ruang rekam.
-  const daftar = putar || [...(salin ? ['asli'] : []), ...(game.state.evidence.found.includes('ev_kaset_m5_rusak') ? ['rusak'] : [])];
+  const daftar = putar || [
+    ...(salin && !game.flag('m5_asli_didengar') ? ['asli'] : []),
+    ...(game.state.evidence.found.includes('ev_kaset_m5_rusak') && !game.flag('m5_rusak_didengar') ? ['rusak'] : []),
+  ];
   pergiKe(ctx, 'ruang_rekam');
   for (const k of daftar) {
     game.interact('h_meja_kerja');
-    playDialogue(game, [k === 'asli' ? 'dari tasmu' : 'salinan rusak M.W. 5']);
+    bicaraLonggar(game, [k === 'asli' ? 'dari tasmu' : 'salinan rusak M.W. 5']);
     sched.advance(30000);
   }
 
@@ -393,17 +419,17 @@ export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = tru
   if (naik) {
     pergiKe(ctx, 'lobi');
     game.interact('h_bima_lobi');
-    playDialogue(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Istirahatlah']);
+    bicaraLonggar(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Istirahatlah']);
   } else {
     pergiKe(ctx, 'ruang_rekam');
     game.interact('h_palka_lantai');
-    playDialogue(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Aku kembali']);
+    bicaraLonggar(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Aku kembali']);
   }
 
   // Pak Hadi, lalu gerendel pintu servis.
   pergiKe(ctx, 'tangga_servis');
   game.interact('h_hadi');
-  playDialogue(game, ['sudah mendengar rekaman terakhir', 'Apakah Bu Ratna tahu', 'Tidak apa-apa']);
+  bicaraLonggar(game, ['sudah mendengar rekaman terakhir', 'Apakah Bu Ratna tahu', 'Tidak apa-apa']);
   game.interact('h_ke_lorong');
   game.interact('h_turun');
 
@@ -423,13 +449,13 @@ export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = tru
   // Kaset sapaan malam di ruang utilitas.
   pergiKe(ctx, 'ruang_utilitas');
   game.interact('h_dek_pita');
-  playDialogue(game, ['SAPAAN MALAM']);
+  bicaraLonggar(game, ['SAPAAN MALAM']);
   sched.advance(12000);
 
   // Bu Ratna di kantornya mengakui jalur 3.
   pergiKe(ctx, 'kantor_ratna');
   game.interact('h_ratna');
-  playDialogue(game, ['Telepon dinding bertanda 3', 'Tidak apa-apa']);
+  bicaraLonggar(game, ['Telepon dinding bertanda 3', 'Tidak apa-apa']);
 
   bandingkanSemua(game);
   if (linimasa) susunLinimasaBenar(game);

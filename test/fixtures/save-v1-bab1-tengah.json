@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "savedAt": 1234567,
+ "state": {
+  "chapter": 1,
+  "roomId": "kamar_307",
+  "time": "23.40",
+  "flags": {
+   "intro_lobi": true,
+   "dimas_tahu_bima": true,
+   "keputusan_dimas": "sabar",
+   "punya_kunci_307": true,
+   "izin_naik": true,
+   "dialog_dimas_selesai": true,
+   "intro_lorong": true,
+   "masuk_307": true,
+   "intro_kamar": true
+  },
+  "visited": {
+   "lobi": true,
+   "lorong_3": true,
+   "kamar_307": true
+  },
+  "seen": {
+   "dimas_checkin:salam": true,
+   "dimas_checkin:salam#minta307": true,
+   "dimas_checkin:tolak": true,
+   "dimas_checkin:tolak#bima": true,
+   "dimas_checkin:bima": true,
+   "dimas_checkin:pilihan": true,
+   "dimas_checkin:pilihan#tegas": true,
+   "dimas_checkin:tegas": true,
+   "dimas_checkin:tegas#tunggu": true,
+   "dimas_checkin:telepon": true,
+   "dimas_checkin:beri_kunci": true
+  },
+  "evidence": {
+   "found": [
+    "ev_berkas_polisi",
+    "ev_catatan_checkout",
+    "ev_jam_bima"
+   ],
+   "important": {
+    "ev_jam_bima": true
+   },
+   "compared": {
+    "ev_catatan_checkout|ev_jam_bima": "contradicts"
+   },
+   "status": {
+    "ev_berkas_polisi": "tidak_stabil",
+    "ev_catatan_checkout": "palsu",
+    "ev_jam_bima": "tidak_stabil"
+   }
+  },
+  "casebook": {
+   "entries": [
+    {
+     "id": "ev:ev_berkas_polisi",
+     "mystery": "tamu",
+     "text": "Tujuh tamu check-in di Kamar 307 lalu hilang, semuanya sekitar pukul 03.13. Adikku menginap di kamar yang sama.",
+     "kind": "temuan",
+     "chapter": 1,
+     "ref": "ev_berkas_polisi",
+     "order": 1
+    },
+    {
+     "id": "ev:ev_catatan_checkout",
+     "mystery": "bima",
+     "text": "Register hotel mencatat Bima check-out pukul 02.40 pada tanggal 9. Aku belum punya alasan untuk membantahnya, selain firasat.",
+     "kind": "temuan",
+     "chapter": 1,
+     "ref": "ev_catatan_checkout",
+     "order": 2
+    },
+    {
+     "id": "ev:ev_jam_bima",
+     "mystery": "bima",
+     "text": "Jam tangan Bima ditemukan di kolong ranjang Kamar 307. Kacanya retak, jarumnya berhenti pukul 03.13.",
+     "kind": "temuan",
+     "chapter": 1,
+     "ref": "ev_jam_bima",
+     "order": 3
+    },
+    {
+     "id": "st:ev_catatan_checkout:palsu",
+     "mystery": "bima",
+     "text": "Register: Check-out Bima kini berstatus Palsu. Jam tangan Bima berhenti pukul 03.13 di dalam Kamar 307, tiga puluh tiga menit setelah \"check-out\" ini. Kolom keluar ditulis ulang supaya Bima tampak sudah pergi dengan selamat.",
+     "kind": "perubahan",
+     "chapter": 1,
+     "ref": "ev_catatan_checkout",
+     "order": 4
+    }
+   ],
+   "conclusions": {},
+   "timeline": [],
+   "accusations": []
+  }
+ }
+}

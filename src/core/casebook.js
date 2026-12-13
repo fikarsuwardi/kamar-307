@@ -131,6 +131,17 @@ export function setTimeline(cb, es, defs, ids) {
   return { ok: true };
 }
 
+// Memindahkan satu peristiwa dalam susunan (delta -1 = naik, +1 = turun). Mengembalikan susunan baru;
+// susunan yang sama bila peristiwa tidak ada atau sudah di ujung.
+export function moveTimelineItem(ids, id, delta) {
+  const i = ids.indexOf(id);
+  const j = i + delta;
+  if (i < 0 || j < 0 || j >= ids.length) return [...ids];
+  const out = [...ids];
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
 // Memeriksa susunan pemain terhadap urutan kanonik. `unreliable` berisi peristiwa yang bersumber dari
 // bukti palsu atau terkontaminasi.
 export function checkTimeline(cb, es, defs) {

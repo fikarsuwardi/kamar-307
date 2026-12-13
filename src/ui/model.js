@@ -90,3 +90,22 @@ export const CHAPTER_STATE_TEXT = Object.freeze({
   terkunci: 'Terkunci',
   belum_tersedia: 'Belum tersedia',
 });
+
+// Satu kalimat status untuk tab Linimasa, dibaca pembaca layar lewat wilayah aria-live.
+// `view` = Game.timelineView(). Mengungkap satu pasangan yang keliru, tidak menyebut urutan yang benar.
+export function timelineSummary(view) {
+  if (view.total === 0) return 'Belum ada peristiwa yang bisa disusun. Kumpulkan bukti lebih banyak dulu.';
+  const placed = view.placed.length;
+  const head = `${placed} dari ${view.total} peristiwa sudah kamu taruh.`;
+  if (placed === 0) return `${head} Tambahkan peristiwa dari daftar "Belum ditaruh".`;
+  if (!view.ordered) {
+    const c = view.conflicts[0];
+    const at = (id) => {
+      const e = view.placed.find((x) => x.id === id);
+      return e ? e.at : id;
+    };
+    return `${head} Ada urutan yang keliru, misalnya peristiwa ${at(c.first)} ditaruh sebelum peristiwa ${at(c.second)}, padahal terjadi sesudahnya (${view.conflicts.length} pasangan keliru).`;
+  }
+  if (view.complete) return `${head} Urutannya masuk akal dari yang paling lama sampai yang paling baru.`;
+  return `${head} Urutan sejauh ini masuk akal. Masih ada peristiwa yang belum ditaruh.`;
+}

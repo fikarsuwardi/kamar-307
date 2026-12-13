@@ -134,6 +134,7 @@ export function createAudioEngine({ AudioContextClass } = {}) {
   let ambience = null; // { id, group, layers, timers }
   let roomMix = {};
   let silenceUntil = 0;
+  const live = new Set(); // simpul gain suara efek yang masih berjalan (untuk stopSfx)
 
   function build() {
     ctx = new Ctor({ latencyHint: 'interactive' });
@@ -355,7 +356,9 @@ export function createAudioEngine({ AudioContextClass } = {}) {
     gain.connect(input);
     const res = recipe(ctx, gain, t, opts);
     const ms = Math.round(res.dur * 1000);
+    live.add(gain);
     setTimeout(() => {
+      live.delete(gain);
       try {
         gain.disconnect();
         input.disconnect();
@@ -364,6 +367,30 @@ export function createAudioEngine({ AudioContextClass } = {}) {
       }
     }, ms + 2500);
     return { durationMs: ms, played: true };
+  }
+
+  // Memotong semua suara efek yang sedang berjalan (turun cepat lalu dilepas). Ambience tidak tersentuh.
+  // Mengembalikan jumlah suara yang dipotong.
+  function stopSfx(fadeSeconds = 0.3) {
+    if (!ready()) return 0;
+    const t = ctx.currentTime;
+    const fade = Math.max(0.01, fadeSeconds);
+    let count = 0;
+    for (const g of live) {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0.0001, t + fade);
+      setTimeout(() => {
+        try {
+          g.disconnect();
+        } catch (e) {
+          /* sudah lepas */
+        }
+      }, fade * 1000 + 100);
+      count++;
+    }
+    live.clear();
+    return count;
   }
 
   // Keheningan mendadak: ambience (dan bila total, semua suara) turun cepat lalu kembali pelan.
@@ -408,6 +435,7 @@ export function createAudioEngine({ AudioContextClass } = {}) {
     stopAmbience,
     setRoomMix,
     play,
+    stopSfx,
     silence,
     isSilent,
     suspend,

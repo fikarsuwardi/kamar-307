@@ -4,7 +4,8 @@
  * UI dan mesin audio hanya berbicara dengan Game lewat metode publik dan event bus:
  *   Game -> bus: 'game:new' 'game:loaded' 'game:stop' 'chapter:enter' 'chapter:complete' 'room:enter'
  *                'narrate' 'toast' 'time:changed' 'flag:set' 'objective:changed' 'busy'
- *                'dialogue:start' 'dialogue:update' 'dialogue:end'
+ *                'dialogue:start' 'dialogue:update' 'dialogue:end' 'sequence:skipped'
+ *                'casebook:timeline'
  *                'evidence:added' 'evidence:status' 'evidence:compared' 'evidence:important'
  *                'casebook:entry' 'casebook:conclusion' 'casebook:review'
  *                'audio:event' ({ id })   <- jalur logika ke direktur audio
@@ -58,6 +59,7 @@ export class Game {
       seen: (k) => Boolean(this.state.seen[k]),
       important: (id) => Boolean(this.state.evidence.important[id]),
       room: () => this.state.roomId,
+      timeline: () => this.checkTimeline(),
     };
   }
 
@@ -278,6 +280,7 @@ export class Game {
       this.bus.emit('chapter:complete', {
         chapter: n,
         label: chapterLabel(this.content, n),
+        endText: (chapterDef(this.content, n) || {}).endText || '',
         next: next ? { n: next.n, label: next.label, playable: next.playable } : null,
       });
     }
@@ -285,6 +288,28 @@ export class Game {
 
   chapterOverview() {
     return chapterOverview(this.content, this.state.chapter, this.api);
+  }
+
+  // Bab berikutnya yang menunggu dimulai: bab sekarang sudah tuntas dan bab berikutnya bisa dimainkan.
+  // Bergantung pada flag `tuntas_babN` yang tersimpan, jadi simpanan lama yang sudah melewati akhir bab
+  // (termasuk simpanan Bab 1 yang dibuat sebelum Bab 2 ada) tetap menawarkan jalan masuk ke bab berikutnya.
+  pendingChapter() {
+    const n = this.state.chapter;
+    if (!this.state.flags[`tuntas_bab${n}`]) return null;
+    const next = chapterDef(this.content, n + 1);
+    if (!next || !next.playable) return null;
+    return { n: next.n, label: next.label, title: next.title };
+  }
+
+  // Memulai bab berikutnya: menjalankan efek `enter` bab itu (masuk bab, jam, pindah ruangan, narasi pembuka).
+  beginNextChapter() {
+    if (!this.started) return { ok: false, reason: 'belum_mulai' };
+    if (this.busy) return { ok: false, reason: 'sibuk' };
+    if (this.dialogue) return { ok: false, reason: 'dialog' };
+    const next = this.pendingChapter();
+    if (!next) return { ok: false, reason: 'belum_tuntas' };
+    this.apply(chapterDef(this.content, next.n).enter || [{ chapter: next.n }]);
+    return { ok: true, chapter: next.n };
   }
 
   // ---------- Dialog ----------
@@ -354,7 +379,8 @@ export class Game {
     const run = { id, steps, next: 0, timers: [] };
     this.sequence = run;
     this.busy = true;
-    this.bus.emit('busy', { busy: true, skippable: true, id });
+    run.skippable = def.skippable !== false;
+    this.bus.emit('busy', { busy: true, skippable: run.skippable, id });
     steps.forEach((step, i) => {
       run.timers.push(this.scheduler.set(() => this.runStep(run, i), step.at));
     });
@@ -379,8 +405,9 @@ export class Game {
   // Melewati sisa urutan: efek non-audio tetap dijalankan supaya hasil akhirnya sama.
   skipSequence() {
     const run = this.sequence;
-    if (!run) return false;
+    if (!run || !run.skippable) return false;
     for (const t of run.timers) this.scheduler.clear(t);
+    this.bus.emit('sequence:skipped', { id: run.id });
     for (let i = run.next; i < run.steps.length; i++) {
       this.apply(run.steps[i].do.filter((e) => effectKind(e) !== 'audio'));
     }
@@ -524,19 +551,71 @@ export class Game {
     return res;
   }
 
-  // Linimasa dan tuduhan: API siap, antarmuka menyusul.
+  // ---------- Linimasa ----------
+
   timelineEvents() {
     return Cb.unlockedTimelineEvents(this.state.evidence, this.content.timeline);
   }
 
   setTimeline(ids) {
     const res = Cb.setTimeline(this.state.casebook, this.state.evidence, this.content.timeline, ids);
-    if (res.ok) this.afterChange();
+    if (res.ok) {
+      this.bus.emit('casebook:timeline', { placed: ids.length });
+      this.afterChange();
+    }
     return res;
   }
 
   checkTimeline() {
     return Cb.checkTimeline(this.state.casebook, this.state.evidence, this.content.timeline);
+  }
+
+  // Tiga gerakan yang dipakai antarmuka linimasa (dan bisa dipakai keyboard): taruh di akhir, geser, lepas.
+  placeOnTimeline(id) {
+    const cur = this.state.casebook.timeline;
+    if (cur.includes(id)) return { ok: false, reason: 'peristiwa_ganda', id };
+    return this.setTimeline([...cur, id]);
+  }
+
+  moveOnTimeline(id, delta) {
+    return this.setTimeline(Cb.moveTimelineItem(this.state.casebook.timeline, id, delta));
+  }
+
+  removeFromTimeline(id) {
+    return this.setTimeline(this.state.casebook.timeline.filter((x) => x !== id));
+  }
+
+  // Model tampilan linimasa: peristiwa yang sudah ditaruh (berurutan), yang belum, dan hasil pemeriksaan.
+  // Setiap peristiwa membawa judul dan status bukti sumbernya, termasuk penanda "meragukan".
+  timelineView() {
+    const es = this.state.evidence;
+    const unlocked = this.timelineEvents();
+    const byId = new Map(unlocked.map((e) => [e.id, e]));
+    const decorate = (e) => {
+      const src = this.registry.get(e.source);
+      const status = es.status[e.source] || null;
+      return {
+        id: e.id,
+        label: e.label,
+        at: e.at,
+        source: e.source,
+        sourceTitle: src ? src.title : '',
+        sourceStatus: status,
+        sourceStatusLabel: status ? Ev.STATUS_LABEL[status] : '',
+        unreliable: status === Ev.STATUS.FAKE || status === Ev.STATUS.CONTAMINATED,
+      };
+    };
+    const placedIds = this.state.casebook.timeline.filter((id) => byId.has(id));
+    const check = this.checkTimeline();
+    const label = (id) => (byId.get(id) ? byId.get(id).label : id);
+    return {
+      placed: placedIds.map((id) => decorate(byId.get(id))),
+      available: unlocked.filter((e) => !placedIds.includes(e.id)).map(decorate),
+      total: unlocked.length,
+      ordered: check.ordered,
+      complete: check.complete,
+      conflicts: check.misordered.map(([a, b]) => ({ first: a, second: b, firstLabel: label(a), secondLabel: label(b) })),
+    };
   }
 
   accuse(mysteryId, { suspect, evidence }) {

@@ -48,6 +48,8 @@ export function createApp({ root, game, bus, settings, director }) {
   const btnCasebook = h('button', { type: 'button', class: 'btn hud-btn', 'aria-keyshortcuts': 'C', onclick: openCasebook }, 'Catatan');
   const btnSettingsPlay = h('button', { type: 'button', class: 'btn hud-btn', onclick: () => settingsPanel.open() }, 'Pengaturan');
   const btnTitle = h('button', { type: 'button', class: 'btn hud-btn btn-quiet', onclick: () => game.leave() }, 'Judul');
+  // Muncul di akhir bab yang sudah tuntas, juga untuk simpanan lama yang sudah melewati akhir bab itu.
+  const btnNext = h('button', { type: 'button', class: 'btn btn-primary hud-btn hud-next', hidden: true, onclick: onNextChapter }, 'Lanjut');
 
   const playScreen = h(
     'section',
@@ -57,7 +59,7 @@ export function createApp({ root, game, bus, settings, director }) {
       { class: 'hud' },
       h('div', { class: 'hud-info' }, hudChapter, hudTime),
       h('p', { class: 'hud-objective' }, h('span', { class: 'lbl' }, 'Tujuan: '), hudObjective),
-      h('nav', { class: 'hud-actions', 'aria-label': 'Menu permainan' }, btnEvidence, btnCasebook, btnSettingsPlay, btnTitle),
+      h('nav', { class: 'hud-actions', 'aria-label': 'Menu permainan' }, btnEvidence, btnCasebook, btnSettingsPlay, btnTitle, btnNext),
     ),
     h('main', { class: 'play-main', id: 'main' }, stage.el, narrative.el),
   );
@@ -144,6 +146,16 @@ export function createApp({ root, game, bus, settings, director }) {
     if (!res.ok && res.reason === 'sibuk') toast('Waktu sedang berjalan. Dengarkan, atau lewati adegan ini.', 'info');
   }
 
+  // "Bab 2: Tiga Belas Menit" -> "Bab 2"
+  const shortLabel = (label) => String(label).split(':')[0];
+
+  function onNextChapter() {
+    director.unlock();
+    lastHotspot = null;
+    const res = game.beginNextChapter();
+    if (!res.ok) toast('Selesaikan dulu adegan atau dialog yang sedang berjalan.', 'info');
+  }
+
   function openEvidence() {
     newEvidence = false;
     renderHud();
@@ -181,7 +193,12 @@ export function createApp({ root, game, bus, settings, director }) {
     hudChapter.textContent = view.chapterLabel;
     hudTime.textContent = view.time;
     const o = game.objective();
-    hudObjective.textContent = o ? o.text : game.state.flags[`tuntas_bab${game.state.chapter}`] ? 'Potongan Bab 1 selesai.' : '-';
+    const pending = game.pendingChapter();
+    const done = Boolean(game.state.flags[`tuntas_bab${game.state.chapter}`]);
+    const closing = pending ? `Bab ${game.state.chapter} selesai. ${shortLabel(pending.label)} siap dimulai.` : `Potongan Bab ${game.state.chapter} selesai.`;
+    hudObjective.textContent = o ? o.text : done ? closing : '-';
+    btnNext.hidden = !pending || game.busy || Boolean(game.dialogue);
+    if (pending) btnNext.textContent = `Lanjut ke ${shortLabel(pending.label)}`;
     const count = game.evidenceList().length;
     btnEvidence.textContent = count ? `Bukti (${count})` : 'Bukti';
     btnEvidence.classList.toggle('has-new', newEvidence);
@@ -229,13 +246,20 @@ export function createApp({ root, game, bus, settings, director }) {
     }
     pendingEnd = null;
     const next = c.next;
+    const playable = Boolean(next && next.playable);
     // append() melewati null (bab terakhir tidak punya "next").
     endCard.replaceChildren();
     append(endCard, [
-      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, 'Akhir potongan Bab 1')),
-      h('p', null, `Kamu menyelesaikan ${c.label}. Kamu sudah mendengar daftar nama itu, dan namamu ada di dalamnya.`),
+      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, `Akhir potongan Bab ${c.chapter}`)),
+      h('p', null, `Kamu menyelesaikan ${c.label}. ${c.endText || ''}`.trim()),
       next
-        ? h('p', { class: 'muted' }, `${next.label} belum bisa dimainkan. Potongan ini dibuat untuk menguji fondasi: adegan, dialog, bukti, catatan kasus, dan suara.`)
+        ? h(
+            'p',
+            { class: 'muted' },
+            playable
+              ? `${next.label} sudah bisa dimainkan. Kamu boleh juga terus menjelajah dulu.`
+              : `${next.label} belum bisa dimainkan. Potongan ini dibuat untuk menguji bab satu per satu: kamu boleh terus menjelajah, menyusun ulang linimasa, atau memperbaiki kesimpulanmu.`,
+          )
         : null,
       h(
         'p',
@@ -245,7 +269,21 @@ export function createApp({ root, game, bus, settings, director }) {
       h(
         'div',
         { class: 'dlg-actions' },
-        h('button', { type: 'button', class: 'btn btn-primary', onclick: () => endCard.close() }, 'Terus menjelajah'),
+        playable
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn-primary',
+                onclick: () => {
+                  endCard.close();
+                  onNextChapter();
+                },
+              },
+              `Lanjut ke ${shortLabel(next.label)}`,
+            )
+          : null,
+        h('button', { type: 'button', class: `btn${playable ? '' : ' btn-primary'}`, onclick: () => endCard.close() }, 'Terus menjelajah'),
         h(
           'button',
           {

@@ -181,7 +181,9 @@ test('jalan lengkap: bukti, perbandingan, status berubah, malam pertama, lobi be
   assert.equal(game.state.flags.tuntas_bab1, true);
   const done = ofType('chapter:complete');
   assert.equal(done.length, 1);
-  assert.deepEqual(done[0].next, { n: 2, label: 'Bab 2: Tiga Belas Menit', playable: false });
+  assert.deepEqual(done[0].next, { n: 2, label: 'Bab 2: Tiga Belas Menit', playable: true });
+  assert.equal(done[0].chapter, 1);
+  assert.match(done[0].endText, /namamu ada di dalamnya/);
   assert.equal(game.objective(), null);
 
   // Keempat tingkat reliabilitas terlihat bersamaan.

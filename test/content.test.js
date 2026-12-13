@@ -9,6 +9,8 @@ import { AUDIO_EVENT_IDS } from '../audio/events.js';
 import { MYSTERIES } from '../data/mysteries.js';
 import { createRegistry, STATUS } from '../src/core/evidence.js';
 import { RELEASE, featureOn } from '../data/release.js';
+import { bab1Evidence } from '../story/bab1/evidence.js';
+import { bab2Evidence } from '../story/bab2/evidence.js';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -33,7 +35,7 @@ test('validator benar-benar menangkap kerusakan (bukan lolos karena longgar)', (
   assert.match(msg, /em dash atau en dash/);
 });
 
-test('enam bab: judul bertitik dua, hanya Bab 1 yang bisa dimainkan, tiap bab punya empat unsur wajib', () => {
+test('enam bab: judul bertitik dua, Bab 1 dan 2 yang bisa dimainkan, tiap bab punya empat unsur wajib', () => {
   assert.equal(content.chapters.length, 6);
   assert.deepEqual(content.chapters.map((c) => c.label), [
     'Bab 1: Check-in',
@@ -43,7 +45,7 @@ test('enam bab: judul bertitik dua, hanya Bab 1 yang bisa dimainkan, tiap bab pu
     'Bab 5: Malam Ketujuh',
     'Bab 6: Check-out',
   ]);
-  assert.deepEqual(content.chapters.map((c) => c.playable), [true, false, false, false, false, false]);
+  assert.deepEqual(content.chapters.map((c) => c.playable), [true, true, false, false, false, false]);
   const ids = new Set(MYSTERIES.map((m) => m.id));
   for (const c of content.chapters) {
     assert.ok(c.mystery.length >= 1 && c.mystery.every((m) => ids.has(m)), `Bab ${c.n} mengarah ke misteri`);
@@ -66,12 +68,38 @@ test('empat misteri inti persis seperti brief', () => {
 test('bukti Bab 1 menampilkan keempat tingkat reliabilitas dan setiap bukti dari sumber berbeda', () => {
   const reg = createRegistry(content.evidence);
   assert.deepEqual(reg.validate(), []);
-  const sources = content.evidence.map((e) => e.source);
+  const sources = bab1Evidence.map((e) => e.source);
   assert.equal(new Set(sources).size, sources.length, 'tiap bukti dari sumber yang berbeda');
-  assert.equal(content.evidence.filter((e) => e.nature === 'fake').length, 1);
-  assert.equal(content.evidence.filter((e) => e.taint).length, 1);
-  assert.ok(content.evidence.length <= 5);
+  assert.equal(bab1Evidence.filter((e) => e.nature === 'fake').length, 1);
+  assert.equal(bab1Evidence.filter((e) => e.taint).length, 1);
+  assert.ok(bab1Evidence.length <= 5);
   assert.equal(Object.values(STATUS).length, 4);
+});
+
+test('bukti Bab 2: ada jebakan yang bisa dibongkar, ada yang bisa diverifikasi, rekaman tunggal tidak stabil', () => {
+  const byId = Object.fromEntries(bab2Evidence.map((e) => [e.id, e]));
+  assert.deepEqual(Object.keys(byId).sort(), ['ev_buku_tamu', 'ev_kertas_lukisan', 'ev_rekaman_pertama', 'ev_suara_berubah', 'ev_transkrip_rekaman', 'ev_ujung_pita']);
+  // Jebakan: palsu, harus punya pertentangan dengan bukti yang kredibel dan alasan tertulis.
+  const trap = byId.ev_transkrip_rekaman;
+  assert.equal(trap.nature, 'fake');
+  assert.ok(trap.fakeReason);
+  assert.ok(trap.links.some((l) => l.type === 'contradicts' && !byId[l.to]?.nature && !byId[l.to]?.taint));
+  // Satu bukti terkontaminasi (hanya telinga Nara).
+  assert.ok(byId.ev_suara_berubah.taint.reason);
+  // Rekaman pertama: satu rekaman saja, jadi Tidak stabil dengan alasan tertulis.
+  assert.ok(byId.ev_rekaman_pertama.unstableReason);
+  // Verifikasi buku tamu butuh dua sumber independen: berkas polisi dan kertas dari lukisan.
+  const reg = createRegistry(content.evidence);
+  assert.deepEqual(reg.validate(), []);
+  const supporters = byId.ev_buku_tamu.links.filter((l) => l.type === 'supports').map((l) => l.to);
+  const groups = new Set(supporters.map((id) => reg.get(id).source));
+  assert.ok(groups.size >= 2, 'dua kelompok sumber berbeda');
+  assert.ok(!groups.has(byId.ev_buku_tamu.source));
+  // Kelompok sumber yang sama hanya boleh dibagi oleh tiga bukti dari kaset (disengaja).
+  const counts = {};
+  for (const e of content.evidence) counts[e.source] = (counts[e.source] || 0) + 1;
+  const shared = Object.entries(counts).filter(([, n]) => n > 1);
+  assert.deepEqual(shared, [['kaset_arsip', 3]]);
 });
 
 test('standar rilis Ciptasa: semua fitur mati dan tidak ada permintaan jaringan keluar di tahap fondasi', () => {

@@ -4,11 +4,12 @@
  */
 import { chapters } from './chapters.js';
 import { bab1 } from './bab1/index.js';
+import { bab2 } from './bab2/index.js';
 import { MYSTERIES } from '../data/mysteries.js';
 import { CHARACTERS } from '../data/characters.js';
 import { TIMELINE } from '../data/timeline.js';
 
-const babList = [bab1];
+const babList = [bab1, bab2];
 
 function merge(key) {
   return Object.assign({}, ...babList.map((b) => b[key] || {}));

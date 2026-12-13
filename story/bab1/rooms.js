@@ -2,8 +2,14 @@
  * Ruangan Bab 1: lobi, lorong lantai 3, dan Kamar 307.
  * Bentuk data: lihat src/core/scene.js. Koordinat hotspot dalam persen panggung (x, y = titik tengah).
  * Gambar ruangan ada di src/ui/art.js dan membaca `artState` dari varian di bawah.
+ *
+ * Lobi dan lorong lantai 3 juga dipakai Bab 2. Cabang untuk Bab 2 memakai kondisi `chapter >= 2` atau flag
+ * Bab 2 supaya perilaku Bab 1 tidak berubah. Ruang arsip (ruangan baru Bab 2) ada di story/bab2/rooms.js.
  */
 const n = (text, kind) => (kind ? { narrate: text, kind } : { narrate: text });
+
+// Bab 2: Dimas kembali ke mejanya (dan menghindar) sampai ia pergi lagi setelah dialog.
+const DIMAS_DI_MEJA = { all: [{ flag: 'dimas_kembali' }, { not: { flag: 'dimas_pergi' } }] };
 
 // ---------------------------------------------------------------------------------------------
 // Lobi
@@ -15,6 +21,8 @@ const lobi = {
   variants: [
     { when: { flag: 'malam1_selesai' }, state: { receptionist: false, clock: '03.13', dim: true } },
     { when: { any: [{ not: { flag: 'punya_kunci_307' } }, { flag: 'masuk_307' }] }, state: { key307: true } },
+    { when: { chapter: { gte: 2 } }, state: { arsipDoor: true, drawer: true } },
+    { when: DIMAS_DI_MEJA, state: { receptionist: true } },
   ],
   description: [
     {
@@ -22,8 +30,12 @@ const lobi = {
       text: 'Lobi Hotel Aruna. Hujan memukul kaca jendela. Lampu meja resepsionis satu-satunya yang menyala.',
     },
     {
-      when: { flag: 'malam1_selesai' },
+      when: { all: [{ flag: 'malam1_selesai' }, { not: DIMAS_DI_MEJA }] },
       text: 'Lobi yang sama, tetapi lebih sunyi. Meja resepsionis kosong dan lampunya padam. Jam dinding berhenti.',
+    },
+    {
+      when: DIMAS_DI_MEJA,
+      text: 'Lobi yang sama, masih sunyi. Dimas sudah kembali ke mejanya dan tidak mengangkat kepala. Jam dinding masih berhenti.',
     },
   ],
   onEnter: [
@@ -43,19 +55,46 @@ const lobi = {
         n('Kamu turun ke lobi. Dimas tidak ada di mejanya. Cangkir tehnya masih mengepul.'),
       ],
     },
+    {
+      when: { all: [{ chapter: { gte: 2 } }, { not: { flag: 'intro_lobi_bab2' } }] },
+      do: [
+        { set: 'intro_lobi_bab2' },
+        n('03.14. Kamu turun lagi ke lobi sambil menggenggam kertas kuning itu. Meja resepsionis masih kosong, dan teh Dimas sudah berhenti mengepul.'),
+        n('Suara itu membacakan enam nama sebelum namamu. Hotel mana pun mencatat tamunya di suatu tempat, dan nama-nama itu pasti tertulis.'),
+        n('Di dinding sebelah papan kunci ada pintu kecil dengan pelat kuningan: ARSIP. Tadi bayangan lampu menutupinya.'),
+      ],
+    },
+    {
+      when: { all: [{ flag: 'buku_tamu_dibaca' }, { not: { flag: 'dimas_kembali' } }] },
+      do: [
+        { set: 'dimas_kembali' },
+        { set: 'dimas_menghindar' },
+        n('Dimas sudah kembali di mejanya. Ia melihatmu keluar dari pintu arsip, lalu menunduk ke register seolah ada yang harus ditulis.'),
+        {
+          ...n('Tangannya gemetar sedikit. Orang yang pernah kamu ancam tidak lupa siapa yang mengancamnya.'),
+          when: { flag: 'keputusan_dimas', is: 'ancam' },
+        },
+        {
+          ...n('Ia mengangguk terlalu cepat. Orang yang pernah kamu bujuk dengan sabar pun memilih tidak menatap matamu.'),
+          when: { not: { flag: 'keputusan_dimas', is: 'ancam' } },
+        },
+      ],
+    },
   ],
   hotspots: [
     {
       id: 'h_resepsionis',
       labels: [
+        { when: DIMAS_DI_MEJA, text: 'Dimas, resepsionis malam' },
         { when: { flag: 'malam1_selesai' }, text: 'Kursi resepsionis (kosong)' },
         { text: 'Dimas, resepsionis malam' },
       ],
       x: 60.6,
       y: 42,
-      w: 31,
+      w: 27,
       h: 20,
       on: [
+        { when: DIMAS_DI_MEJA, do: [{ say: 'dimas_menghindar' }] },
         {
           when: { flag: 'malam1_selesai' },
           do: [n('Kursi itu kosong. Cangkir teh di meja masih hangat, tetapi tidak ada langkah kaki yang menjauh. Dimas seperti tidak pernah di sana.')],
@@ -164,12 +203,48 @@ const lobi = {
       label: 'Tangga ke lantai 3',
       x: 89.4,
       y: 54,
-      w: 16,
+      w: 14,
       h: 32,
       on: [
         { when: { flag: 'izin_naik' }, do: [{ goto: 'lorong_3' }] },
         {
           do: [n('Dimas mengangkat wajah dari bukunya. "Maaf, Bu. Tamu yang belum terdaftar tidak boleh naik."')],
+        },
+      ],
+    },
+    {
+      id: 'h_pintu_arsip',
+      labels: [{ when: { flag: 'punya_kunci_arsip' }, text: 'Pintu arsip' }, { text: 'Pintu arsip (terkunci)' }],
+      when: { chapter: { gte: 2 } },
+      x: 77,
+      y: 45,
+      w: 6.5,
+      h: 26,
+      on: [
+        { when: { flag: 'punya_kunci_arsip' }, do: [{ goto: 'ruang_arsip' }] },
+        { do: [n('Pintu kecil dengan pelat kuningan: ARSIP. Terkunci. Kuncinya pasti ada di dekat orang yang biasa menjaga meja ini.')] },
+      ],
+    },
+    {
+      id: 'h_laci_meja',
+      label: 'Laci meja resepsionis',
+      when: { all: [{ chapter: { gte: 2 } }, { not: DIMAS_DI_MEJA }] },
+      x: 53.5,
+      y: 70,
+      w: 7.5,
+      h: 8,
+      on: [
+        {
+          when: { flag: 'punya_kunci_arsip' },
+          do: [n('Laci yang tadi kamu buka. Tinggal papan nama kecil di dalamnya: D. SANTOSO.')],
+        },
+        {
+          do: [
+            { set: 'punya_kunci_arsip' },
+            { set: 'lihat_papan_nama_dimas' },
+            n('Laci tidak dikunci. Dimas pergi begitu tergesa-gesa sampai lupa. Di dalamnya: pena, sebungkus permen jahe, papan nama cadangan bertuliskan D. SANTOSO, dan sebuah kunci kuningan dengan tag kertas: ARSIP.'),
+            n('Kamu mengambil kuncinya.'),
+          ],
         },
       ],
     },
@@ -183,7 +258,10 @@ const lorong3 = {
   id: 'lorong_3',
   title: 'Lorong Lantai 3',
   art: 'lorong_3',
-  variants: [{ when: { flag: 'malam1_selesai' }, state: { flicker: true, door307Ajar: true } }],
+  variants: [
+    { when: { flag: 'malam1_selesai' }, state: { flicker: true, door307Ajar: true } },
+    { when: { flag: 'lorong_memanjang' }, state: { longer: true } },
+  ],
   description: [
     {
       when: { not: { flag: 'malam1_selesai' } },
@@ -193,6 +271,10 @@ const lorong3 = {
       when: { flag: 'malam1_selesai' },
       text: 'Lorong lantai 3. Lampu dinding berkedip tidak beraturan. Pintu 307 terbuka sedikit, padahal kamu yakin menutupnya.',
     },
+    {
+      when: { flag: 'lorong_memanjang' },
+      text: 'Lorong ini lebih panjang dari yang kamu ingat, dengan pintu-pintu di dindingnya yang tadi tidak ada.',
+    },
   ],
   onEnter: [
     {
@@ -200,6 +282,23 @@ const lorong3 = {
       do: [
         { set: 'intro_lorong' },
         n('Lantai 3. Lorongnya lebih panjang dari yang kamu bayangkan dari bawah, dan seluruhnya menghadap satu ujung.'),
+      ],
+    },
+    {
+      when: { all: [{ flag: 'lorong_memanjang' }, { not: { flag: 'lorong_diperiksa_ulang' } }] },
+      do: [
+        { set: 'lorong_diperiksa_ulang' },
+        { note: 'note_lorong_memanjang' },
+        n('Kamu menaiki tangga yang sama, dan lorongnya bukan lorong yang sama. Pintu 307 masih di tempatnya, tetapi ujung lorong menjauh, seperti jalan yang diam-diam diperpanjang selagi kamu tidak melihat.'),
+        n('Dari tangga sampai ujung ada pintu-pintu baru dengan nomor yang menurun: 305, 303, 301 di kiri, 304 dan 302 di kanan. Tadi tidak ada satu pun.'),
+        {
+          ...n('Hitunganmu kacau karena tiga belas menit yang hilang. Atau lorong ini memang tidak peduli pada hitunganmu.', 'pikiran'),
+          when: { flag: 'keputusan_rekaman', is: 'biarkan' },
+        },
+        {
+          ...n('Kamu menghentikan pita itu tepat pada waktunya. Kamu masih yakin soal itu. Lorong ini tidak peduli.', 'pikiran'),
+          when: { flag: 'keputusan_rekaman', is: 'hentikan' },
+        },
       ],
     },
   ],
@@ -247,6 +346,20 @@ const lorong3 = {
       h: 17,
       on: [
         {
+          when: { all: [{ chapter: { gte: 2 } }, { not: { has: 'ev_kertas_lukisan' } }] },
+          do: [
+            { set: 'lukisan_miring_dilihat' },
+            n('Kamu mengangkat lukisan pegunungan itu dari kaitnya. Gesekan di dinding bawahnya tadi bukan kebetulan.'),
+            n('Di belakangnya, terselip di antara bingkai dan dinding: secarik kertas sobek dengan tepi bergerigi. Tulisan tangan yang kamu kenal, ditekan terlalu keras: "Jangan jawab ketukannya."'),
+            n('Di sisi sebaliknya, satu baris lagi, lebih kecil: 307 > 300. Tepi sobekannya jelas bekas halaman sebuah buku.'),
+            { evidence: 'ev_kertas_lukisan' },
+          ],
+        },
+        {
+          when: { has: 'ev_kertas_lukisan' },
+          do: [n('Lukisan itu kembali lurus di kaitnya. Di baliknya hanya dinding kosong dan bekas gesekan yang sama.')],
+        },
+        {
           do: [
             { set: 'lukisan_miring_dilihat' },
             n('Lukisan pegunungan berkabut. Bingkainya miring sedikit ke kiri, sementara semua bingkai lain di lorong ini lurus.'),
@@ -263,6 +376,16 @@ const lorong3 = {
       w: 7.5,
       h: 24,
       on: [
+        {
+          when: { all: [{ has: 'ev_kertas_lukisan' }, { not: { flag: 'utilitas_300_dilihat' } }] },
+          do: [
+            { set: 'utilitas_dilihat' },
+            { set: 'utilitas_300_dilihat' },
+            { note: 'note_utilitas_300' },
+            n('Tidak ada nomor di pintu besi ini. Kamu menatapnya lama: 307 > 300. Pintu terakhir di lorong ini tidak pernah diberi nomor, atau nomornya dicabut.'),
+            n('Gembok barunya masih terkunci.'),
+          ],
+        },
         {
           do: [
             { set: 'utilitas_dilihat' },

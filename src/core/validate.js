@@ -91,6 +91,10 @@ export function validateContent(content, { audioEventIds = [] } = {}) {
   }
 
   checkEffects(content.intro, 'intro');
+  for (const c of content.chapters) {
+    if (c.enter) checkEffects(c.enter, `bab ${c.n}.enter`);
+    if (c.playable && c.n > 1 && (!c.enter || c.enter.length === 0)) err(`bab ${c.n}: bisa dimainkan tetapi tanpa efek enter`);
+  }
 
   // ----- Ruangan -----
   if (!content.rooms[content.startRoom]) err(`startRoom tidak ada (${content.startRoom})`);

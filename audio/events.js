@@ -7,6 +7,7 @@
  * Bentuk langkah:
  *   { at?: ms, cue, dir?, dist?, gain?, pitch?, phrases?, speaker?, caption?, ...parameter resep }
  *   { at?: ms, silence: ms, total?: boolean }     keheningan: ambience mati (total = semua suara)
+ *   { at?: ms, stop: detik, caption? }              menghentikan (fade) semua suara efek yang sedang berjalan
  *
  * dir: depan, kiri, kanan, belakang, atas, sebelah (ruangan sebelah), dinding, dekat_kiri, dekat_kanan, dekat
  * dist: dekat, sedang, jauh
@@ -30,7 +31,9 @@ export const AUDIO_EVENTS = {
   nara_putar_rekaman: {
     chapter: 2,
     steps: [
-      { at: 300, cue: 'bisik_maya', dir: 'dekat_kiri', dist: 'dekat', gain: 0.9, phrases: ['Jangan percaya resepsionis.'], speaker: 'Maya, berbisik' },
+      // Desis pita (bed 36 detik) menyambung di bawah seluruh rekaman sampai pita dihentikan atau terputus.
+      { cue: 'pita_putar', dir: 'dekat', dist: 'dekat', gain: 0.75, bed: 36, caption: '[Roda kaset berputar, pita berdesis]' },
+      { at: 900, cue: 'bisik_maya', dir: 'dekat_kiri', dist: 'dekat', gain: 0.9, phrases: ['Jangan percaya resepsionis.'], speaker: 'Maya, berbisik' },
     ],
   },
   nara_dekati_bawah_tanah: {
@@ -95,6 +98,48 @@ export const AUDIO_EVENTS = {
   hening_rekaman_berubah: {
     chapter: 2,
     steps: [{ silence: 2500 }],
+  },
+  // Percakapan di dalam rekaman: Pak Arya dan Maya bergantian, tidak ada yang bicara bersamaan.
+  rekaman_percakapan: {
+    chapter: 2,
+    steps: [
+      { at: 0, cue: 'suara_arya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Maya. Kenapa belum tidur?'], speaker: 'Pak Arya, di rekaman' },
+      { at: 3300, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Aku menunggu Ayah.'], speaker: 'Maya, di rekaman' },
+      { at: 5800, cue: 'suara_arya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Sudah Ayah bilang, jangan sendirian di kamar ini.'], speaker: 'Pak Arya, di rekaman' },
+      { at: 10600, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Kenapa buku besar itu dikunci, Yah?'], speaker: 'Maya, di rekaman' },
+      { at: 14500, cue: 'suara_arya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Ada hal yang tidak perlu kamu baca, Maya.'], speaker: 'Pak Arya, di rekaman' },
+    ],
+  },
+  // Kalimat Maya diselesaikan oleh suara yang terdengar seperti Nara. Tidak dijelaskan di Bab 2.
+  rekaman_suara_berubah: {
+    chapter: 2,
+    steps: [
+      { at: 0, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.9, phrases: ['Baik, Yah. Aku tidak'], speaker: 'Maya, di rekaman' },
+      { at: 2150, cue: 'suara_nara_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.9, phrases: ['pernah ada di sini.'], speaker: 'Suara seperti suara Nara' },
+    ],
+  },
+  // Akibat memilih membiarkan pita: dua suara membisikkan kalimat yang sama, tidak serempak (overlap disengaja).
+  rekaman_lanjutan: {
+    chapter: 2,
+    steps: [
+      { at: 0, cue: 'suara_nara_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Jangan percaya resepsionis.'], speaker: 'Suara seperti suara Nara' },
+      { at: 1200, cue: 'bisik_maya', dir: 'dekat_kiri', dist: 'dekat', gain: 0.8, phrases: ['Jangan percaya resepsionis.'], speaker: 'Maya, berbisik', overlap: true },
+    ],
+  },
+  // Akibat memilih menghentikan pita: `stop` memotong semua suara efek yang sedang berjalan.
+  pita_dihentikan: {
+    chapter: 2,
+    steps: [
+      { stop: 0.2 },
+      { at: 120, cue: 'pita_stop', dir: 'dekat', dist: 'dekat', gain: 0.9, caption: '[Pita berhenti dengan klik berat]' },
+    ],
+  },
+  pita_dipotong: {
+    chapter: 2,
+    steps: [
+      { stop: 0.03 },
+      { at: 40, cue: 'pita_stop', potong: true, dir: 'dekat', dist: 'dekat', gain: 0.95, caption: '[Pita terputus dengan satu klik tajam]' },
+    ],
   },
   pita_berputar_mundur: {
     chapter: 2,

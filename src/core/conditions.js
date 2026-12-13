@@ -11,9 +11,12 @@
  *   { status: { id: 'ev_id', is: 'terverifikasi' } }   (is boleh array)
  *   { chapter: 2 } atau { chapter: { gte: 2 } }
  *   { visited: 'lobi' } { seen: 'dialog:node' } { important: 'ev_id' } { room: 'lobi' }
+ *   { timeline: { complete: true, ordered: true, min: 3 } }   keadaan linimasa susunan pemain
+ *                             (complete = semua peristiwa terbuka sudah ditaruh, ordered = urutannya
+ *                             tidak bertentangan dengan bukti, min = paling sedikit sekian ditaruh)
  *
  * `api` disediakan Game: flag(k), has(id), status(id), chapter(), visited(id), seen(key),
- * important(id), room().
+ * important(id), room(), timeline().
  */
 
 const MAIN_KEYS = [
@@ -29,6 +32,7 @@ const MAIN_KEYS = [
   'seen',
   'important',
   'room',
+  'timeline',
 ];
 
 function numberCompare(value, spec) {
@@ -70,6 +74,14 @@ export function check(cond, api) {
   if ('seen' in cond) return Boolean(api.seen(cond.seen));
   if ('important' in cond) return Boolean(api.important(cond.important));
   if ('room' in cond) return api.room() === cond.room;
+  if ('timeline' in cond) {
+    const t = api.timeline();
+    const want = cond.timeline;
+    if ('complete' in want && Boolean(t.complete) !== Boolean(want.complete)) return false;
+    if ('ordered' in want && Boolean(t.ordered) !== Boolean(want.ordered)) return false;
+    if ('min' in want && !(t.placed >= want.min)) return false;
+    return true;
+  }
   throw new TypeError('Kunci kondisi tidak dikenal: ' + Object.keys(cond).join(', '));
 }
 
@@ -108,6 +120,10 @@ export function validateCondition(cond, path = 'when') {
   } else if (key === 'chapter') {
     const c = cond.chapter;
     if (!(typeof c === 'number' || (c && typeof c === 'object'))) errors.push(`${path}.chapter: angka atau {gte, lte}`);
+  } else if (key === 'timeline') {
+    const t = cond.timeline;
+    if (!t || typeof t !== 'object' || Array.isArray(t)) errors.push(`${path}.timeline: harus objek {complete, ordered, min}`);
+    else for (const k of Object.keys(t)) if (!['complete', 'ordered', 'min'].includes(k)) errors.push(`${path}.timeline: kunci tidak dikenal "${k}"`);
   }
   return errors;
 }

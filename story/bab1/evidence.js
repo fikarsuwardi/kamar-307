@@ -17,7 +17,7 @@ export const bab1Evidence = [
     source: 'kepolisian',
     summary: 'Berkas yang kamu bawa. Tujuh tamu check-in di Kamar 307 dan hilang, semuanya sekitar pukul 03.13.',
     detail:
-      'Tujuh laporan orang hilang dalam dua tahun, tersebar di tiga kantor polisi yang berbeda. Semuanya check-in di Kamar 307 Hotel Aruna. Semuanya terakhir terlihat pada malam yang sama dengan check-in, sekitar pukul 03.13. Di margin, tulisan tanganmu sendiri: "Kunci 307 selalu ditemukan kembali di papan resepsionis keesokan paginya."',
+      'Tujuh laporan orang hilang dalam dua puluh dua tahun, tersebar di tiga kantor polisi yang berbeda. Semuanya check-in di Kamar 307 Hotel Aruna. Semuanya terakhir terlihat pada malam yang sama dengan check-in, sekitar pukul 03.13. Di margin, tulisan tanganmu sendiri: "Kunci 307 selalu ditemukan kembali di papan resepsionis keesokan paginya."',
     mysteries: ['tamu'],
     entry: 'Tujuh tamu check-in di Kamar 307 lalu hilang, semuanya sekitar pukul 03.13. Adikku menginap di kamar yang sama.',
     unstableReason: 'Ini tulisan resmi, tetapi baru satu sumber. Belum ada yang menguatkannya.',

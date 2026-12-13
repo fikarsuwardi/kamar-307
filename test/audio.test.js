@@ -31,7 +31,7 @@ test('peristiwa dari brief ada semua dan "Nara masuk Kamar 307" memutar kunci be
   assert.equal(masuk.steps[0].cue, 'kunci_berputar');
   assert.equal(masuk.steps[0].at, 0);
   assert.equal(resolveAudioEvent('tidak_ada'), null);
-  const bisik = resolveAudioEvent('nara_putar_rekaman').steps[0];
+  const bisik = resolveAudioEvent('nara_putar_rekaman').steps.find((s) => s.cue === 'bisik_maya');
   assert.deepEqual(bisik.phrases, ['Jangan percaya resepsionis.']);
   assert.equal(AUDIO_EVENTS.nara_hampir_keluar.steps[0].total, true, 'keheningan penuh sebelum keluar');
 });
@@ -79,7 +79,7 @@ test('peristiwa audio di konten cerita merujuk id yang ada, dan ruangan punya ca
   for (const [id, ev] of Object.entries(AUDIO_EVENTS)) {
     assert.ok(ev.steps.length >= 1, id);
     for (const s of ev.steps) {
-      assert.ok(s.cue || s.silence, `${id}: langkah punya cue atau silence`);
+      assert.ok(s.cue || s.silence || s.stop !== undefined, `${id}: langkah punya cue, silence, atau stop`);
       if (s.cue) assert.ok(s.caption || s.phrases, `${id}: suara cerita punya teks suara`);
     }
   }
@@ -159,6 +159,7 @@ function fakeEngine({ ready = true } = {}) {
       return { durationMs: 1000, played: ready };
     },
     silence: (ms, o) => calls.push({ name: 'silence', ms, o }),
+    stopSfx: (fade) => calls.push({ name: 'stopSfx', fade }),
     suspend: () => calls.push({ name: 'suspend' }),
     resume: () => calls.push({ name: 'resume' }),
     dispose: () => calls.push({ name: 'dispose' }),
@@ -321,4 +322,50 @@ test('direktur terhubung ke game sungguhan: masuk Kamar 307 membunyikan kunci, m
   const cues = engine.of('play').map((p) => p.cue);
   assert.ok(cues.indexOf('ketukan_dinding') > 0 && cues.indexOf('suara_perempuan_membaca') > cues.indexOf('ketukan_dinding'));
   assert.equal(bus.errors.length, 0);
+});
+
+// ---------- Bab 2: rekaman ----------
+
+test('suara di dalam satu peristiwa tidak saling tumpang tindih, kecuali yang ditandai overlap', () => {
+  for (const [id, ev] of Object.entries(AUDIO_EVENTS)) {
+    const voiced = ev.steps
+      .filter((s) => s.cue && isSpeechCue(s.cue) && s.phrases)
+      .map((s) => ({ at: s.at ?? 0, end: (s.at ?? 0) + speechPlan(s.cue, s.phrases).total * 1000, overlap: s.overlap === true }))
+      .sort((a, b) => a.at - b.at);
+    for (let i = 1; i < voiced.length; i++) {
+      if (voiced[i].overlap) continue;
+      assert.ok(voiced[i].at >= voiced[i - 1].end, `${id}: ucapan ke-${i + 1} mulai ${voiced[i].at} ms sebelum ucapan sebelumnya selesai (${Math.round(voiced[i - 1].end)} ms)`);
+    }
+  }
+  // Pergantian suara Maya ke suara Nara disengaja: rapat tetapi tidak tumpang tindih.
+  const ganti = AUDIO_EVENTS.rekaman_suara_berubah.steps;
+  assert.deepEqual(ganti.map((s) => s.cue), ['suara_maya_rekaman', 'suara_nara_rekaman']);
+  const mayaEnd = speechPlan(ganti[0].cue, ganti[0].phrases).total * 1000;
+  assert.ok(ganti[1].at >= mayaEnd && ganti[1].at - mayaEnd < 200, `jeda ${ganti[1].at - mayaEnd} ms`);
+});
+
+test('langkah stop memotong suara efek lewat mesin, dan melewati urutan membatalkan sisa suara', () => {
+  const d = makeDirector();
+  d.bus.emit('audio:event', { id: 'pita_dihentikan' });
+  assert.deepEqual(d.engine.of('stopSfx'), [{ name: 'stopSfx', fade: 0.2 }]);
+  assert.equal(d.engine.of('play').length, 0, 'klik STOP baru berbunyi 120 ms kemudian');
+  d.timers.advance(130);
+  assert.deepEqual(d.engine.of('play').map((p) => p.cue), ['pita_stop']);
+  assert.equal(d.ofType('audio:caption').length, 1);
+
+  d.bus.emit('audio:event', { id: 'rekaman_percakapan' });
+  d.timers.advance(4000);
+  assert.deepEqual(d.engine.of('play').map((p) => p.cue).slice(-2), ['suara_arya_rekaman', 'suara_maya_rekaman']);
+  const before = d.engine.of('play').length;
+  d.bus.emit('sequence:skipped', { id: 'putar_rekaman' });
+  assert.equal(d.engine.of('stopSfx').at(-1).fade, 0.4);
+  d.timers.advance(30000);
+  assert.equal(d.engine.of('play').length, before, 'sisa percakapan dibatalkan');
+  assert.equal(d.timers.pending(), 0);
+
+  d.bus.emit('audio:event', { id: 'hening_rekaman_berubah' });
+  assert.equal(d.director.isSilent(), true);
+  d.bus.emit('sequence:skipped', { id: 'putar_rekaman' });
+  assert.equal(d.director.isSilent(), false, 'melewati urutan menutup keheningan');
+  assert.equal(d.ofType('audio:silence').at(-1).phase, 'end');
 });

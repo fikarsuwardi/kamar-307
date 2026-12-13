@@ -5,6 +5,7 @@
  *   - peta peristiwa -> langkah suara berwaktu (audio/events.js), diputar lewat engine.play
  *   - teks suara (caption) untuk tiap suara cerita, dengan waktu mengikuti irama ucapan
  *   - keheningan mendadak (engine.silence + peristiwa 'audio:silence' agar tampilan ikut hening)
+ *   - langkah `stop` (engine.stopSfx) dan pembatalan semua suara bila urutan cerita dilewati ('sequence:skipped')
  *   - ambience per bab dan campuran per ruangan
  *   - suara acak berbeda-beda (audio/scheduler.js), tidak diputar saat urutan cerita atau keheningan
  *   - volume dari Pengaturan
@@ -76,6 +77,10 @@ export function createAudioDirector({ bus, engine, settings, rng, timers }) {
       doSilence(step.silence, step.total);
       return;
     }
+    if (step.stop !== undefined) {
+      engine.stopSfx(step.stop);
+      return;
+    }
     const { cue, dir, dist, gain, pitch, phrases, speaker, caption: text, at, ...params } = step;
     const res = engine.play(cue, { dir, dist, gain, pitch, phrases, ...params });
     bus.emit('audio:played', { cue, dir, dist, gain, source: 'cerita', played: res.played });
@@ -138,11 +143,22 @@ export function createAudioDirector({ bus, engine, settings, rng, timers }) {
     scheduleRandom();
   }
 
+  // Pemain melewati urutan cerita: suara yang belum jalan dibatalkan dan yang sedang jalan dipotong.
+  function handleSkipped() {
+    cancelPending();
+    engine.stopSfx(0.4);
+    if (silentCount > 0) {
+      silentCount = 0;
+      bus.emit('audio:silence', { phase: 'end', ms: 0, total: false });
+    }
+  }
+
   function stopAll() {
     active = false;
     busy = false;
     cancelPending();
     stopRandom();
+    engine.stopSfx(0.3);
     engine.stopAmbience(1.0);
     if (silentCount > 0) {
       silentCount = 0;
@@ -161,6 +177,7 @@ export function createAudioDirector({ bus, engine, settings, rng, timers }) {
     }),
   );
   offs.push(bus.on('busy', ({ busy: b }) => (busy = Boolean(b))));
+  offs.push(bus.on('sequence:skipped', handleSkipped));
   offs.push(bus.on('game:stop', stopAll));
   offs.push(bus.on('settings:changed', (s) => engine.setVolumes(s.volume)));
   if (settings) engine.setVolumes(settings.get().volume);

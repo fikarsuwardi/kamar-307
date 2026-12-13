@@ -185,6 +185,10 @@ const VOICES = {
   suara_maya: { text: ['Sekarang kamu tahu.'], voice: { whisper: false, f0: 205, scale: 1.12, gain: 0.5, vibrato: 4.2, rate: 0.8, drift: 0.88 } },
   suara_anak: { text: ['Kamu yang membuka pintu.'], voice: { whisper: false, f0: 340, scale: 1.28, gain: 0.5, vibrato: 5.5, rate: 0.85, drift: 0.9 } },
   suara_perempuan_membaca: { text: ['Nama.'], voice: { whisper: false, f0: 178, scale: 1.1, gain: 0.45, vibrato: 3.5, rate: 1, drift: 0.97 } },
+  // Tiga suara di dalam rekaman kaset (Bab 2). `tape` = disaring sempit seperti suara dari pita tua.
+  suara_arya_rekaman: { text: ['Maya.'], voice: { whisper: false, f0: 108, scale: 0.88, gain: 0.5, vibrato: 3.2, rate: 0.9, drift: 0.94, tape: true } },
+  suara_maya_rekaman: { text: ['Ayah.'], voice: { whisper: false, f0: 208, scale: 1.12, gain: 0.5, vibrato: 4.2, rate: 0.92, drift: 0.92, tape: true } },
+  suara_nara_rekaman: { text: ['Aku.'], voice: { whisper: false, f0: 168, scale: 1.02, gain: 0.5, vibrato: 3.8, rate: 0.9, drift: 0.93, tape: true } },
 };
 
 export function isSpeechCue(cue) {
@@ -199,11 +203,25 @@ export function speechPlan(cue, phrases) {
   return planSpeech(list, { rate: v.voice.rate ?? 1 });
 }
 
+// Saringan pita tua: pita sempit (260 sampai 3300 Hz), membuang bass dan desis atas.
+function tapeFilter(ctx, out) {
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 260;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 3300;
+  hp.connect(lp);
+  lp.connect(out);
+  return hp;
+}
+
 function speechRecipe(cue) {
   const { voice } = VOICES[cue];
   return (ctx, out, t, o = {}) => {
     const plan = speechPlan(cue, o.phrases);
-    return speak(ctx, out, t, plan, { ...voice, f0: (voice.f0 || 190) * (o.pitch ?? 1), gain: voice.gain ?? 0.5 });
+    const dest = voice.tape ? tapeFilter(ctx, out) : out;
+    return speak(ctx, dest, t, plan, { ...voice, f0: (voice.f0 || 190) * (o.pitch ?? 1), gain: voice.gain ?? 0.5 });
   };
 }
 
@@ -281,6 +299,9 @@ export const RECIPES = {
   suara_maya: speechRecipe('suara_maya'),
   suara_anak: speechRecipe('suara_anak'),
   suara_perempuan_membaca: speechRecipe('suara_perempuan_membaca'),
+  suara_arya_rekaman: speechRecipe('suara_arya_rekaman'),
+  suara_maya_rekaman: speechRecipe('suara_maya_rekaman'),
+  suara_nara_rekaman: speechRecipe('suara_nara_rekaman'),
 
   napas_berat(ctx, out, t, o = {}) {
     const p = o.pitch ?? 1;
@@ -440,6 +461,67 @@ export const RECIPES = {
     lfo.stop(t + dur + 0.2);
     burst(ctx, out, t, { dur, type: 'highpass', freq: 4000, gain: 0.05, attack: 0.2 });
     return { dur: dur + 0.3 };
+  },
+
+  // Tombol PLAY pemutar kaset ditekan: klik logam, motor naik, lalu desis pita sepanjang `bed` detik
+  // (bawaan 8 detik; cerita memakai bed lebih panjang agar desisnya menyambung sampai keputusan pemain).
+  pita_putar(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    const bed = o.bed ?? 8;
+    thump(ctx, out, t, { f: 120 * p, dur: 0.12, gain: 0.45 });
+    burst(ctx, out, t, { dur: 0.05, type: 'bandpass', freq: 2200, q: 3, gain: 0.25 });
+    tone(ctx, out, t + 0.1, { type: 'sawtooth', f: 70 * p, fEnd: 130 * p, dur: 0.45, gain: 0.04, attack: 0.1 });
+
+    const start = t + 0.2;
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = noiseBuffer(ctx, 'white', 2);
+    hiss.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 5200;
+    bp.Q.value = 0.6;
+    const g = ctx.createGain();
+    env(g, start, { attack: 0.5, peak: 0.05, hold: Math.max(0.1, bed - 0.9), decay: 0.4 });
+    const wow = ctx.createOscillator();
+    wow.frequency.value = 0.9;
+    const wg = ctx.createGain();
+    wg.gain.value = 0.012;
+    wow.connect(wg);
+    wg.connect(g.gain);
+    hiss.connect(bp);
+    bp.connect(g);
+    g.connect(out);
+    const end = start + bed + 0.1;
+    hiss.start(start);
+    hiss.stop(end);
+    wow.start(start);
+    wow.stop(end);
+
+    const motor = ctx.createOscillator();
+    motor.type = 'sine';
+    motor.frequency.value = 58 * p;
+    const mg = ctx.createGain();
+    env(mg, start, { attack: 0.5, peak: 0.03, hold: Math.max(0.1, bed - 0.9), decay: 0.4 });
+    motor.connect(mg);
+    mg.connect(out);
+    motor.start(start);
+    motor.stop(end);
+    return { dur: bed + 0.8 };
+  },
+
+  // Tombol STOP (klik berat dan roda melambat), atau (potong: true) pita terputus: satu klik tajam.
+  pita_stop(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    if (o.potong) {
+      burst(ctx, out, t, { dur: 0.03, type: 'bandpass', freq: 3200, q: 4, gain: 0.34 });
+      burst(ctx, out, t + 0.01, { dur: 0.05, type: 'highpass', freq: 5200, gain: 0.12 });
+      return { dur: 0.6 };
+    }
+    thump(ctx, out, t, { f: 110 * p, dur: 0.2, gain: 0.55 });
+    burst(ctx, out, t, { dur: 0.05, type: 'bandpass', freq: 1400, q: 2, gain: 0.3 });
+    tone(ctx, out, t + 0.05, { type: 'sawtooth', f: 140 * p, fEnd: 38 * p, dur: 0.5, gain: 0.05, attack: 0.01 });
+    burst(ctx, out, t + 0.1, { dur: 0.3, type: 'lowpass', freq: 600, gain: 0.08, attack: 0.05 });
+    return { dur: 1.1 };
   },
 
   nada_putus(ctx, out, t) {

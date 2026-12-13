@@ -1,7 +1,6 @@
 /*
- * Kerangka enam bab. Hanya Bab 1 yang bisa dimainkan di tahap fondasi (playable: true);
- * Bab 2 sampai 6 hanya kerangka data supaya sistem lain (audio, catatan kasus, progres) sudah tahu
- * bentuk akhirnya.
+ * Kerangka enam bab. Bab 1 dan Bab 2 bisa dimainkan (playable: true); Bab 3 sampai 6 hanya kerangka data
+ * supaya sistem lain (audio, catatan kasus, progres) sudah tahu bentuk akhirnya.
  *
  * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
  * satu perubahan nyata pada hotel atau hubungan karakter, dan mengarah ke salah satu empat misteri.
@@ -9,8 +8,15 @@
  * Judul bab ditulis dengan titik dua: "Bab 1: Check-in".
  * mystery: id misteri yang dituju (data/mysteries.js), yang pertama adalah fokus utama bab.
  * audio: lihat audio/ambience.js (CHAPTER_AUDIO) untuk ambience, suara acak, dan keheningan bab itu.
+ *
+ * Bab yang bisa dimainkan juga punya:
+ *   objectives, completeWhen   tujuan berurutan dan syarat selesai
+ *   endText                    kalimat penutup di kartu "Akhir potongan Bab N"
+ *   enter                      efek yang dijalankan Game.beginNextChapter() untuk memulai bab itu dari akhir bab
+ *                              sebelumnya (Bab 1 dimulai dari permainan baru, jadi tidak punya `enter`)
  */
 import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
+import { bab2Objectives, bab2CompleteWhen } from './bab2/objectives.js';
 
 export const chapters = [
   {
@@ -27,12 +33,13 @@ export const chapters = [
     hotelChange: 'Setelah malam pertama, Dimas tidak ada di mejanya, jam lobi berhenti pukul 03.13, dan kunci 307 menggantung lagi di papan.',
     objectives: bab1Objectives,
     completeWhen: bab1CompleteWhen,
+    endText: 'Kamu sudah mendengar daftar nama itu, dan namamu ada di dalamnya.',
   },
   {
     n: 2,
     title: 'Tiga Belas Menit',
     label: 'Bab 2: Tiga Belas Menit',
-    playable: false,
+    playable: true,
     mystery: ['tamu', 'bima', 'maya'],
     summary:
       'Nara menemukan buku tamu dan tujuh nama yang hilang. Nama kedelapan adalah Bima. Ia memutar rekaman pertama: percakapan Maya dan Pak Arya, lalu suara Maya tiba-tiba berubah menjadi suara Nara.',
@@ -40,6 +47,10 @@ export const chapters = [
     audioEvent: 'nara_putar_rekaman',
     decision: 'Memutar rekaman sampai habis, atau menghentikannya saat suara berubah. Menghentikan menjaga ketenangan Nara tetapi memotong bukti.',
     hotelChange: 'Lorong lantai 3 terasa lebih panjang dari seharusnya dan Dimas mulai menghindari Nara.',
+    objectives: bab2Objectives,
+    completeWhen: bab2CompleteWhen,
+    endText: 'Delapan nama di buku tamu, satu rekaman, dan satu suara yang menyelesaikan kalimat Maya. Suara itu terdengar seperti suaramu.',
+    enter: [{ chapter: 2 }, { time: '03.14' }, { goto: 'lobi' }],
   },
   {
     n: 3,

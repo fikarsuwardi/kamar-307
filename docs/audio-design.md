@@ -144,6 +144,23 @@ Semua suara Bab 4 disintesis. Satu resep baru (`suara_ratna_rekaman`), sisanya m
 
 Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita, satu keheningan mendadak, satu suara tak dijelaskan. Tidak ada kejutan keras. Setiap suara penting punya teks suara (diuji `test/audio.test.js`, `test/bab4.flow.test.js`, dan `tools/smoke.mjs` yang memeriksa bahwa pita jalur 1 benar-benar dimainkan: desis, suara perempuan muda, klik pemotong, dan nada putus).
 
+## Bab 5: malam ketujuh
+
+Tidak ada resep baru (tetap 28, `synth.length === 28` dikunci smoke). Empat peristiwa baru hanya menyusun resep lama dengan arah dan jarak berbeda. Penempatan dan teks suara ada di `audio/events.js`, urutan adegan di `story/bab5/sequences.js` dan `story/bab5/rooms.js`.
+
+| Momen | Id | Isi |
+|---|---|---|
+| Ambience | profil `ruang_bawah` | Dengung rendah, pipa, tetesan air. Lima ruangan baru punya campuran sendiri di `ROOM_MIX`: `pintu_bawah` (hujan 0,1, jam mati, dengung 1,5), `lorong_bawah` (hujan mati, jam mati, dengung 1,8), `pintu_sel` (hujan mati, jam mati, dengung 1,7), `sel_bima` (hujan mati, jam 0,1, dengung 1,4), `arsip_bawah` (hujan mati, jam 0,3, dengung 1,6) |
+| Suara acak khas | `tetes_air` | Diundi penjadwal suara acak (arah kiri, kanan, belakang; jeda 5 sampai 12 detik) |
+| Pembuka bab | `lift_berhenti_lantai_minus`, `pintu_depan_dikunci` | Di lobi pukul 05.52: lift berhenti dan pintunya terbuka (suara yang tidak dijelaskan, lift sudah mati sejak Bab 4), 5,6 detik kemudian kunci berputar dua kali di sisi luar pintu depan (`pintu_depan_dikunci`: 0 ms dan 1300 ms). Urutan `bab5_pembuka`: 0 ms lift, 3800 ms lampu lobi padam, 5600 ms kunci, 8800 ms bab mulai |
+| Keheningan 3 detik | `hening_sebelum_pintu_bawah` | Ambience mati tepat sebelum pintu besi bergerak. Urutan `turun_ke_bawah`: 0 ms hening, 3400 ms pindah ke lorong bawah |
+| Peristiwa cerita (dari brief, dikunci tes) | `nara_dekati_bawah_tanah` | Napas berat tepat di belakang pemain, 5000 ms sesudah turun (`napas_berat`, arah `belakang`, jarak `dekat`). Tidak ada siapa pun di belakang Nara |
+| Teka-teki pelat sel | `pelat_sel_salah`, `sel_dibuka` | Pelat salah: bunyi buntu bernada rendah (`pita_stop` pitch 0,8). Pelat benar: palang besi di dalam pintu bergeser pelan (`kunci_berputar` pitch 0,75) |
+| Peristiwa cerita (dari brief, dikunci tes) | `nara_temukan_bima` | Telepon berdering satu kali dari ruangan sebelah, di 3200 ms urutan `sel_terbuka_seq` (pintu sel terbuka di 0 ms, Nara masuk sel di 1800 ms), lalu 400 ms di dalam peristiwa (`telepon_sekali`, arah `sebelah`). Tidak dijelaskan siapa yang menelepon dan telepon mana (di arsip bawah ada telepon dinding bertanda 3, hanya petunjuk, bukan jawaban) |
+| Jalur `cari_rekaman` | `bima_dibawa_pergi` | Empat langkah pelan menjauh lewat dinding, 3,2 detik kemudian satu kunci berputar jauh di atas. Tidak ada yang melihat siapa |
+
+Aturan bab terpenuhi: satu ambience, satu suara acak, satu peristiwa cerita (dua dari brief), satu keheningan mendadak, satu suara tak dijelaskan. Tidak ada kejutan keras: napas berat terdengar pelan dan tidak diikuti apa pun yang terlihat. Rekaman terakhir ("Kamu yang membuka pintu itu") dan suara anak **tidak** diputar di Bab 5 (dijaga tes), dan kaset M.W. 5 salinan rusak yang bisa ditemukan di jalur `cari_rekaman` tidak punya peristiwa pemutaran.
+
 ## Peta per bab
 
 Setiap bab wajib punya: satu ambience utama, satu suara acak khas, satu peristiwa audio terikat cerita, satu keheningan mendadak, dan satu suara yang tidak dijelaskan. Data ada di `audio/ambience.js` (`CHAPTER_AUDIO`), dan `test/audio.test.js` memastikan keenam bab memenuhi kontrak ini.

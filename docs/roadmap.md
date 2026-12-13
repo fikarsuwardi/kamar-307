@@ -4,7 +4,7 @@ Rencana bertahap. Tiap fase punya tujuan, isi, dan kriteria selesai yang bisa di
 
 ## Status saat ini (13 Des 2026)
 
-**Fase 0 (fondasi), Fase 2 (Bab 2), Fase 3 (Bab 3), dan Fase 4 (Bab 4) selesai. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.4.0.
+**Fase 0 (fondasi), Fase 2 (Bab 2), Fase 3 (Bab 3), Fase 4 (Bab 4), dan Fase 5 (Bab 5) selesai. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.5.0.
 
 Yang sudah ada:
 
@@ -16,12 +16,13 @@ Yang sudah ada:
 - Kerangka enam bab. Bab 1 dimainkan penuh (tiga ruangan, lima bukti, satu keputusan, adegan malam pertama, akhir potongan).
 - Bab 2, Tiga Belas Menit, dimainkan penuh: ruang arsip (ruangan keempat), buku tamu dengan tujuh nama dan nama kedelapan Bima, rekaman pertama 30 detik di mana suara Maya berubah menjadi suara yang terdengar seperti suara Nara, satu keputusan (hentikan pita atau biarkan sampai habis), lorong yang memanjang, Dimas yang menghindar, enam bukti baru (satu jebakan transkrip palsu), dan linimasa tujuh peristiwa. Kartu "Akhir potongan Bab 1" kini mengarah ke "Lanjut ke Bab 2", dan kartu akhir Bab 2 kini mengarah ke "Lanjut ke Bab 3".
 - Bab 3, Dinding yang Berbicara, dimainkan penuh: pelat tujuh nama dengan teka-teki urutan paku (petunjuk bertingkat, bisa dengan sentuh dan keyboard), dinding Kamar 307 terbuka permanen, ruang rekam (ruangan kelima dan keenam: pelat di dinding dan ruang rekam), Twist 1 terungkap (ruang bukti buatan Maya, bukan kutukan), kaset yang sengaja dihapus ("Jangan biarkan Nara tahu."), suara mesin ketik dari dalam dinding, Bu Ratna, satu keputusan (menyerahkan atau menyimpan dan menyalin sendiri), delapan bukti baru (satu jebakan berita acara), kaset master yang membersihkan kontaminasi "Suara yang Berganti", peristiwa linimasa kedelapan. Kartu akhir Bab 2 kini mengarah ke "Lanjut ke Bab 3", dan kartu akhir Bab 3 ke "Lanjut ke Bab 4".
-- Bab 4, Tamu yang Tidak Pernah Keluar, dimainkan penuh: lift berhenti total dan tangga utama gelap (jalan lewat tangga servis), Pak Hadi, wawancara Dimas dan Bu Ratna dengan dua versi malam kematian Maya (rute terbalik menurut keputusan Bab 1), surat ancaman Dimas, panggilan Bu Ratna ke polisi yang diputus (cetakan log PABX dan pita jalur 1), gembok sandi ruang utilitas (teka-teki dengan petunjuk bertingkat, sentuh dan keyboard), empat ruangan baru (tangga servis, kantor Bu Ratna, gembok sandi, ruang utilitas), delapan bukti baru dalam lima jenis (satu jebakan laporan polisi 2004), satu keputusan (percaya Bu Ratna atau Dimas, sekaligus siapa yang diberi tahu soal rekaman), dan tiga peristiwa linimasa baru (sebelas total). Bab 4 berakhir di kartu "Akhir potongan Bab 4" (Bab 5 belum bisa dimainkan).
-- Simpanan versi 1 dari sebelum Bab 2, sebelum Bab 3, dan sebelum Bab 4 (tengah Bab 1, Bab 1 selesai, tengah Bab 2, akhir Bab 2 jalur hentikan dan biarkan, tengah Bab 3, akhir Bab 3 empat kombinasi) tetap bisa dimuat dan diteruskan tanpa migrasi (`SAVE_VERSION` tetap 1, keadaan teka-teki disimpan di flag). Diuji dengan sepuluh simpanan nyata di `test/fixtures/`.
+- Bab 4, Tamu yang Tidak Pernah Keluar, dimainkan penuh: lift berhenti total dan tangga utama gelap (jalan lewat tangga servis), Pak Hadi, wawancara Dimas dan Bu Ratna dengan dua versi malam kematian Maya (rute terbalik menurut keputusan Bab 1), surat ancaman Dimas, panggilan Bu Ratna ke polisi yang diputus (cetakan log PABX dan pita jalur 1), gembok sandi ruang utilitas (teka-teki dengan petunjuk bertingkat, sentuh dan keyboard), empat ruangan baru (tangga servis, kantor Bu Ratna, gembok sandi, ruang utilitas), delapan bukti baru dalam lima jenis (satu jebakan laporan polisi 2004), satu keputusan (percaya Bu Ratna atau Dimas, sekaligus siapa yang diberi tahu soal rekaman), dan tiga peristiwa linimasa baru (sebelas total). Kartu akhir Bab 4 kini mengarah ke "Lanjut ke Bab 5".
+- Bab 5, Malam Ketujuh, dimainkan penuh: lobi gelap dan pintu depan terkunci dari luar, pintu besi di dasar tangga servis dengan dua gembok (kunci cadangan Bima dan kunci dari orang yang dipercaya di Bab 4, jalur Bu Ratna lewat dialog dan jalur Dimas lewat tiga percobaan), keheningan tiga detik dan napas berat di belakang, lorong bawah dengan enam ceruk dan papan daftar SELESAI, teka-teki pelat sel (tujuh pelat nama, petunjuk bertingkat, sentuh dan keyboard, aman disimpan di tengah), sel Bima dan telepon yang berdering satu kali, Bima hidup yang menolak menjelaskan mengapa ia di hotel ("Aku datang karena kamu yang memintaku.", pesan yang bukan dari Nara, Twist 2), arsip bawah opsional (buku besar Pak Arya, catatan perawat, foto Ratna 2003, telepon dinding bertanda 3), satu keputusan (`bawa_naik` atau `cari_rekaman`), delapan bukti baru (satu jebakan pesan palsu), tiga atau empat peristiwa linimasa baru (empat belas wajib, lima belas bila buku besar dibaca), lima ruangan baru, dan empat peristiwa audio baru yang hanya memakai resep lama (tetap 28 resep). Bab 5 berakhir di kartu "Akhir potongan Bab 5" (Bab 6 belum bisa dimainkan).
+- Simpanan versi 1 dari sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, dan sebelum Bab 5 (tengah Bab 1, Bab 1 selesai, tengah Bab 2, akhir Bab 2 jalur hentikan dan biarkan, tengah Bab 3, akhir Bab 3 empat kombinasi, tengah Bab 4, akhir Bab 4 lima kombinasi) tetap bisa dimuat dan diteruskan tanpa migrasi (`SAVE_VERSION` tetap 1, keadaan teka-teki disimpan di flag). Diuji dengan lima belas simpanan nyata di `test/fixtures/`.
 - Simpan dan muat (`k307:` di localStorage, berversi), Pengaturan (volume, teks suara, kurangi gerakan, dan lainnya).
-- Uji: `node --test` (173 tes) dan `node tools/smoke.mjs` (269 pemeriksaan di Chrome headless sampai akhir Bab 4 dengan klik dan tombol nyata, mode `--dari bab4` 122 pemeriksaan untuk rute sabar dan percaya Bu Ratna, 123 untuk rute ancam dan percaya Dimas, termasuk linimasa, rekaman 30 detik dan pita jalur 1 real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel untuk semua ruangan).
+- Uji: `node --test` (229 tes) dan `node tools/smoke.mjs` (366 pemeriksaan di Chrome headless sampai akhir Bab 5 dengan klik dan tombol nyata, sekitar 40 menit; mode `--dari bab5` 153 pemeriksaan untuk jalur Bu Ratna dan `bawa_naik`, 154 untuk jalur Dimas, ancam, dan `cari_rekaman`, termasuk simpan lalu muat ulang di tengah teka-teki pelat, linimasa, rekaman 30 detik dan pita jalur 1 real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel untuk semua ruangan).
 
-Yang belum: Bab 5 dan 6, UI tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2 dan suara pita jalur 1 Bab 4 yang baru), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
+Yang belum: Bab 6 (Check-out dan empat ending), UI tuduhan, standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2, suara pita jalur 1 Bab 4, dan napas berat serta telepon sekali di Bab 5), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
 
 ## Fase 0: Fondasi (SELESAI)
 
@@ -96,16 +97,31 @@ Yang sengaja tidak dijawab (menunggu Fikar): keputusan 1, 2, 3, 8, 12, 13. Keput
 
 Yang disiapkan untuk Bab 5 dan 6: flag `keputusan_percaya`, `ratna_beri_akses`, `dimas_beri_kunci`, `tahu_pintu_bawah`, `hadi_ditanya_kunci`, kunci cadangan Bima (pintunya belum diketahui Nara, pintu bawah tanah berantai adalah calon utama), gerendel tangga servis yang dikenali tangan Nara (benih Bab 6), tulisan tangan Bu Ratna (bukti pertama dari lima). Kaset M.W. 5 tetap tidak diputar, pesan terakhir Bima tidak disentuh.
 
-## Fase 5: Bab 5, Malam Ketujuh
+## Fase 5: Bab 5, Malam Ketujuh (SELESAI, 13 Des 2026)
 
-- Ruang bawah tanah, Bima hidup, Pak Hadi.
-- Twist 2: pesan palsu.
-- **Antarmuka tuduhan** (data dan API sudah ada).
-- Keputusan: membawa Bima naik sekarang atau mencari rekaman terakhir dulu.
+Tujuan: ruang bawah tanah, Bima hidup, dan Twist 2 (pesan "dari Nara" yang bukan dari Nara).
+
+- Pembuka di lobi pukul 05.52: lift berhenti di lantai yang tidak ada, lampu padam, pintu depan dikunci dari luar. Satu-satunya jalan adalah pintu besi di dasar tangga servis.
+- Dua gembok: kunci cadangan Bima (Bab 4) dan kunci dari orang yang dipercaya di Bab 4 (jalur Bu Ratna: dialog, ia ikut dan menunggu di lorong; jalur Dimas: salinan kunci kakeknya, kaku, tiga percobaan, tanpa pengawasan, empat belas menit lebih lambat). Dua jalur sama-sama sampai ke Bab 5 yang sama.
+- Turun: keheningan tiga detik, napas berat di belakang (`nara_dekati_bawah_tanah`), lorong bawah dengan enam ceruk barang enam tamu, papan nama SELESAI, pintu arsip, dan pintu sel ketujuh.
+- Teka-teki pelat sel: tujuh pelat nama kuningan, jawabannya Gunawan (satu-satunya nama tanpa cap SELESAI di papan), tiga petunjuk bertingkat, sentuh dan keyboard, keadaan di flag sehingga simpan dan muat di tengah aman.
+- Bima di sel, telepon berdering sekali (`nara_temukan_bima`). Ia menolak menjelaskan mengapa ia ada di hotel, lalu berkata "Aku datang karena kamu yang memintaku." dan menunjukkan pesan dari nomor lama Nara. Nara tidak pernah mengirimnya: riwayat ponselnya membuktikan itu (hanya "bukan dari Nara", pengirim tidak dijawab).
+- Keputusan: `bawa_naik` (Bima ke lobi sekarang, kunci laci kelima tetap di lehernya) atau `cari_rekaman` (Nara menerima kunci laci, mengambil kaset M.W. 5 salinan rusak dari arsip bawah, dan menemukan sel kosong: Bima dibawa pergi lewat poros di balik sel, nasibnya tidak dipastikan).
+- Arsip bawah (opsional): buku besar Pak Arya (Wiryo kurir kecil, twist opsional 2 dibuka; pemakaman "Ratna" dan gaji "Ratna", benang twist opsional 3 tidak dibuka), catatan perawat, foto Ratna 2003, telepon dinding bertanda 3 (petunjuk pengirim pesan, bukan jawaban).
+- Delapan bukti baru (satu jebakan pesan palsu, satu Terkontaminasi permanen, beberapa Terverifikasi lewat dua sumber), tulisan tangan Bu Ratna dari Bab 4 naik ke Terverifikasi lewat buku besar. Linimasa menjadi empat belas peristiwa wajib dan satu opsional (lima belas).
+- Lima ruangan baru (pintu bawah, lorong bawah, pintu sel, sel Bima, arsip bawah), lobi gelap dengan pintu depan berantai, Kamar 307 dingin, Dimas dan Pak Hadi dengan dialog Bab 5, Bu Ratna di lorong atau di kantornya. Empat peristiwa audio baru tanpa resep baru (tetap 28), lima campuran ruangan baru.
+- Antarmuka tuduhan **belum**: data dan API sudah ada, tetapi tidak dibuka di Bab 5 (keputusan 1, 8, dan 13 sengaja tetap terbuka, jadi belum ada yang layak dituduhkan). Pindah ke Fase 6.
+
+Kriteria selesai (terpenuhi): aturan bab terpenuhi (penemuan besar: ruang bawah tanah dan Bima hidup, pesan yang bukan dari Nara; event audio: napas berat dan telepon berdering sekali; keputusan: bawa naik atau cari rekaman; perubahan hotel: lobi gelap, pintu depan terkunci dari luar, Kamar 307 kosong), uji alur penuh Bab 5 untuk kedua jalur kunci dan kedua keputusan lulus (`test/bab5.flow.test.js`), simpanan nyata dari sebelum Bab 5 (lima simpanan akhir Bab 4 dan tengah Bab 4) tetap bisa dilanjutkan (`test/bab5.compat.test.js`), dan smoke test memainkan Bab 5 sampai akhir (kartu "Akhir potongan Bab 5").
+
+Yang sengaja tidak dijawab (menunggu Fikar): keputusan 1, 2, 3, 8, 13 (12 dijawab sebagai usulan). Keputusan baru dari bab ini ada di `docs/story-bible.md` bagian 11 (nomor 34 sampai 43, semuanya usulan).
+
+Yang disiapkan untuk Bab 6 (detail dan tabel jalur di `docs/story-bible.md`, bagian "Bab 5 yang bisa dimainkan"): `keputusan_bima`, `bima_naik`, `bima_hilang`, `punya_kunci_laci`, `m5_diambil`, `ratna_ikut`, `tahu_kusnadi_kurir`, `ev_buku_besar`, `ev_bekas_luka`, `ev_kaset_m5_rusak`. Rekaman terakhir ("Kamu yang membuka pintu itu"), suara anak, kaset M.W. 5, dan pesan terakhir Bima ("Jangan percaya yang mengaku menyelamatkanmu.") tidak dipakai di Bab 5. Dua benang Ratna-Maya yang masih kurang: suara (M.W. 5 melawan suara Bu Ratna) dan ucapan Pak Hadi.
 
 ## Fase 6: Bab 6, Check-out dan empat ending
 
-- Rekaman terakhir Maya, Nara kecil di luar pintu.
+- Rekaman terakhir Maya, Nara kecil di luar pintu. Pintu masuknya mengikuti jalur Bab 5: `bawa_naik` (Bima di lobi, kunci laci kelima di lehernya, kembali ke arsip bawah bersama) atau `cari_rekaman` (salinan M.W. 5 yang rusak sudah di tangan Nara, nasib Bima diputuskan di sini).
+- **Antarmuka tuduhan** (data dan API sudah ada, ditunda dari Bab 5).
 - Twist 3 dengan dua bacaan.
 - Empat pilihan akhir dan empat ending, termasuk ending rahasia.
 - Layar akhir yang merangkum bukti, kesimpulan, dan seberapa benar kesimpulan pemain dibanding kebenaran.

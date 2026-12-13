@@ -567,8 +567,10 @@ test('bukti: tiap bukti Bab 5 punya sumber sendiri, dan keempat tingkat reliabil
   assert.equal(bab5.length, 8);
   const sumber = bab5.map((e) => e.source);
   assert.equal(new Set(sumber).size, sumber.length, 'sumber tidak dibagi');
+  // Satu pengecualian disengaja: kaset M.W. 5 rusak yang sama diputar di Bab 6 (ev_rekaman_terakhir_rusak), jadi kelompok
+  // `salinan_jaringan` dibagi dengan satu bukti Bab 6. Kaset fisik dan isinya bukan dua sumber yang bebas.
   const semuaSumber = content.evidence.filter((e) => !bab5.some((b) => b.id === e.id)).map((e) => e.source);
-  for (const s of sumber) assert.equal(semuaSumber.includes(s), false, `${s} tidak dibagi dengan bukti bab lain`);
+  for (const s of sumber) assert.equal(semuaSumber.includes(s), s === 'salinan_jaringan', `${s} tidak dibagi dengan bukti bab lain`);
   const palsu = bab5.filter((e) => e.nature === 'fake');
   assert.equal(palsu.length, 1, 'satu jebakan');
   assert.equal(palsu[0].id, 'ev_pesan_bima');
@@ -811,9 +813,9 @@ test('Bab 5 tuntas hanya setelah keputusan, pesan Palsu, kesaksian dipegang, dan
   assert.equal(game.flag('tuntas_bab5'), true);
   const done = ctx.ofType('chapter:complete').filter((c) => c.chapter === 5);
   assert.equal(done.length, 1);
-  assert.deepEqual(done[0].next, { n: 6, label: 'Bab 6: Check-out', playable: false });
+  assert.deepEqual(done[0].next, { n: 6, label: 'Bab 6: Check-out', playable: true });
   assert.match(done[0].endText, /pintu depan terkunci dari luar/);
-  assert.equal(game.pendingChapter(), null, 'Bab 6 belum bisa dimainkan');
+  assert.deepEqual(game.pendingChapter(), { n: 6, label: 'Bab 6: Check-out', title: 'Check-out' }, 'Bab 6 (Tahap A) ditawarkan');
   assert.equal(game.objective(), null);
   game.moveOnTimeline('t_surat_dimas', 1);
   game.moveOnTimeline('t_surat_dimas', -1);
@@ -968,7 +970,8 @@ test('audio Bab 5: peristiwa khas bab semuanya terpakai cerita, tiap ruangan bar
     }
   }
   for (const id of ['pintu_bawah', 'lorong_bawah', 'pintu_sel', 'sel_bima', 'arsip_bawah']) assert.ok(id in ROOM_MIX, id);
-  assert.equal(Object.keys(RECIPES).length, 28, 'tidak ada resep sintesis baru di Bab 5');
+  // Bab 6 menambah tiga resep (dua suara dan jam_tik), jadi hitungan Bab 5 dikunci sebagai bagian dari 31.
+  assert.equal(Object.keys(RECIPES).length, 31, 'tidak ada resep sintesis baru di Bab 5; tiga tambahan semuanya milik Bab 6');
 });
 
 test('semua catatan Bab 5 yang dirujuk ada, dan tidak ada catatan Bab 5 yatim', () => {

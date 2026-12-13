@@ -13,6 +13,9 @@
  * Lobi dan Kamar 307 juga dipakai Bab 5 (cabang `chapter >= 5`): lobi gelap dan pintu depan terkunci dari luar, Kamar 307
  * kosong dan dingin. Ruangan baru Bab 5 (pintu besi ke bawah, lorong bawah, pintu sel, sel Bima, arsip bawah) ada di
  * story/bab5/rooms.js.
+ * Lobi, lorong lantai 3, dan tangga servis (story/bab4/rooms.js) juga dipakai Bab 6 (cabang `chapter >= 6`): Dimas sudah
+ * pergi dan meninggalkan catatan, jam dinding berdetak lagi sesudah rekaman terakhir didengar, Bima di sofa memakai dialog
+ * baru, dan gerendel pintu servis lantai 3 bisa diperiksa. Tidak ada ruangan baru di Bab 6.
  */
 import { KEPUTUSAN_SIAP } from '../bab4/objectives.js';
 
@@ -20,8 +23,12 @@ const n = (text, kind) => (kind ? { narrate: text, kind } : { narrate: text });
 
 // Bab 2: Dimas kembali ke mejanya (dan menghindar) sampai ia pergi lagi setelah dialog.
 // Bab 4: ia sudah kembali bekerja sepanjang sisa malam, jadi selalu di meja.
+// Bab 6: Dimas sudah pergi dari hotel, meja resepsi kosong lagi.
 const DIMAS_DI_MEJA = {
-  any: [{ all: [{ flag: 'dimas_kembali' }, { not: { flag: 'dimas_pergi' } }] }, { chapter: { gte: 4 } }],
+  all: [
+    { any: [{ all: [{ flag: 'dimas_kembali' }, { not: { flag: 'dimas_pergi' } }] }, { chapter: { gte: 4 } }] },
+    { not: { chapter: { gte: 6 } } },
+  ],
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -42,6 +49,8 @@ const lobi = {
     { when: { chapter: { gte: 5 } }, state: { dark: true, frontDoor: true } },
     // Bab 5, jalur bawa_naik: Bima duduk di sofa lobi dengan jaket Dimas.
     { when: { flag: 'bima_naik' }, state: { bimaSofa: true } },
+    // Bab 6: jam dinding berdetak lagi sesudah rekaman terakhir didengar. Jarum detik berputar, jam tetap 03.14 (detik diam bila gerak dikurangi).
+    { when: { flag: 'jam_berdetak' }, state: { clock: '03.14', clockSweep: true } },
   ],
   description: [
     {
@@ -49,7 +58,7 @@ const lobi = {
       text: 'Lobi Hotel Aruna. Hujan memukul kaca jendela. Lampu meja resepsionis satu-satunya yang menyala.',
     },
     {
-      when: { all: [{ flag: 'malam1_selesai' }, { not: DIMAS_DI_MEJA }] },
+      when: { all: [{ flag: 'malam1_selesai' }, { not: DIMAS_DI_MEJA }, { not: { chapter: { gte: 6 } } }] },
       text: 'Lobi yang sama, tetapi lebih sunyi. Meja resepsionis kosong dan lampunya padam. Jam dinding berhenti.',
     },
     {
@@ -63,6 +72,14 @@ const lobi = {
     {
       when: { chapter: { gte: 5 } },
       text: 'Semua lampu padam. Hanya cahaya kelabu dari kaca yang masih sampai ke lantai. Pintu depan terkunci dari luar.',
+    },
+    {
+      when: { all: [{ chapter: { gte: 6 } }, { not: { flag: 'jam_berdetak' } }] },
+      text: 'Pagi, dan lobi benar-benar kosong. Meja resepsionis ditinggalkan, cangkirnya dingin. Jam dinding masih berhenti di 03.13.',
+    },
+    {
+      when: { all: [{ chapter: { gte: 6 } }, { flag: 'jam_berdetak' }] },
+      text: 'Pagi, dan lobi benar-benar kosong. Meja resepsionis ditinggalkan, cangkirnya dingin. Jam dinding berdetak lagi, pelan, dari 03.14.',
     },
   ],
   onEnter: [
@@ -121,6 +138,7 @@ const lobi = {
       id: 'h_resepsionis',
       labels: [
         { when: DIMAS_DI_MEJA, text: 'Dimas, resepsionis malam' },
+        { when: { chapter: { gte: 6 } }, text: 'Meja resepsionis (ditinggalkan)' },
         { when: { flag: 'malam1_selesai' }, text: 'Kursi resepsionis (kosong)' },
         { text: 'Dimas, resepsionis malam' },
       ],
@@ -129,6 +147,14 @@ const lobi = {
       w: 27,
       h: 20,
       on: [
+        // Bab 6: Dimas pergi. Yang tersisa catatannya di bawah cangkir.
+        {
+          when: { chapter: { gte: 6 } },
+          do: [
+            { note: 'note_dimas_pergi' },
+            n('Meja itu kosong sejak Dimas pergi. Cangkirnya dingin, buku register tertutup, dan catatannya masih terselip di bawah cangkir: ia pergi mencari cara membuka pintu depan dari luar, dan minta maaf soal kakeknya. Tidak ada tanda tangan.'),
+          ],
+        },
         // Bab 5: Dimas di meja yang gelap. Jalur percaya menentukan seberapa terbuka ia, dan twist opsional 2 dibuka di sini.
         { when: { chapter: { gte: 5 } }, do: [{ say: 'dimas_bab5' }] },
         // Bab 4: setelah keputusan Dimas hanya bicara seperlunya, sebelum itu wawancara lalu keputusan.
@@ -225,6 +251,10 @@ const lobi = {
       w: 11.5,
       h: 18,
       on: [
+        {
+          when: { all: [{ chapter: { gte: 6 } }, { flag: 'jam_berdetak' }] },
+          do: [n('Jam dinding itu berdetak lagi. Jarum detiknya berputar pelan, dan jarum menitnya sudah berpindah dari 03.13 ke 03.14. Seseorang atau sesuatu baru melepasnya setelah dua puluh dua tahun.', 'suara')],
+        },
         {
           when: { flag: 'malam1_selesai' },
           do: [n('Jam dinding berhenti di 03.13. Jarumnya tidak bergerak, tetapi kamu masih mendengar bunyi tik, entah dari mana.', 'suara')],
@@ -349,7 +379,11 @@ const lobi = {
       y: 66,
       w: 19,
       h: 22,
-      on: [{ do: [{ say: 'bima_lobi' }] }],
+      on: [
+        // Bab 6: Bima menjelaskan alasannya, menyerahkan pesan terakhirnya, dan mengajak turun mengambil salinan kaset.
+        { when: { chapter: { gte: 6 } }, do: [{ say: 'bima_lobi6' }] },
+        { do: [{ say: 'bima_lobi' }] },
+      ],
     },
   ],
 };
@@ -514,6 +548,17 @@ const lorong3 = {
       w: 26,
       h: 12,
       on: [
+        // Bab 6: sesudah pengakuan Pak Hadi, gerendel pintu servis diperiksa dengan mata orang yang sudah tahu.
+        {
+          when: { all: [{ chapter: { gte: 6 } }, { flag: 'hadi_mengaku' }, { not: { has: 'ev_gerendel_servis' } }] },
+          do: [
+            n('Kamu berhenti di depan pintu besi berat itu dan memeriksanya sungguh-sungguh, bukan dengan tanganmu yang tahu tanpa belajar. Tuas gerendel ada di sisi lorong, macet persis di titik yang dikenal telapak tanganmu.'),
+            n('Di sisi tangga tidak ada tuas, hanya pelat polos. Pintu ini hanya bisa dibuka tanpa kunci oleh seseorang yang berdiri di lorong. Di dasar pintunya ada goresan sepatu kecil yang sudah menghitam oleh debu.'),
+            n('Seseorang di dalam harus membukakannya untuk yang menunggu di tangga. Ia tidak cukup tinggi untuk menarik tuas itu dengan mudah.', 'pikiran'),
+            { evidence: 'ev_gerendel_servis' },
+            { goto: 'tangga_servis' },
+          ],
+        },
         // Bab 4: tangga utama gelap bersama lift, hanya pintu servis yang terbuka.
         {
           when: { all: [{ chapter: { gte: 4 } }, { not: { flag: 'gerendel_dikenal' } }] },

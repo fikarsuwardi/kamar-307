@@ -7,6 +7,7 @@
  * hilangnya tiap orang. Kemajuan disimpan di flag `pelat_langkah` (jumlah paku benar berturut-turut),
  * kesalahan di `pelat_salah`, petunjuk yang sudah diminta di `pelat_petunjuk`. Tidak ada bentuk state baru.
  */
+import { BISA_PUTAR_M5 } from '../bab6/objectives.js';
 import { PELAT, PELAT_JUMLAH } from '../../data/pelat.js';
 
 const n = (text, kind) => (kind ? { narrate: text, kind } : { narrate: text });
@@ -146,7 +147,11 @@ const ruangRekam = {
   id: 'ruang_rekam',
   title: 'Ruang Rekam',
   art: 'ruang_rekam',
-  variants: [{ when: SUDAH_PUTUS, state: { rackEmpty: true } }],
+  variants: [
+    { when: SUDAH_PUTUS, state: { rackEmpty: true } },
+    // Bab 6, jalur cari_rekaman: palka besi di lantai, tepat di atas poros tempat Bima ditahan (story/bab5/rooms.js).
+    { when: { all: [{ chapter: { gte: 6 } }, { flag: 'bima_hilang' }] }, state: { hatch: true } },
+  ],
   description: [
     {
       when: { not: SUDAH_PUTUS },
@@ -155,6 +160,15 @@ const ruangRekam = {
     { when: SUDAH_PUTUS, text: 'Ruang sempit yang sama. Raknya kosong sekarang, dan debunya menyisakan bekas kaset-kaset itu.' },
   ],
   onEnter: [
+    {
+      when: { all: [{ chapter: { gte: 6 } }, { flag: 'bima_hilang' }, { not: { flag: 'palka_didengar' } }] },
+      do: [
+        { set: 'palka_didengar' },
+        { audio: 'palka_diketuk' },
+        n('Dari bawah lantai, tepat di bawah kakimu, ada tiga ketukan pelan, berjarak sama, seperti orang yang menghitung supaya tidak lupa bahwa ia masih di sana.', 'suara'),
+        n('Di lantai ruang rekam, di sudut dekat lubang ke Kamar 307, ada pelat besi yang kamu tidak ingat pernah lihat. Debunya baru saja disapu.', 'pikiran'),
+      ],
+    },
     {
       when: { not: { flag: 'masuk_ruang_rekam' } },
       do: [
@@ -261,6 +275,12 @@ const ruangRekam = {
       w: 24,
       h: 22,
       on: [
+        // Bab 6: dek ini bisa memutar kaset M.W. 5 (satu dari tiga tempat putar, lihat story/bab6/dialogues.js dek_putar).
+        { when: { all: [{ chapter: { gte: 6 } }, BISA_PUTAR_M5] }, do: [{ say: 'dek_putar' }] },
+        {
+          when: { chapter: { gte: 6 } },
+          do: [n('Dek dua kaset itu masih menunggu, lampu merahnya padam. Kamu belum punya kaset M.W. 5 yang bisa diputar.')],
+        },
         {
           when: { has: 'ev_potongan_pita' },
           do: [n('Dek dua kaset, penyambung pita, dan potongan pita yang sudah kamu baca. Kabel kedua dari mikrofon itu masih masuk ke dalam dinding.')],
@@ -327,6 +347,29 @@ const ruangRekam = {
             n('Selembar berita acara bercap: peralatan pengawas keamanan tamu dipasang oleh manajemen di dinding sebelah barat Kamar 307, Maret 1998, untuk perlindungan tamu dan hotel. Tanda tangan di bawahnya: Arya Wijayakusuma.'),
             n('Tinta capnya hitam pekat, jauh lebih segar daripada tinta kuitansi yang tertumpuk di bawahnya. Tetapi tinta bisa menipu mata, dan ia bercap resmi.', 'pikiran'),
             { evidence: 'ev_surat_izin_ruang' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'h_palka_lantai',
+      label: 'Palka besi di lantai (digembok dari atas)',
+      when: { all: [{ chapter: { gte: 6 } }, { flag: 'bima_hilang' }] },
+      x: 22.5,
+      y: 88.5,
+      w: 15,
+      h: 13,
+      on: [
+        {
+          when: { flag: 'palka_diperiksa' },
+          do: [{ say: 'bima_palka' }],
+        },
+        {
+          do: [
+            { set: 'palka_diperiksa' },
+            { note: 'note_palka_lantai' },
+            n('Kamu berlutut dan menempelkan telapak tanganmu ke pelat itu. Dingin, dan bergetar sangat halus, seperti ada yang bersandar di sisi lain. Gembok baja baru tergantung di kaitnya, dengan lubang kunci menghadap ke atas.'),
+            { say: 'bima_palka' },
           ],
         },
       ],

@@ -206,7 +206,9 @@ test('linimasa: urutan benar menurut data, tanpa dua peristiwa dengan urutan sam
   assert.deepEqual(sorted.map((e) => e.id), [
     't_maya_bangun',
     't_maya_rekam',
+    't_hadi_dipaksa',
     't_ratna_menelepon',
+    't_nara_membuka_pintu',
     't_ratna_dimakamkan',
     't_hilang_pertama',
     't_hilang_wiryo',

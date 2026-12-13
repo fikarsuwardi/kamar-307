@@ -285,3 +285,153 @@ export function mainkanBab5(ctx, { keputusan = 'bawa_naik', opsional = false } =
   game.compareEvidence('ev_pesan_bima', 'ev_riwayat_nara');
   game.setTimeline(opsional ? URUTAN_LINIMASA_BAB5_LENGKAP : URUTAN_LINIMASA_BAB5);
 }
+
+// ---------- Jalur Bab 6, Tahap A (dipakai bab6.flow dan bab6.compat) ----------
+
+// Berjalan ke ruangan lain hanya lewat hotspot yang dipakai UI: mencari rute terpendek dari tepi `goto` di data ruangan
+// (tanpa menimbang syarat), menjalankan langkah pertama, lalu merencanakan ulang dari ruangan tempat pemain benar-benar
+// berada. Hotspot bercabang yang membawa ke tempat lain dicatat sebagai tepi yang ditolak.
+export function pergiKe(ctx, tujuan) {
+  const { game, sched } = ctx;
+  const tepi = new Map();
+  const jelajah = (o, dari, hs) => {
+    if (Array.isArray(o)) return o.forEach((x) => jelajah(x, dari, hs));
+    if (!o || typeof o !== 'object') return;
+    if (typeof o.goto === 'string' && !('lines' in o) && !('options' in o)) {
+      if (!tepi.has(dari)) tepi.set(dari, []);
+      tepi.get(dari).push({ dari, hs, ke: o.goto });
+    }
+    for (const v of Object.values(o)) jelajah(v, dari, hs);
+  };
+  for (const [id, r] of Object.entries(content.rooms)) for (const h of r.hotspots || []) jelajah(h.on, id, h.id);
+  const ditolak = new Set();
+  for (let putaran = 0; putaran < 40 && game.state.roomId !== tujuan; putaran++) {
+    const awal = game.state.roomId;
+    const antrean = [[awal, null]];
+    const lihat = new Set([awal]);
+    let langkah = null;
+    while (antrean.length && !langkah) {
+      const [ruang, pertama] = antrean.shift();
+      for (const e of tepi.get(ruang) || []) {
+        if (lihat.has(e.ke) || ditolak.has(`${e.dari}|${e.hs}|${e.ke}`)) continue;
+        lihat.add(e.ke);
+        const p = pertama || e;
+        if (e.ke === tujuan) {
+          langkah = p;
+          break;
+        }
+        antrean.push([e.ke, p]);
+      }
+    }
+    if (!langkah) throw new Error(`pergiKe(${tujuan}): tidak ada rute dari ${awal}`);
+    game.interact(langkah.hs);
+    sched.advance(12000);
+    if (game.state.roomId === awal) ditolak.add(`${langkah.dari}|${langkah.hs}|${langkah.ke}`);
+    else if (game.state.roomId !== langkah.ke) ditolak.add(`${langkah.dari}|${langkah.hs}|${langkah.ke}`);
+  }
+  if (game.state.roomId !== tujuan) throw new Error(`pergiKe(${tujuan}): berhenti di ${game.state.roomId}`);
+}
+
+// Membandingkan setiap pasangan bukti yang saling terhubung dan sama-sama dimiliki (batas atas yang bisa dicapai pemain).
+export function bandingkanSemua(game) {
+  for (const e of content.evidence) {
+    for (const l of e.links || []) {
+      if (game.state.evidence.found.includes(e.id) && game.state.evidence.found.includes(l.to)) game.compareEvidence(e.id, l.to);
+    }
+  }
+}
+
+// Urutan kanonik semua peristiwa linimasa yang sudah terbuka (dipakai bila isi linimasa bergantung pada bukti yang dipegang).
+export function susunLinimasaBenar(game) {
+  const v = game.timelineView();
+  const ids = [...v.placed, ...v.available].map((e) => e.id);
+  const urut = content.timeline.filter((e) => ids.includes(e.id)).sort((a, b) => a.order - b.order);
+  return game.setTimeline(urut.map((e) => e.id));
+}
+
+// Dari akhir Bab 5 sampai semua tujuan Bab 6 Tahap A selesai, hanya lewat interaksi yang dipakai UI. Opsi:
+//   ingatan  'cerita' atau 'simpan'   (keputusan_ingatan)
+//   putar    daftar kaset yang diputar menurut urutan: 'asli', 'rusak' (default semua yang bisa)
+//   tuduh    false untuk berhenti sebelum tuduhan
+//   linimasa false untuk tidak menyusun linimasa
+//   opsional baca buku besar, kotak foto, dan ceruk lorong bawah (bukti opsional Bab 5 yang masih bisa diambil di Bab 6)
+export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = true, linimasa = true, turun = true, opsional = true } = {}) {
+  const { game, sched } = ctx;
+  if (game.state.chapter < 6) game.beginNextChapter();
+  sched.advance(9000);
+  const naik = Boolean(game.flag('bima_naik'));
+  const salin = game.flag('keputusan_salinan') === 'salin';
+
+  // Bima: di sofa lobi (bawa_naik) atau di bawah palka ruang rekam (cari_rekaman).
+  if (naik) {
+    pergiKe(ctx, 'lobi');
+    game.interact('h_bima_lobi');
+    if (turun) {
+      playDialogue(game, ['kamu bisa bilang kenapa', 'Ayo turun bersama']);
+      sched.advance(8000);
+      game.interact('h_lemari_tape');
+      sched.advance(8000);
+    } else {
+      playDialogue(game, ['kamu bisa bilang kenapa', 'Istirahatlah']);
+    }
+  } else {
+    pergiKe(ctx, 'ruang_rekam');
+    game.interact('h_palka_lantai');
+    playDialogue(game, ['kenapa kamu datang', 'Aku kembali']);
+  }
+
+  // Rekaman terakhir Maya, di meja kerja ruang rekam.
+  const daftar = putar || [...(salin ? ['asli'] : []), ...(game.state.evidence.found.includes('ev_kaset_m5_rusak') ? ['rusak'] : [])];
+  pergiKe(ctx, 'ruang_rekam');
+  for (const k of daftar) {
+    game.interact('h_meja_kerja');
+    playDialogue(game, [k === 'asli' ? 'dari tasmu' : 'salinan rusak M.W. 5']);
+    sched.advance(30000);
+  }
+
+  // Bicara lagi dengan Bima dan putuskan.
+  if (naik) {
+    pergiKe(ctx, 'lobi');
+    game.interact('h_bima_lobi');
+    playDialogue(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Istirahatlah']);
+  } else {
+    pergiKe(ctx, 'ruang_rekam');
+    game.interact('h_palka_lantai');
+    playDialogue(game, ['sudah mendengar rekaman terakhir', ingatan === 'cerita' ? 'Aku yang membuka pintu' : 'Belum, Bim', 'Aku kembali']);
+  }
+
+  // Pak Hadi, lalu gerendel pintu servis.
+  pergiKe(ctx, 'tangga_servis');
+  game.interact('h_hadi');
+  playDialogue(game, ['sudah mendengar rekaman terakhir', 'Apakah Bu Ratna tahu', 'Tidak apa-apa']);
+  game.interact('h_ke_lorong');
+  game.interact('h_turun');
+
+  if (opsional) {
+    pergiKe(ctx, 'lorong_bawah');
+    game.interact('h_ceruk_a');
+    game.interact('h_ceruk_b');
+    pergiKe(ctx, 'arsip_bawah');
+    game.interact('h_buku_besar');
+    game.interact('h_kotak_foto');
+  }
+
+  // Modem di balik telepon dinding bertanda 3.
+  pergiKe(ctx, 'arsip_bawah');
+  game.interact('h_telepon_dinding');
+
+  // Kaset sapaan malam di ruang utilitas.
+  pergiKe(ctx, 'ruang_utilitas');
+  game.interact('h_dek_pita');
+  playDialogue(game, ['SAPAAN MALAM']);
+  sched.advance(12000);
+
+  // Bu Ratna di kantornya mengakui jalur 3.
+  pergiKe(ctx, 'kantor_ratna');
+  game.interact('h_ratna');
+  playDialogue(game, ['Telepon dinding bertanda 3', 'Tidak apa-apa']);
+
+  bandingkanSemua(game);
+  if (linimasa) susunLinimasaBenar(game);
+  if (tuduh) game.accuse('maya', { suspect: 'arya', evidence: ['ev_rekaman_terakhir_rusak', 'ev_pengakuan_hadi', 'ev_buku_tamu'].filter((id) => game.state.evidence.found.includes(id)) });
+}

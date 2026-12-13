@@ -250,12 +250,15 @@ kbd { padding: 0.05rem 0.4rem; font: inherit; font-size: 0.85rem; background: va
 .lamp-glow { animation: breathe 5.5s ease-in-out infinite; }
 .sway { transform-box: fill-box; transform-origin: top center; animation: sway 7s ease-in-out infinite; }
 .door-light { animation: breathe 4.5s ease-in-out infinite; }
+/* Bab 6: jarum detik jam lobi, satu putaran per menit. Pusat jam di (135, 22) dalam ruang gambar 160 x 100. */
+.clock-sweep { transform-origin: 135px 22px; animation: clock-sweep 60s linear infinite; }
 
 @keyframes rain { to { stroke-dashoffset: -14; } }
 @keyframes steam { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
 @keyframes flick { 0%, 100% { opacity: 1; } 8% { opacity: 0.2; } 12% { opacity: 0.95; } 40% { opacity: 0.45; } 44% { opacity: 1; } 70% { opacity: 0.15; } 74% { opacity: 0.85; } }
 /* Bab 3: kedip lebih gelisah dan tidak teratur, tetap di bawah tiga kedip per detik. */
 @keyframes flick-hard { 0%, 100% { opacity: 1; } 5% { opacity: 0.08; } 8% { opacity: 0.9; } 12% { opacity: 0.12; } 15% { opacity: 1; } 45% { opacity: 0.3; } 48% { opacity: 1; } 72% { opacity: 0.05; } 78% { opacity: 0.8; } }
+@keyframes clock-sweep { to { transform: rotate(360deg); } }
 @keyframes breathe { 0%, 100% { opacity: 0.8; } 50% { opacity: 1; } }
 @keyframes sway { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(1.6deg); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }

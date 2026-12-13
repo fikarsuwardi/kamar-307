@@ -7,7 +7,7 @@
  *                'dialogue:start' 'dialogue:update' 'dialogue:end' 'sequence:skipped'
  *                'casebook:timeline'
  *                'evidence:added' 'evidence:status' 'evidence:compared' 'evidence:important'
- *                'casebook:entry' 'casebook:conclusion' 'casebook:review'
+ *                'casebook:entry' 'casebook:conclusion' 'casebook:accusation' 'casebook:review'
  *                'audio:event' ({ id })   <- jalur logika ke direktur audio
  *                'state:changed'          <- sinyal kasar "gambar ulang"
  *
@@ -281,6 +281,7 @@ export class Game {
         chapter: n,
         label: chapterLabel(this.content, n),
         endText: (chapterDef(this.content, n) || {}).endText || '',
+        part: (chapterDef(this.content, n) || {}).partial || '',
         next: next ? { n: next.n, label: next.label, playable: next.playable } : null,
       });
     }
@@ -622,7 +623,11 @@ export class Game {
     const def = this.mysteryDef(mysteryId);
     if (!def) return { ok: false, reason: 'misteri_tidak_ada' };
     const res = Cb.accuse(this.state.casebook, this.state.evidence, def, { suspect, evidence }, this.state.chapter);
-    if (res.ok) this.afterChange();
+    if (res.ok) {
+      this.state.flags.tuduhan_dibuat = true;
+      this.bus.emit('casebook:accusation', { mystery: mysteryId, suspect, strength: res.record.strength });
+      this.afterChange();
+    }
     return res;
   }
 }

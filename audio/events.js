@@ -272,6 +272,65 @@ export const AUDIO_EVENTS = {
   },
 
   // ----- Bab 6: Check-out -----
+  // Tahap A. Keheningan mendadak sebelum rekaman terakhir Maya diputar: seluruh ambience mati 2,8 detik, hanya desis dek.
+  hening_sebelum_rekaman_terakhir: {
+    chapter: 6,
+    steps: [{ silence: 2800 }],
+  },
+  // Bagian pertama rekaman terakhir (M.W. 5), sama di kaset asli dan salinan rusak: Pak Hadi berbisik di lorong, kunci
+  // Kamar 307 diputar dari luar oleh tangan kecil, pintu terbuka, Maya bicara. Waktu dikunci tes (test/bab6.flow.test.js):
+  // bisikan Hadi selesai di 4267 ms, kunci mulai 4700 ms (2,5 detik), Maya mulai 9000 ms dan selesai sekitar 11424 ms.
+  rekaman_terakhir_pembuka: {
+    chapter: 6,
+    steps: [
+      { cue: 'pita_putar', dir: 'dekat', dist: 'dekat', gain: 0.7, bed: 12, caption: '[Roda kaset berputar, pita berdesis]' },
+      { at: 1000, cue: 'suara_hadi_rekaman', dir: 'dekat', dist: 'jauh', gain: 0.75, phrases: ['Cepat, Nak. Nona sudah menunggu.'], speaker: 'Pak Hadi, berbisik di lorong, di rekaman' },
+      { at: 4700, cue: 'kunci_berputar', dir: 'depan', dist: 'sedang', gain: 0.8, caption: '[Kunci diputar pelan dari luar pintu]' },
+      { at: 7500, cue: 'kayu_berderit', dir: 'depan', dist: 'sedang', gain: 0.7, caption: '[Pintu terbuka pelan]' },
+      { at: 9000, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.9, phrases: ['Kamu yang membuka pintu itu.'], speaker: 'Maya, di rekaman M.W. 5' },
+    ],
+  },
+  // Kaset asli: kalimat Maya bersambung, lalu suara ayahnya dari lorong dan pita berhenti di tengah napas.
+  rekaman_terakhir_asli_lanjut: {
+    chapter: 6,
+    steps: [
+      { cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.9, phrases: ['Bukan salahmu. Pulanglah ke ibumu.'], speaker: 'Maya, di kaset asli' },
+      { at: 4200, cue: 'suara_arya_rekaman', dir: 'dekat', dist: 'jauh', gain: 0.7, phrases: ['Maya.'], speaker: 'Pak Arya, jauh di lorong, di rekaman' },
+      { at: 5800, cue: 'suara_maya_rekaman', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Ayah.'], speaker: 'Maya, di rekaman' },
+      { at: 7200, cue: 'pita_stop', potong: true, dir: 'dekat', dist: 'dekat', gain: 0.9, caption: '[Pita berhenti di tengah napas]' },
+    ],
+  },
+  // Salinan rusak: pita terpotong tepat sesudah kata "itu". Suara anak kecil (nara_temukan_rekaman_kecil) menyambungnya.
+  rekaman_terakhir_rusak_potong: {
+    chapter: 6,
+    steps: [{ cue: 'pita_stop', potong: true, dir: 'dekat', dist: 'dekat', gain: 0.9, caption: '[Satu klik tajam, tepat sesudah kata "itu"]' }],
+  },
+  rekaman_terakhir_rusak_habis: {
+    chapter: 6,
+    steps: [{ cue: 'pita_stop', dir: 'dekat', dist: 'dekat', gain: 0.85, caption: '[Pita habis di sini, tanpa napas, tanpa langkah]' }],
+  },
+  // Kaset "SAPAAN MALAM" di rak PABX: suara Bu Ratna yang sekarang, rekaman lama untuk jawaban otomatis saluran malam.
+  sapaan_malam_diputar: {
+    chapter: 6,
+    steps: [
+      { cue: 'pita_putar', dir: 'dekat', dist: 'dekat', gain: 0.7, bed: 8, caption: '[Roda pita berputar, desis saluran telepon]' },
+      { at: 800, cue: 'suara_ratna_sekarang', dir: 'dekat', dist: 'sedang', gain: 0.85, phrases: ['Selamat malam. Hotel Aruna. Resepsi dibuka kembali pukul enam pagi.'], speaker: 'Bu Ratna, di kaset sapaan malam' },
+    ],
+  },
+  // Perubahan nyata hotel: jam dinding lobi yang berhenti di 03.13 berdetak lagi sesudah rekaman terakhir didengar.
+  jam_berdetak_lagi: {
+    chapter: 6,
+    steps: [{ cue: 'jam_tik', count: 6, dir: 'depan', dist: 'sedang', gain: 0.75, caption: '[Jam dinding lobi berdetak lagi, satu demi satu]' }],
+  },
+  // Bima di balik palka lantai ruang rekam (jalur cari_rekaman): tiga ketukan pelan dari bawah.
+  palka_diketuk: {
+    chapter: 6,
+    steps: [{ cue: 'ketukan_dinding', dir: 'dinding', dist: 'dekat', gain: 0.7, count: 3, slow: true, caption: '[Tiga ketukan pelan dari bawah lantai]' }],
+  },
+  pesan_bima_diselipkan: {
+    chapter: 6,
+    steps: [{ cue: 'halaman_dibalik', dir: 'dekat', dist: 'dekat', gain: 0.7, caption: '[Selembar kertas diselipkan lewat celah di lantai]' }],
+  },
   langkah_anak_kecil: {
     chapter: 6,
     steps: [{ cue: 'langkah_jauh', dir: 'belakang', dist: 'sedang', gain: 0.6, count: 5, light: true, caption: '[Langkah kecil di belakangmu]' }],

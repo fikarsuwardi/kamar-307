@@ -643,6 +643,20 @@ const arsipBawah = {
           when: { flag: 'm5_diambil' },
           do: [n('Laci kelima kosong. Di dasarnya ada cetakan persegi bersih di debu, bekas kotak kaset yang baru kamu ambil.')],
         },
+        // Bab 6, jalur bawa_naik: Bima membukakan laci bersamamu, jadi tidak ada yang menghilang (story/bab6/sequences.js).
+        {
+          when: { all: [{ chapter: { gte: 6 } }, { flag: 'bima_naik' }, { flag: 'punya_kunci_laci' }] },
+          do: [
+            { set: 'm5_diambil' },
+            n('Kunci kecil dari leher Bima masuk ke lubang laci kelima dan berputar tanpa suara. Empat laci lain berisi kaset kosong dan pita cadangan. Laci kelima hanya berisi satu kaset di kotaknya yang baru.'),
+            n('Labelnya ditulis dengan huruf yang sama seperti lima kaset di rak Maya: M.W. 5, SALINAN. Pitanya kusut dan sebagian putus, disambung kasar dengan selotip. Tidak ada dek di ruangan ini. Kamu harus memutarnya di tempat lain.'),
+            { ...n('Kaset M.W. 5 yang asli ada di tasmu, tidak pernah kamu putar. Yang ini bukan kaset yang sama. Dua kaset berlabel sama, dan salah satunya sudah diubah.', 'pikiran'), when: { flag: 'punya_salinan' } },
+            { ...n('Kaset M.W. 5 yang asli ada di tas kain Bu Ratna, di brankasnya, sejak kamu menyerahkannya. Satu-satunya M.W. 5 yang bisa kamu putar sekarang adalah yang ini, dan ia rusak.', 'pikiran'), when: { not: { flag: 'punya_salinan' } } },
+            { evidence: 'ev_kaset_m5_rusak' },
+            { note: 'note_kaset_m5' },
+            { sequence: 'kembali_naik_bersama' },
+          ],
+        },
         {
           when: { flag: 'punya_kunci_laci' },
           do: [
@@ -673,6 +687,23 @@ const arsipBawah = {
       w: 12.2,
       h: 22,
       on: [
+        // Bab 6: telepon itu hanya kedok. Di baliknya ada modem yang mengirim pesan palsu ke Bima.
+        {
+          when: { all: [{ chapter: { gte: 6 } }, { has: 'ev_jalur_tiga' }] },
+          do: [n('Telepon hitam bertanda 3 dengan rongga di dinding di belakangnya. Modemnya masih di tempatnya, lampu kecilnya berkedip hijau sekali tiap beberapa detik, seperti orang yang menunggu dihubungi.')],
+        },
+        {
+          when: { chapter: { gte: 6 } },
+          do: [
+            { set: 'telepon_bawah_dicoba' },
+            n('Kamu tidak mengangkat gagangnya kali ini. Kamu menggeser telepon itu dari dinding. Hanya dua sekrup yang menahannya, dan di belakangnya ada rongga persegi dengan sebuah kotak hitam kecil: modem, dengan satu lampu hijau berkedip pelan.'),
+            n('Di dalam modem itu ada kartu SIM dengan label pensil: nomor lamamu, nomor yang kamu putus dua tahun lalu. Layar kecilnya mencatat satu pesan keluar ke nomor Bima pada tanggal 3 bulan ini, dan satu panggilan masuk dari nomor Bima pada tanggal 8 yang tidak diangkat.'),
+            n('Kabelnya tidak turun ke papan PABX. Ia naik lurus ke langit-langit, ke arah kantor pengelola, dan di tutup kotaknya ada stiker bertulisan tangan ringkas: J3, PENGELOLA.', 'pikiran'),
+            n('Pesan "dari Nara" tidak dikirim dari ponselmu. Dari sini.', 'pikiran'),
+            { evidence: 'ev_jalur_tiga' },
+            { note: 'note_jalur_tiga' },
+          ],
+        },
         {
           do: [
             { set: 'telepon_bawah_dicoba' },

@@ -1,6 +1,6 @@
 /*
- * Kerangka enam bab. Bab 1 sampai 5 bisa dimainkan (playable: true); Bab 6 hanya kerangka data
- * supaya sistem lain (audio, catatan kasus, progres) sudah tahu bentuk akhirnya.
+ * Kerangka enam bab. Bab 1 sampai 5 bisa dimainkan (playable: true); Bab 6 baru bagian pertamanya (Tahap A):
+ * jalan ke rekaman terakhir Maya dan antarmuka tuduhan. Keputusan akhir dan empat ending belum ada (Tahap B).
  *
  * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
  * satu perubahan nyata pada hotel atau hubungan karakter, dan mengarah ke salah satu empat misteri.
@@ -14,12 +14,15 @@
  *   endText                    kalimat penutup di kartu "Akhir potongan Bab N"
  *   enter                      efek yang dijalankan Game.beginNextChapter() untuk memulai bab itu dari akhir bab
  *                              sebelumnya (Bab 1 dimulai dari permainan baru, jadi tidak punya `enter`)
+ *   partial                    teks pendek bila bab itu baru sebagian dan kartu akhirnya bukan akhir bab sebenarnya
+ *                              (Bab 6 Tahap A: "bagian pertama"). Dikirim ikut `chapter:complete` sebagai `part`.
  */
 import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
 import { bab2Objectives, bab2CompleteWhen } from './bab2/objectives.js';
 import { bab3Objectives, bab3CompleteWhen } from './bab3/objectives.js';
 import { bab4Objectives, bab4CompleteWhen } from './bab4/objectives.js';
 import { bab5Objectives, bab5CompleteWhen } from './bab5/objectives.js';
+import { bab6Objectives, bab6CompleteWhen } from './bab6/objectives.js';
 
 export const chapters = [
   {
@@ -103,21 +106,27 @@ export const chapters = [
     hotelChange: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas terasa kosong dan dingin.',
     objectives: bab5Objectives,
     completeWhen: bab5CompleteWhen,
-    endText: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas sudah kosong dan dingin. Bima hidup, dan pesan yang membawanya ke sini bukan dari tanganmu. Satu rekaman terakhir masih ada di bawah sana, dan seseorang tahu persis di mana kamu berada.',
+    endText: 'Lobi gelap, pintu depan terkunci dari luar, dan Kamar 307 di lantai atas sudah kosong dan dingin. Bima hidup, dan pesan yang membawanya ke sini bukan dari tanganmu. Satu rekaman terakhir masih ada di bawah sana, dan seseorang tahu persis di mana kamu berada. Pagi sudah datang, dan hotel ini mulai mengosongkan dirinya.',
     enter: [{ chapter: 5 }, { time: '05.52' }, { goto: 'lobi' }, { sequence: 'bab5_pembuka' }],
   },
   {
     n: 6,
     title: 'Check-out',
     label: 'Bab 6: Check-out',
-    playable: false,
+    playable: true,
     mystery: ['maya', 'nara', 'bima'],
     summary:
       'Nara menemukan rekaman terakhir Maya: Maya membuka pintu Kamar 307 dan di luar ada Nara kecil. Maya berkata: "Kamu yang membuka pintu itu." Nara harus memilih: menyelamatkan Bima, menyebarkan bukti, menghapus rekaman, atau mengungkap masa lalunya sendiri.',
     discovery: 'Rekaman terakhir Maya: Nara kecil berdiri di luar pintu Kamar 307. Nara pernah ada di hotel pada malam kematian Maya.',
     audioEvent: 'nara_temukan_rekaman_kecil',
     decision: 'Empat pilihan akhir: menyelamatkan Bima, menyebarkan bukti, menghapus rekaman, atau mengungkap masa lalunya sendiri.',
-    hotelChange: 'Hotel kosong menjelang subuh. Wujud akhir hotel mengikuti ending yang dipilih.',
+    hotelChange: 'Hotel kosong menjelang subuh. Wujud akhir hotel mengikuti ending yang dipilih. Di Tahap A: Dimas pergi, jam dinding lobi yang berhenti di 03.13 berdetak lagi sesudah rekaman terakhir didengar.',
+    objectives: bab6Objectives,
+    completeWhen: bab6CompleteWhen,
+    partial: 'bagian pertama',
+    endText:
+      'Rekaman terakhir sudah kamu dengar sampai habis, dan kamu tahu siapa yang membuka pintu itu. Jam di lobi berdetak lagi, hotel ini hampir kosong, dan seseorang masih menunggu di kantornya dengan kunci induk di sabuknya. Keputusan terakhirmu belum bisa dimainkan di versi ini.',
+    enter: [{ chapter: 6 }, { time: '07.05' }, { goto: 'lobi' }, { sequence: 'bab6_pembuka' }],
   },
 ];
 

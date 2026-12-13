@@ -56,6 +56,12 @@ const tanggaServis = {
       w: 11,
       h: 38,
       on: [
+        // Bab 6: sesudah rekaman terakhir didengar, Pak Hadi mengaku. Sebelumnya ia menunggu dengan diam.
+        { when: { all: [{ chapter: { gte: 6 } }, { flag: 'm5_terputar' }] }, do: [{ say: 'hadi_bab6' }] },
+        {
+          when: { chapter: { gte: 6 } },
+          do: [n('Pak Hadi menyapu anak tangga yang sudah bersih, dan tidak menatapmu. Ia seperti sedang menunggu sesuatu yang bukan darimu. Kamu tahu kamu belum tahu cukup untuk menanyakannya.')],
+        },
         { when: { chapter: { gte: 5 } }, do: [{ say: 'hadi_bab5' }] },
         { when: { flag: 'hadi_bicara' }, do: [n('Pak Hadi menyapu anak tangga yang sudah bersih. Ia mengangguk padamu tanpa berhenti.')] },
         { do: [{ say: 'hadi_tangga' }] },
@@ -128,7 +134,8 @@ const kantorRatna = {
     { when: { flag: 'lemari_dibuka' }, state: { drawerOpen: true } },
     { when: { flag: 'ratna_dingin' }, state: { turned: true } },
     // Bab 5, jalur Ratna: ia menunggu di pintu besi di dasar tangga, jadi kantornya kosong.
-    { when: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }] }, state: { ratna: false } },
+    // Bab 6: ia kembali ke kantornya (hotel kosong, tinggal yang perlu menyelesaikan malam ini).
+    { when: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }] }, state: { ratna: false } },
   ],
   description: [{ text: 'Kantor kecil dan rapi. Jendela berhujan, lemari arsip, rak berkas, brankas hijau, dan satu lampu meja.' }],
   onEnter: [
@@ -141,7 +148,7 @@ const kantorRatna = {
       ],
     },
     {
-      when: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }, { not: { flag: 'kantor_kosong_dilihat' } }] },
+      when: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }, { not: { flag: 'kantor_kosong_dilihat' } }] },
       do: [
         { set: 'kantor_kosong_dilihat' },
         {
@@ -159,12 +166,14 @@ const kantorRatna = {
     {
       id: 'h_ratna',
       label: 'Bu Ratna, pengelola hotel',
-      when: { not: { all: [{ chapter: { gte: 5 } }, { flag: 'keputusan_percaya', is: 'ratna' }] } },
+      when: { not: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }] } },
       x: 25,
       y: 50,
       w: 12,
       h: 36,
       on: [
+        // Bab 6: ia mengakui jalur 3 bila kamu menunjukkan modemnya (story/bab6/dialogues.js).
+        { when: { chapter: { gte: 6 } }, do: [{ say: 'ratna_bab6' }] },
         {
           when: { all: [{ chapter: { gte: 5 } }, { flag: 'ratna_dingin' }] },
           do: [n('Bu Ratna tidak berbalik dari jendela. "Pintu bawah itu dikunci dua kali, Bu. Yang satu bukan urusan saya, dan saya tidak akan menghalangi Ibu. Tetapi saya tidak akan menemani Ibu juga."')],
@@ -468,12 +477,18 @@ const ruangUtilitas = {
     },
     {
       id: 'h_dek_pita',
-      labels: [{ when: { has: 'ev_rekaman_panggilan' }, text: 'Dek perekam (kosong)' }, { text: 'Dek perekam jalur 1' }],
+      labels: [
+        { when: { chapter: { gte: 6 } }, text: 'Dek perekam kaset' },
+        { when: { has: 'ev_rekaman_panggilan' }, text: 'Dek perekam (kosong)' },
+        { text: 'Dek perekam jalur 1' },
+      ],
       x: 58,
       y: 60,
       w: 18,
       h: 20,
       on: [
+        // Bab 6: dek ini bisa memutar kaset M.W. 5 dan kaset SAPAAN MALAM (story/bab6/dialogues.js dek_putar).
+        { when: { chapter: { gte: 6 } }, do: [{ say: 'dek_putar' }] },
         {
           when: { has: 'ev_rekaman_panggilan' },
           do: [n('Dek itu kosong sejak kasetnya kamu ambil. Roda-rodanya masih hangat, seperti baru berhenti berputar.')],

@@ -35,7 +35,7 @@ test('validator benar-benar menangkap kerusakan (bukan lolos karena longgar)', (
   assert.match(msg, /em dash atau en dash/);
 });
 
-test('enam bab: judul bertitik dua, Bab 1 sampai 5 yang bisa dimainkan, tiap bab punya empat unsur wajib', () => {
+test('enam bab: judul bertitik dua, semuanya bisa dimainkan (Bab 6 baru bagian pertama), tiap bab punya empat unsur wajib', () => {
   assert.equal(content.chapters.length, 6);
   assert.deepEqual(content.chapters.map((c) => c.label), [
     'Bab 1: Check-in',
@@ -45,7 +45,7 @@ test('enam bab: judul bertitik dua, Bab 1 sampai 5 yang bisa dimainkan, tiap bab
     'Bab 5: Malam Ketujuh',
     'Bab 6: Check-out',
   ]);
-  assert.deepEqual(content.chapters.map((c) => c.playable), [true, true, true, true, true, false]);
+  assert.deepEqual(content.chapters.map((c) => c.playable), [true, true, true, true, true, true]);
   const ids = new Set(MYSTERIES.map((m) => m.id));
   for (const c of content.chapters) {
     assert.ok(c.mystery.length >= 1 && c.mystery.every((m) => ids.has(m)), `Bab ${c.n} mengarah ke misteri`);
@@ -95,11 +95,12 @@ test('bukti Bab 2: ada jebakan yang bisa dibongkar, ada yang bisa diverifikasi, 
   const groups = new Set(supporters.map((id) => reg.get(id).source));
   assert.ok(groups.size >= 2, 'dua kelompok sumber berbeda');
   assert.ok(!groups.has(byId.ev_buku_tamu.source));
-  // Kelompok sumber yang sama hanya boleh dibagi oleh tiga bukti dari kaset (disengaja).
+  // Kelompok sumber yang sama hanya boleh dibagi oleh bukti dari kaset yang sama secara fisik (disengaja): tiga dari
+  // arsip (kaset_arsip) dan kaset M.W. 5 rusak yang diambil di Bab 5 lalu diputar di Bab 6 (salinan_jaringan).
   const counts = {};
   for (const e of content.evidence) counts[e.source] = (counts[e.source] || 0) + 1;
   const shared = Object.entries(counts).filter(([, n]) => n > 1);
-  assert.deepEqual(shared, [['kaset_arsip', 3]]);
+  assert.deepEqual(shared, [['kaset_arsip', 3], ['salinan_jaringan', 2]]);
 });
 
 test('standar rilis Ciptasa: semua fitur mati dan tidak ada permintaan jaringan keluar di tahap fondasi', () => {

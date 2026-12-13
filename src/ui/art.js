@@ -132,6 +132,8 @@ function lobi(s) {
       `<line x1="127.6" y1="22" x2="128.8" y2="22" stroke="#2b2218" stroke-width="0.5"/><line x1="141.2" y1="22" x2="142.4" y2="22" stroke="#2b2218" stroke-width="0.5"/>` +
       `<line x1="135" y1="22" x2="135" y2="17.6" stroke="#2b2218" stroke-width="0.9" stroke-linecap="round" transform="rotate(${f(hour)} 135 22)"/>` +
       `<line x1="135" y1="22" x2="135" y2="15.6" stroke="#2b2218" stroke-width="0.55" stroke-linecap="round" transform="rotate(${f(minute)} 135 22)"/>` +
+      // Bab 6: jarum detik berputar sesudah rekaman terakhir didengar (animasi CSS, diam bila gerak dikurangi)
+      (s.clockSweep ? `<line class="clock-sweep" x1="135" y1="23.4" x2="135" y2="14.8" stroke="#a02a2a" stroke-width="0.3" stroke-linecap="round"/>` : '') +
       `<circle cx="135" cy="22" r="0.8" fill="#7a1f1f"/>` +
       // tangga
       `<rect x="130" y="30" width="26" height="40" fill="#10131a"/>${steps}` +
@@ -468,11 +470,21 @@ function rekam(s) {
     `<circle cx="123" cy="19" r="1.5" fill="#d9b890"/><rect x="121.2" y="20.4" width="3.6" height="3.6" fill="#3d3a46"/>` +
     `<circle cx="127" cy="20.8" r="1.1" fill="#d9b890"/><rect x="125.6" y="21.8" width="2.8" height="2.2" fill="#8a4b4b"/><line x1="126" y1="19.6" x2="125.4" y2="22.6" stroke="#2a1d14" stroke-width="0.35"/><line x1="128" y1="19.6" x2="128.6" y2="22.6" stroke="#2a1d14" stroke-width="0.35"/></g>` +
     pins;
+  // Bab 6, jalur cari_rekaman: palka besi di lantai, digembok dari atas, dengan celah cahaya hangat di tepinya
+  const hatch = s.hatch
+    ? `<rect x="24" y="82" width="24" height="13" rx="0.8" fill="#3a3f46" stroke="#101316" stroke-width="0.5"/>` +
+      `<rect x="25.4" y="83.4" width="21.2" height="10.2" fill="none" stroke="#252a30" stroke-width="0.35"/>` +
+      `<circle cx="26.2" cy="84.2" r="0.5" fill="#6b7078"/><circle cx="45.8" cy="84.2" r="0.5" fill="#6b7078"/><circle cx="26.2" cy="93" r="0.5" fill="#6b7078"/><circle cx="45.8" cy="93" r="0.5" fill="#6b7078"/>` +
+      `<rect x="24" y="88.2" width="24" height="0.7" fill="#e0b25f" fill-opacity="0.35"/>` +
+      `<rect x="33" y="86.2" width="6" height="3.4" rx="0.5" fill="#6b7078" stroke="#15181b" stroke-width="0.25"/>` +
+      `<path d="M34.4 86.2 Q36 82.8 37.6 86.2" fill="none" stroke="#a9adb3" stroke-width="0.7"/><rect x="33.6" y="86.2" width="4.8" height="3.6" rx="0.6" fill="#b8962f" stroke="#5a4510" stroke-width="0.25"/>`
+    : '';
   return wrap(
     'ruang_rekam',
-    empty
+    (empty
       ? 'Ruang rekam di balik dinding: rak kaset yang kosong, mikrofon di lubang dinding, meja kerja dengan dek dan penyambung pita, buku catatan, papan foto, lemari berkas, dan lubang kembali ke Kamar 307'
-      : 'Ruang rekam di balik dinding: mikrofon di lubang dinding, rak kaset, meja kerja dengan dek dan penyambung pita, buku catatan, papan foto, lemari berkas, dan lubang kembali ke Kamar 307',
+      : 'Ruang rekam di balik dinding: mikrofon di lubang dinding, rak kaset, meja kerja dengan dek dan penyambung pita, buku catatan, papan foto, lemari berkas, dan lubang kembali ke Kamar 307') +
+      (s.hatch ? ', serta palka besi bergembok di lantai' : ''),
     `<defs><pattern id="rkFoam" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2e2819"/>` +
       `<polygon points="0,0 5,5 0,10" fill="#241f13"/><polygon points="10,0 5,5 10,10" fill="#38301d"/><polygon points="0,0 10,0 5,5" fill="#3a321f"/></pattern>` +
       `<linearGradient id="rkFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f1710"/><stop offset="1" stop-color="#0b0806"/></linearGradient></defs>` +
@@ -508,6 +520,7 @@ function rekam(s) {
       `<rect x="129" y="58" width="21.4" height="12.6" fill="none" stroke="#252a2e" stroke-width="0.4"/><rect x="129" y="72" width="21.4" height="12.6" fill="none" stroke="#252a2e" stroke-width="0.4"/>` +
       `<rect x="136" y="62.6" width="7.4" height="1.2" fill="#8a8d92"/><rect x="136" y="76.6" width="7.4" height="1.2" fill="#8a8d92"/>` +
       `<rect x="131" y="59.4" width="5" height="2.4" fill="#d9cfae" fill-opacity="0.7"/>` +
+      hatch +
       // lubang kembali ke Kamar 307 (kiri bawah), berbingkai cahaya hangat
       `<rect x="0" y="59" width="20" height="40" fill="#050403"/><rect x="1.4" y="60.6" width="16" height="36.6" fill="#2a2018"/>` +
       `<rect x="1.4" y="60.6" width="16" height="36.6" fill="#e0b25f" fill-opacity="0.22"/>` +

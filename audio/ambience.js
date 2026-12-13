@@ -173,7 +173,9 @@ export const CHAPTER_AUDIO = {
       R('tangis_anak', 1, ['atas'], ['jauh'], [0.25, 0.4], { minGap: 25000, maxGap: 50000 }),
     ],
     story: 'nara_temukan_rekaman_kecil',
-    silence: 'nara_hampir_keluar',
+    // Tahap A: keheningan 2,8 detik sebelum rekaman terakhir diputar. `nara_hampir_keluar` (hening total 6,5 detik,
+    // "hampir keluar") tetap ada di peta peristiwa untuk Tahap B.
+    silence: 'hening_sebelum_rekaman_terakhir',
     unexplained: 'langkah_anak_kecil',
   },
 };

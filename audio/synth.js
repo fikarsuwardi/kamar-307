@@ -191,6 +191,10 @@ const VOICES = {
   suara_nara_rekaman: { text: ['Aku.'], voice: { whisper: false, f0: 168, scale: 1.02, gain: 0.5, vibrato: 3.8, rate: 0.9, drift: 0.93, tape: true } },
   // Bab 4: perempuan muda di pita perekam jalur telepon (2004), terengah dan disaring seperti suara dari saluran telepon tua.
   suara_ratna_rekaman: { text: ['Halo.'], voice: { whisper: false, f0: 236, scale: 1.16, gain: 0.5, vibrato: 4.6, rate: 0.95, drift: 0.9, tape: true } },
+  // Bab 6, Tahap A. Pak Hadi di rekaman terakhir (laki-laki, rendah, berbisik tegang di lorong) dan Bu Ratna yang sekarang
+  // di kaset sapaan malam. Suara Bu Ratna sengaja hampir sama dengan suara Maya di pita: nada dan irama mirip, bukan sama.
+  suara_hadi_rekaman: { text: ['Nona.'], voice: { whisper: false, f0: 120, scale: 0.9, gain: 0.5, vibrato: 3, rate: 0.9, drift: 0.94, tape: true } },
+  suara_ratna_sekarang: { text: ['Selamat malam.'], voice: { whisper: false, f0: 200, scale: 1.11, gain: 0.5, vibrato: 4.1, rate: 0.92, drift: 0.92, tape: true } },
 };
 
 export function isSpeechCue(cue) {
@@ -305,6 +309,20 @@ export const RECIPES = {
   suara_maya_rekaman: speechRecipe('suara_maya_rekaman'),
   suara_nara_rekaman: speechRecipe('suara_nara_rekaman'),
   suara_ratna_rekaman: speechRecipe('suara_ratna_rekaman'),
+  suara_hadi_rekaman: speechRecipe('suara_hadi_rekaman'),
+  suara_ratna_sekarang: speechRecipe('suara_ratna_sekarang'),
+
+  // Jam dinding yang berdetak lagi: klik kering tiap detik, berhenti di detik terakhir sedikit lebih lambat.
+  jam_tik(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    const count = o.count ?? 5;
+    for (let i = 0; i < count; i++) {
+      const at = t + i * 1.0 + (i === count - 1 ? 0.06 : 0);
+      burst(ctx, out, at, { dur: 0.014, type: 'bandpass', freq: 3100 * p, q: 7, gain: 0.34 });
+      thump(ctx, out, at, { f: 210 * p, dur: 0.05, gain: 0.16 });
+    }
+    return { dur: count + 0.4 };
+  },
 
   napas_berat(ctx, out, t, o = {}) {
     const p = o.pitch ?? 1;

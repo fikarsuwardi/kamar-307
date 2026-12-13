@@ -92,7 +92,7 @@ for (const [berkas, awal] of Object.entries(SELESAI)) {
       assert.equal(b.game.state.chapter, 5);
       assert.equal(b.game.flag('tuntas_bab5'), true);
       assert.equal(b.game.flag('keputusan_bima'), keputusan);
-      assert.equal(b.game.pendingChapter(), null, 'Bab 6 belum bisa dimainkan');
+      assert.deepEqual(b.game.pendingChapter(), { n: 6, label: 'Bab 6: Check-out', title: 'Check-out' }, 'Bab 6 (Tahap A) ditawarkan sesudah Bab 5 tuntas');
       assert.equal(b.game.objective(), null);
       assert.equal(b.ofType('chapter:complete').length, 0, 'tidak diumumkan ulang saat muat');
     });

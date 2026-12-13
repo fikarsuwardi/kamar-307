@@ -15,6 +15,12 @@
  * turun) dan satu peristiwa opsional yang hanya terbuka bagi yang membaca buku besar (pemakaman "Ratna", Maret 2004).
  * Urutan kanonik 3,5 menyelipkan peristiwa opsional itu di antara panggilan ke polisi dan hilangnya tamu pertama.
  *
+ * Bab 6 (Tahap A) menambah dua peristiwa wajib dari malam 14 Maret 2004, dibuka oleh pengakuan Pak Hadi (`ev_pengakuan_hadi`):
+ * Pak Arya memaksa Pak Hadi membuka jalan ke Kamar 307 dengan menahan anaknya (urutan 2,5, sebelum panggilan polisi pukul
+ * 03.00), dan Nara kecil membuka gerendel pintu servis lalu kunci Kamar 307 untuk orang yang ia percaya (urutan 3,2, beberapa
+ * menit sesudah panggilan itu terputus). Sudut pandangnya Nara kecil. Keputusan 44 di docs/story-bible.md memuat kebenaran
+ * malam itu menit demi menit.
+ *
  * Tahun-tahun di sini mengikuti usulan di docs/story-bible.md (bagian 10 dan 11): usulan, bisa diubah.
  */
 export const TIMELINE = [
@@ -37,6 +43,15 @@ export const TIMELINE = [
     mystery: 'maya',
   },
   {
+    id: 't_hadi_dipaksa',
+    label: 'Pak Arya menahan anak Pak Hadi dan memaksa Pak Hadi membuka jalan ke Kamar 307 (malam 14 Maret 2004, sekitar pukul 02.45).',
+    at: 'Maret 2004',
+    order: 2.5,
+    requires: ['ev_pengakuan_hadi'],
+    source: 'ev_pengakuan_hadi',
+    mystery: 'maya',
+  },
+  {
     id: 't_ratna_menelepon',
     label: 'Bu Ratna, waktu itu resepsionis muda, menelepon polisi dari meja resepsi pukul 03.00 pada malam Maya meninggal. Sambungannya terputus setelah tiga puluh delapan detik (Maret 2004).',
     at: 'Maret 2004',
@@ -44,6 +59,15 @@ export const TIMELINE = [
     requires: ['ev_log_panggilan'],
     source: 'ev_log_panggilan',
     mystery: 'maya',
+  },
+  {
+    id: 't_nara_membuka_pintu',
+    label: 'Nara kecil, sembilan tahun, membuka gerendel pintu servis lantai tiga dari dalam dan kunci Kamar 307 dengan kunci linen ibunya, untuk orang yang ia percaya (malam 14 Maret 2004, beberapa menit sesudah pukul 03.00).',
+    at: 'Maret 2004',
+    order: 3.2,
+    requires: ['ev_pengakuan_hadi'],
+    source: 'ev_pengakuan_hadi',
+    mystery: 'nara',
   },
   {
     id: 't_ratna_dimakamkan',

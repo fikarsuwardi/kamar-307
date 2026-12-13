@@ -111,7 +111,7 @@ const pintuBawah = {
             { set: 'gembok_baru_terbuka' },
             { time: '06.17' },
             n('Percobaan ketiga. Kamu menahan kunci itu miring dengan ibu jari, mendorong sambil memutar pelan, dan sesuatu di dalam gembok menyerah. Satu klik berat. Rantainya merosot ke lantai.'),
-            n('Kunci itu dibuat tangan yang tidak ahli, kakek Dimas, dari kunci yang pernah dipercayakan kepadanya. Dua puluh tahun menunggu di saku seorang cucu, dan masih bekerja.', 'pikiran'),
+            n('Kunci itu dibuat tangan yang tidak ahli, kakek Dimas, dari kunci yang pernah dipercayakan kepadanya. Dua belas tahun menunggu di saku seorang cucu, dan masih bekerja.', 'pikiran'),
             { note: 'note_dua_gembok' },
           ],
         },
@@ -127,7 +127,7 @@ const pintuBawah = {
           do: [
             { inc: 'salinan_coba' },
             { time: '06.04' },
-            n('Kunci salinan dari Dimas masuk setengah dan macet. Dibuat tangan, tidak persis, dan kaku seperti pintu yang lama tidak dibuka. Kamu menariknya keluar dan mencoba lagi nanti. Tidak ada yang membantumu memegang rantai ini.'),
+            n('Kunci salinan dari Dimas masuk setengah dan macet. Dibuat tangan, tidak persis, dan kaku seperti pintu yang lama tidak dibuka. Gembok baru ini mengilap, tetapi lubang kuncinya bermodel tua, seri yang sama dengan gembok karatan di badan pintu: badan gemboknya diganti, alurnya tidak. Kamu menariknya keluar dan mencoba lagi. Tidak ada yang membantumu memegang rantai ini.'),
           ],
         },
       ],

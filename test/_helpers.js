@@ -378,7 +378,8 @@ function bicaraLonggar(game, picks) {
 //   tuduh    false untuk berhenti sebelum tuduhan
 //   linimasa false untuk tidak menyusun linimasa
 //   opsional baca buku besar, kotak foto, dan ceruk lorong bawah (bukti opsional Bab 5 yang masih bisa diambil di Bab 6)
-export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = true, linimasa = true, turun = true, opsional = true } = {}) {
+//   banding  false untuk tidak membandingkan bukti (hasilnya: hampir tidak ada bukti Terverifikasi)
+export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = true, linimasa = true, turun = true, opsional = true, banding = true } = {}) {
   const { game, sched } = ctx;
   if (game.state.chapter < 6) game.beginNextChapter();
   sched.advance(9000);
@@ -457,7 +458,7 @@ export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = tru
   game.interact('h_ratna');
   bicaraLonggar(game, ['Telepon dinding bertanda 3', 'Tidak apa-apa']);
 
-  bandingkanSemua(game);
+  if (banding) bandingkanSemua(game);
   if (linimasa) susunLinimasaBenar(game);
   if (tuduh) game.accuse('maya', { suspect: 'arya', evidence: ['ev_rekaman_terakhir_rusak', 'ev_pengakuan_hadi', 'ev_buku_tamu'].filter((id) => game.state.evidence.found.includes(id)) });
 }

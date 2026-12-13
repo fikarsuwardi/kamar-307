@@ -13,7 +13,7 @@ export const bab5Objectives = [
   {
     id: 'o_pintu_depan',
     text: 'Lampu lobi padam dan seseorang mengunci sesuatu di sisi luar. Periksa pintu depan di lobi.',
-    done: { flag: 'pintu_depan_dicoba' },
+    done: { any: [{ flag: 'pintu_depan_dicoba' }, { flag: 'intro_pintu_bawah' }, { flag: 'masuk_lorong_bawah' }] },
   },
   {
     id: 'o_kunci_tua',

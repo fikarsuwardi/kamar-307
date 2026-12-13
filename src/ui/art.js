@@ -112,6 +112,12 @@ function lobi(s) {
         : '') +
       // sofa
       `<rect x="8" y="58" width="32" height="13" rx="2" fill="#3a2229"/><rect x="8" y="55" width="32" height="6" rx="2" fill="#4a2b33"/><rect x="10" y="71" width="2" height="3" fill="#15100f"/><rect x="36" y="71" width="2" height="3" fill="#15100f"/>` +
+      // Bab 5, jalur bawa_naik: Bima duduk di sofa dengan jaket Dimas di bahunya
+      (s.bimaSofa
+        ? `<path d="M16.5 66 Q15 54 22.5 49.5 Q29 49.5 31.5 55 Q33.5 60 32.5 66 Z" fill="#4a3a2c"/>` +
+          `<path d="M18.5 64 Q19 57 21.5 54" fill="none" stroke="#c79a78" stroke-width="1.8" stroke-linecap="round"/><path d="M30 64 Q29.6 58 27.6 55" fill="none" stroke="#c79a78" stroke-width="1.8" stroke-linecap="round"/>` +
+          `<circle cx="24" cy="44.6" r="4" fill="#c79a78"/><path d="M20 43.8 Q20.2 39.6 24 39.6 Q27.8 39.6 28 43.8 Q24 42 20 43.8 Z" fill="#15110e"/>`
+        : '') +
       // lift
       `<rect x="44" y="24" width="24" height="46" fill="#2a2f3a" stroke="#0c0e12" stroke-width="0.6"/>` +
       `<rect x="46" y="28" width="10" height="40" fill="#586070"/><rect x="56" y="28" width="10" height="40" fill="#4f5766"/>` +

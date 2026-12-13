@@ -39,7 +39,7 @@ export const bab5Sequences = {
         at: 0,
         do: [
           { audio: 'lift_berhenti_lantai_minus' },
-          n('Pukul 05.52. Lift yang sudah mati sejak tadi malam berhenti, jauh di bawahmu. Bukan di lantai satu. Ada bunyi pintu logam menggeser terbuka, dan tidak ada lantai di bawah lobi di panel lift itu.', 'suara'),
+          n('Pukul 05.52. Lift yang sudah mati sejak subuh tadi berhenti, jauh di bawahmu. Bukan di lantai satu. Ada bunyi pintu logam menggeser terbuka, dan tidak ada lantai di bawah lobi di panel lift itu.', 'suara'),
         ],
       },
       {
@@ -169,7 +169,7 @@ export const bab5Sequences = {
         do: [
           { set: 'bima_naik' },
           n('Kamu memapahnya berdiri. Ia ringan sekali, dan kakinya bergetar seperti anak kuda baru. Ia tidak menoleh ke belakang pada sel itu, dan kamu tahu itu bukan karena ia lega.'),
-          { ...n('Bu Ratna menunggu di ujung lorong. Ia membukakan pintu besi di atas tanpa bertanya apa pun, lalu berdiri menyamping supaya kalian lewat.', 'aksi'), when: { flag: 'ratna_ikut' } },
+          { ...n('Bu Ratna mendahului kalian menaiki tangga besi dan mendorong pintu di atas tanpa bertanya apa pun, lalu berdiri menyamping supaya kalian lewat.', 'aksi'), when: { flag: 'ratna_ikut' } },
         ],
       },
       {

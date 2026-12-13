@@ -599,7 +599,7 @@ const arsipBawah = {
             { set: 'tahu_kusnadi_kurir' },
             n('Buku besar bersampul hitam, diisi dengan satu tangan yang tegas, sama dengan tulisan di tanda tangan di surat-surat lama. Tujuh nama yang kamu kenal ada di dalamnya, masing-masing dengan angka biaya dan satu kata di sampingnya: selesai. Kecuali yang terakhir: menunggu persetujuan.'),
             n('Wiryo Kusnadi tercatat bukan hanya sebagai tamu. Sejak 2009: kurir kecil. 2014: "ingin keluar, tidak diizinkan." Kakek Dimas bukan hanya orang yang hilang. Ia ikut sebelum ia hilang.', 'pikiran'),
-            n('Maret 2004: biaya pemakaman atas nama "Ratna", dibayar tunai, tanpa keluarga yang hadir. Di bawahnya, jasa seorang perawat "S." untuk luka robek di wajah seorang perempuan muda. Mulai Mei 2004, gaji "Ratna" dibayar tiap bulan, dengan tanda terima ditandatangani huruf g berekor panjang.'),
+            n('Maret 2004: biaya pemakaman atas nama "Ratna", dibayar tunai. Di bawahnya, jasa seorang perawat "S." untuk luka robek di wajah seorang perempuan muda. Mulai Mei 2004, gaji "Ratna" dibayar tiap bulan, dengan tanda terima ditandatangani huruf g berekor panjang.'),
             n('Kamu mencatat apa yang tertulis, bukan artinya. Artinya belum bisa kamu pastikan dari satu buku.', 'pikiran'),
             { evidence: 'ev_buku_besar' },
             { note: 'note_buku_besar' },

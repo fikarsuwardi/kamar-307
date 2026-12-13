@@ -40,6 +40,8 @@ const lobi = {
     { when: { chapter: { gte: 4 } }, state: { liftDead: true, stairsDark: true } },
     // Bab 5: semua lampu lobi padam dan pintu depan terkunci dari luar.
     { when: { chapter: { gte: 5 } }, state: { dark: true, frontDoor: true } },
+    // Bab 5, jalur bawa_naik: Bima duduk di sofa lobi dengan jaket Dimas.
+    { when: { flag: 'bima_naik' }, state: { bimaSofa: true } },
   ],
   description: [
     {

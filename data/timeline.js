@@ -47,7 +47,7 @@ export const TIMELINE = [
   },
   {
     id: 't_ratna_dimakamkan',
-    label: 'Buku besar mencatat biaya pemakaman atas nama "Ratna", dibayar tunai, tanpa keluarga yang hadir (Maret 2004).',
+    label: 'Buku besar mencatat biaya pemakaman atas nama "Ratna", dibayar tunai (Maret 2004).',
     at: 'Maret 2004',
     order: 3.5,
     requires: ['ev_buku_besar'],

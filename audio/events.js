@@ -202,6 +202,38 @@ export const AUDIO_EVENTS = {
     chapter: 4,
     steps: [{ cue: 'tangis_anak', dir: 'atas', dist: 'jauh', gain: 0.55, caption: '[Tangis anak, jauh di atas]' }],
   },
+  // Pita jalur 1 di dek perekam PABX (2004): seorang perempuan muda memanggil polisi, lalu satu klik dan nada putus.
+  // Lamanya ucapan sekitar 7,5 detik (dikunci tes): ucapan mulai di 1200 ms, pita dipotong di 8800 ms.
+  rekaman_telepon_2004: {
+    chapter: 4,
+    steps: [
+      { cue: 'pita_putar', dir: 'dekat', dist: 'dekat', gain: 0.7, bed: 9.4, caption: '[Roda pita berputar, desis saluran telepon]' },
+      {
+        at: 1200,
+        cue: 'suara_ratna_rekaman',
+        dir: 'dekat',
+        dist: 'sedang',
+        gain: 0.9,
+        phrases: ['Halo, polisi? Saya Ratna, dari Hotel Aruna.', 'Tolong, di lantai tiga ada yang'],
+        speaker: 'Perempuan muda, di pita jalur 1',
+      },
+      { at: 8800, cue: 'pita_stop', potong: true, dir: 'dekat', dist: 'dekat', gain: 0.9, caption: '[Satu klik tajam di tengah kalimat]' },
+      { at: 8860, cue: 'nada_putus', dir: 'dekat', dist: 'dekat', gain: 0.6, caption: '[Nada putus panjang]' },
+    ],
+  },
+  // Gembok sandi pintu utilitas: klik tiap tombol, bunyi buntu saat salah, satu klik berat saat terbuka.
+  gembok_ditekan: {
+    chapter: 4,
+    steps: [{ cue: 'pita_stop', potong: true, pitch: 1.35, dir: 'dekat', dist: 'dekat', gain: 0.55, caption: '[Klik tombol gembok]' }],
+  },
+  gembok_salah: {
+    chapter: 4,
+    steps: [{ cue: 'pita_stop', pitch: 0.85, dir: 'dekat', dist: 'dekat', gain: 0.7, caption: '[Bunyi buntu, keempat tombol melenting kembali]' }],
+  },
+  gembok_terbuka_klik: {
+    chapter: 4,
+    steps: [{ cue: 'kunci_berputar', dir: 'dekat', dist: 'dekat', gain: 0.8, caption: '[Gembok terbuka dengan satu klik berat]' }],
+  },
 
   // ----- Bab 5: Malam Ketujuh -----
   hening_sebelum_pintu_bawah: {

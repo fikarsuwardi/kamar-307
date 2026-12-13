@@ -11,7 +11,18 @@
 import { clockAngles } from './model.js';
 import { PELAT } from '../../data/pelat.js';
 
-export const ART_IDS = ['lobi', 'lorong_3', 'kamar_307', 'ruang_arsip', 'pelat_dinding', 'ruang_rekam'];
+export const ART_IDS = [
+  'lobi',
+  'lorong_3',
+  'kamar_307',
+  'ruang_arsip',
+  'pelat_dinding',
+  'ruang_rekam',
+  'tangga_servis',
+  'kantor_ratna',
+  'gembok_utilitas',
+  'ruang_utilitas',
+];
 
 const f = (n) => Math.round(n * 100) / 100;
 
@@ -93,7 +104,7 @@ function lobi(s) {
       `<rect x="46" y="28" width="10" height="40" fill="#586070"/><rect x="56" y="28" width="10" height="40" fill="#4f5766"/>` +
       `<rect x="46" y="28" width="1.4" height="40" fill="#7b8596" fill-opacity="0.5"/><rect x="55.6" y="28" width="0.8" height="40" fill="#14171d"/>` +
       `<rect x="49" y="36" width="14" height="6" fill="#e8e1c8"/><text x="56" y="40.4" font-size="3.4" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#7a1f1f">RUSAK</text>` +
-      `<rect x="51" y="25.2" width="10" height="1.8" fill="#2a0e0e"/><circle cx="56" cy="26.1" r="0.8" fill="#c0392b"/>` +
+      `<rect x="51" y="25.2" width="10" height="1.8" fill="#2a0e0e"/><circle cx="56" cy="26.1" r="0.8" fill="${s.liftDead ? '#3a1a18' : '#c0392b'}"/>` +
       // papan kunci
       `<rect x="76" y="14" width="41" height="18" fill="#3b2b1f" stroke="#1b120b" stroke-width="0.5"/>${hooks}` +
       // jam dinding
@@ -106,6 +117,13 @@ function lobi(s) {
       // tangga
       `<rect x="130" y="30" width="26" height="40" fill="#10131a"/>${steps}` +
       `<line x1="128" y1="68" x2="156" y2="36" stroke="#6b5a3e" stroke-width="0.8"/>` +
+      // Bab 4: tangga utama gelap bersama lift (satu aliran), pita pembatas, dan sebilah cahaya dari pintu servis
+      (s.stairsDark
+        ? `<rect x="129" y="29" width="28" height="42" fill="#020305" fill-opacity="0.8"/>` +
+          `<line x1="128" y1="46" x2="157" y2="46" stroke="#c9a24f" stroke-width="0.7" stroke-dasharray="2.2 1.4"/>` +
+          `<rect x="134" y="38" width="17" height="5" fill="#d9d3c0"/><text x="142.5" y="41.6" font-size="2.6" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#7a1f1f">DITUTUP</text>` +
+          `<rect x="156.4" y="34" width="2.8" height="38" fill="#f2c27a" fill-opacity="0.6"/>`
+        : '') +
       // resepsionis atau kursi kosong
       (rec
         ? `<path d="M86 53 Q87 44 96 43 Q105 44 106 53 Z" fill="#2d3a4a"/><circle cx="96" cy="37" r="4.4" fill="#c79a78"/><path d="M91.4 36.4 Q91.6 31.2 96 31.2 Q100.4 31.2 100.6 36.4 Q96 33.4 91.4 36.4 Z" fill="#15110e"/>`
@@ -474,7 +492,217 @@ function rekam(s) {
   );
 }
 
-const BUILDERS = { lobi, lorong_3: lorong, kamar_307: kamar, ruang_arsip: arsip, pelat_dinding: pelat, ruang_rekam: rekam };
+// ---------------------------------------------------------------------------------------------
+// Bab 4: tangga servis. Posisi benda mengikuti hotspot di story/bab4/rooms.js.
+function tanggaServis(s) {
+  let steps = '';
+  for (let i = 0; i < 9; i++) {
+    const x = 96 + i * 6.2;
+    const y = 74 - i * 4.6;
+    steps += `<rect x="${f(x)}" y="${f(y)}" width="${f(160 - x)}" height="4.6" fill="${i % 2 ? '#3a3f3c' : '#444a46'}" stroke="#171a18" stroke-width="0.25"/>`;
+  }
+  const hadi = s.hadi
+    ? `<ellipse cx="83" cy="80" rx="7" ry="1.4" fill="#000" fill-opacity="0.35"/>` +
+      `<path d="M77 78 Q76 62 83 60 Q90 62 89 78 Z" fill="#4a5a52"/>` +
+      `<circle cx="83" cy="55" r="4" fill="#b98c6a"/><path d="M79.2 54 Q79.6 50 83 50 Q86.4 50 86.8 54 Q83 52.4 79.2 54 Z" fill="#cfcfc8"/>` +
+      `<rect x="77.2" y="68.4" width="11.6" height="1.4" fill="#2b2118"/>` +
+      `<circle cx="80.2" cy="70.6" r="0.9" fill="#a9a064"/><circle cx="83" cy="70.9" r="0.9" fill="#8f8a6b"/><circle cx="85.8" cy="70.6" r="0.9" fill="#a9a064"/>` +
+      `<line x1="83" y1="71.4" x2="83" y2="74.4" stroke="#b33b3b" stroke-width="0.5"/>` +
+      `<line x1="90" y1="58" x2="94" y2="80" stroke="#6b5a3e" stroke-width="0.8"/><path d="M92 77 L97 80 L90.6 80.4 Z" fill="#a5894f"/>`
+    : '';
+  return wrap(
+    'tangga_servis',
+    'Tangga servis dari beton: pintu besi bergembok ke bawah di kiri, pintu kantor pengelola di tengah, tangga naik ke lantai 3 di kanan, satu bohlam telanjang',
+    `<defs><linearGradient id="tsWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c211f"/><stop offset="1" stop-color="#2a2f2c"/></linearGradient></defs>` +
+      `<rect width="160" height="100" fill="url(#tsWall)"/><rect y="74" width="160" height="26" fill="#161917"/><rect y="73.4" width="160" height="0.8" fill="#0c0e0d"/>` +
+      `<line x1="0" y1="40" x2="96" y2="40" stroke="#222725" stroke-width="0.4"/><line x1="0" y1="58" x2="96" y2="58" stroke="#222725" stroke-width="0.4"/>` +
+      // bohlam telanjang
+      `<line x1="70" y1="0" x2="70" y2="11" stroke="#0c0e0d" stroke-width="0.5"/><circle cx="70" cy="12.4" r="1.7" fill="#f6d9a0"/>` +
+      `<ellipse class="lamp-glow" cx="70" cy="30" rx="56" ry="40" fill="url(#glow)"/>` +
+      // pintu besi ke bawah, rantai dan gembok
+      `<rect x="11" y="37" width="25" height="45" fill="#4a4f55" stroke="#14171a" stroke-width="0.5"/><rect x="13" y="39" width="21" height="41" fill="none" stroke="#33373c" stroke-width="0.4"/>` +
+      `<rect x="14" y="44" width="19" height="4.4" fill="#d9d3c0"/><text x="23.5" y="47.4" font-size="3" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#2a2a2a">GUDANG</text>` +
+      `<path d="M11 60 Q23 66 36 60" fill="none" stroke="#9aa0a6" stroke-width="0.9" stroke-dasharray="1.4 0.9"/>` +
+      `<rect x="20" y="62" width="7" height="6" rx="1" fill="#c9c9bd" stroke="#4a4a40" stroke-width="0.3"/><path d="M21.6 62 Q23.5 57.6 25.4 62" fill="none" stroke="#c9c9bd" stroke-width="0.9"/>` +
+      // pintu kantor pengelola
+      `<rect x="52" y="35" width="17" height="46" fill="#3a271b" stroke="#120b07" stroke-width="0.5"/><rect x="54" y="38" width="13" height="18" fill="none" stroke="#24160e" stroke-width="0.4"/><rect x="54" y="59" width="13" height="19" fill="none" stroke="#24160e" stroke-width="0.4"/>` +
+      `<rect x="54.2" y="28" width="12.6" height="4.4" fill="#b79a3c"/><text x="60.5" y="31.2" font-size="2.2" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#2a1a08">PENGELOLA</text>` +
+      `<circle cx="65.4" cy="58" r="0.8" fill="#c9a24f"/>` +
+      steps +
+      // pegangan tangga
+      `<line x1="94" y1="68" x2="160" y2="30" stroke="#6b6a58" stroke-width="0.8"/><line x1="100" y1="72" x2="100" y2="68" stroke="#6b6a58" stroke-width="0.6"/><line x1="124" y1="58" x2="124" y2="51" stroke="#6b6a58" stroke-width="0.6"/><line x1="148" y1="44" x2="148" y2="37" stroke="#6b6a58" stroke-width="0.6"/>` +
+      hadi +
+      // pintu ke lobi di sisi dekat
+      `<rect x="68" y="90" width="24" height="10" fill="#0a0c0b"/><rect x="70" y="91.6" width="20" height="8.4" fill="#f2c27a" fill-opacity="0.12"/>`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bab 4: kantor Bu Ratna.
+function kantor(s) {
+  const ratna = s.ratna !== false;
+  const maps = ['#5c3a2c', '#2e4a5e', '#4a5e3a', '#5e4a2e', '#3a3a5e'];
+  let berkas = '';
+  [20.5, 29].forEach((y, r) => {
+    berkas += `<rect x="66" y="${y + 6}" width="30" height="1" fill="#3a2a1b"/>`;
+    for (let c = 0; c < 5; c++) {
+      berkas += `<rect x="${f(67 + c * 5.4)}" y="${y}" width="4.6" height="6" fill="${maps[(c + r) % 5]}" stroke="#0c0b0a" stroke-width="0.2"/>`;
+    }
+  });
+  berkas += `<rect x="92" y="20.5" width="4.6" height="6" fill="#8b1f1f" stroke="#0c0b0a" stroke-width="0.2"/><rect x="92.6" y="22.2" width="3.4" height="1.4" fill="#e8e1c8"/>`;
+  const figure = ratna
+    ? `<ellipse cx="40" cy="82" rx="9" ry="1.6" fill="#000" fill-opacity="0.35"/>` +
+      `<path d="M31 80 Q30 58 40 54 Q50 58 49 80 Z" fill="#6f7279"/><path d="M36 54 L40 66 L44 54 Z" fill="#8a8d92"/>` +
+      `<circle cx="40" cy="47" r="4.6" fill="${s.turned ? '#2a2018' : '#c79a78'}"/>` +
+      (s.turned
+        ? `<circle cx="40" cy="49" r="3.4" fill="#2a2018"/><circle cx="40" cy="43" r="2.6" fill="#2a2018"/>`
+        : `<path d="M35.4 46 Q36 41 40 41 Q44 41 44.6 46 Q40 43.8 35.4 46 Z" fill="#1d1612"/><circle cx="40" cy="42.2" r="2.4" fill="#1d1612"/>` +
+          `<line x1="36.2" y1="47.4" x2="38.2" y2="51.4" stroke="#a67a62" stroke-width="0.35"/>`) +
+      `<rect x="32" y="72" width="16" height="1.4" fill="#2b2118"/><circle cx="35" cy="74.2" r="1" fill="#a9a064"/><circle cx="38.4" cy="74.6" r="1" fill="#8f8a6b"/><circle cx="42" cy="74.4" r="1" fill="#a9a064"/>`
+    : '';
+  return wrap(
+    'kantor_ratna',
+    'Kantor pengelola hotel: jendela berhujan, rak berkas dengan satu map merah, meja dengan bloknot, lemari arsip besi, brankas hijau, dan Bu Ratna berkardigan abu-abu',
+    `<defs><linearGradient id="ktWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241d19"/><stop offset="1" stop-color="#31271f"/></linearGradient></defs>` +
+      `<rect width="160" height="100" fill="url(#ktWall)"/><rect y="78" width="160" height="22" fill="#1a130e"/><rect y="77.4" width="160" height="0.8" fill="#0d0907"/>` +
+      // jendela hujan
+      `<rect x="6" y="14" width="26" height="38" fill="#2a303a"/><rect x="7.5" y="15.5" width="23" height="35" fill="#0b1119"/><ellipse cx="19" cy="33" rx="12" ry="17" fill="url(#cold)"/>` +
+      rain(8, 30, 16, 49, 10, 3) +
+      `<line x1="19" y1="15.5" x2="19" y2="50.5" stroke="#2a303a" stroke-width="0.9"/><rect x="5" y="50" width="28" height="1.8" fill="#2a303a"/>` +
+      // rak berkas
+      `<rect x="64" y="17" width="34" height="23" fill="#2a1d14" stroke="#150e08" stroke-width="0.4"/>${berkas}` +
+      // lemari arsip besi
+      `<rect x="100" y="28" width="17" height="48" fill="#4a5056" stroke="#14171a" stroke-width="0.5"/>` +
+      [0, 1, 2, 3].map((i) => `<rect x="101.4" y="${f(29.4 + i * 11.6)}" width="14.2" height="10.4" fill="#3f454b" stroke="#252a2e" stroke-width="0.3"/><rect x="106.2" y="${f(33.4 + i * 11.6)}" width="4.6" height="1.2" fill="#9aa0a6"/>`).join('') +
+      (s.drawerOpen ? `<polygon points="101.4,41 115.6,41 118,47 99,47" fill="#5a6168" stroke="#252a2e" stroke-width="0.3"/><rect x="103" y="42" width="11" height="3.2" fill="#e8e1c8" fill-opacity="0.9"/>` : '') +
+      // brankas hijau
+      `<rect x="129" y="44" width="22" height="36" fill="#2f4a3a" stroke="#0e1a13" stroke-width="0.6"/><rect x="131" y="46" width="18" height="32" fill="none" stroke="#1f3328" stroke-width="0.4"/>` +
+      `<circle cx="140" cy="60" r="5" fill="#3d5a48" stroke="#0e1a13" stroke-width="0.4"/><circle cx="140" cy="60" r="2.2" fill="#b79a3c"/><line x1="140" y1="55.6" x2="140" y2="57.2" stroke="#e8e1c8" stroke-width="0.4"/>` +
+      `<rect x="145.6" y="58" width="2.2" height="7" rx="0.6" fill="#b79a3c"/>` +
+      // meja
+      `<polygon points="52,66 100,66 104,74 48,74" fill="#4d3524"/><rect x="48" y="74" width="56" height="6" fill="#36251a"/>` +
+      `<g transform="rotate(-4 90 68)"><rect x="84" y="62.4" width="11" height="7.6" fill="#e8e1c8" stroke="#9a8f70" stroke-width="0.25"/><line x1="85.6" y1="64.6" x2="93" y2="64.4" stroke="#7a7058" stroke-width="0.25"/><line x1="85.6" y1="66.4" x2="93" y2="66.2" stroke="#7a7058" stroke-width="0.25"/></g>` +
+      `<ellipse cx="58" cy="66.4" rx="2.6" ry="0.9" fill="#1b1b1b"/><line x1="58" y1="66.4" x2="58" y2="58" stroke="#1b1b1b" stroke-width="0.7"/><polygon points="53.6,54 62.4,54 64.4,59.6 51.6,59.6" fill="#2f6e55"/>` +
+      `<ellipse class="lamp-glow" cx="60" cy="68" rx="30" ry="14" fill="url(#glow)"/>` +
+      `<rect x="68" y="61.4" width="10" height="5" rx="1" fill="#15171a"/><circle cx="72" cy="63.2" r="1.4" fill="#2a2d31"/>` +
+      figure,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bab 4: gembok sandi pintu utilitas, tampak dekat. Tombol 0, 1, dan 3 mengilap (petunjuk teka-teki).
+const GEMBOK_TOMBOL = [
+  { d: 1, x: 28.8, y: 47 },
+  { d: 2, x: 54.4, y: 47 },
+  { d: 3, x: 80, y: 47 },
+  { d: 4, x: 105.6, y: 47 },
+  { d: 5, x: 131.2, y: 47 },
+  { d: 6, x: 28.8, y: 68 },
+  { d: 7, x: 54.4, y: 68 },
+  { d: 8, x: 80, y: 68 },
+  { d: 9, x: 105.6, y: 68 },
+  { d: 0, x: 131.2, y: 68 },
+];
+
+function gembok(s) {
+  const entered = Math.max(0, Math.min(4, Number(s.entered) || 0));
+  let keys = '';
+  for (const k of GEMBOK_TOMBOL) {
+    const shiny = k.d === 0 || k.d === 1 || k.d === 3;
+    keys +=
+      `<rect x="${f(k.x - 8)}" y="${f(k.y - 7)}" width="16" height="14" rx="1.6" fill="${shiny ? '#cfd2d6' : '#55585d'}" stroke="#0e0f11" stroke-width="0.5"/>` +
+      (shiny ? `<rect x="${f(k.x - 7)}" y="${f(k.y - 6)}" width="14" height="3" rx="1" fill="#ffffff" fill-opacity="0.35"/>` : `<rect x="${f(k.x - 7)}" y="${f(k.y + 3)}" width="14" height="3" rx="1" fill="#3a3c3f" fill-opacity="0.6"/>`) +
+      `<text x="${k.x}" y="${f(k.y + 3.4)}" font-size="9" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="${shiny ? '#1c1d20' : '#9a9da2'}">${k.d}</text>`;
+  }
+  let slots = '';
+  for (let i = 0; i < 4; i++) {
+    const x = 43 + i * 19;
+    slots += `<rect x="${x}" y="14" width="15" height="14" rx="1.4" fill="#0b0c0e" stroke="#2a2c30" stroke-width="0.5"/>`;
+    if (i < entered) slots += `<circle cx="${f(x + 7.5)}" cy="21" r="3.2" fill="${s.open ? '#7fb069' : '#e6c25a'}"/>`;
+  }
+  return wrap(
+    'gembok_utilitas',
+    'Gembok sandi di pintu besi tanpa nomor: sepuluh tombol dalam dua baris, tiga di antaranya mengilap, dan empat lubang tampilan di atasnya',
+    `<defs><linearGradient id="gmDoor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#40454b"/><stop offset="1" stop-color="#2c3035"/></linearGradient></defs>` +
+      `<rect width="160" height="100" fill="url(#gmDoor)"/>` +
+      `<line x1="12" y1="0" x2="12" y2="100" stroke="#23262a" stroke-width="0.5"/><line x1="148" y1="0" x2="148" y2="100" stroke="#23262a" stroke-width="0.5"/>` +
+      `<path d="M22 0 Q24 20 21 40 Q23 70 20 100" fill="none" stroke="#6b4a35" stroke-width="0.6" stroke-opacity="0.45"/><path d="M138 0 Q135 30 139 55 Q136 80 138 100" fill="none" stroke="#6b4a35" stroke-width="0.6" stroke-opacity="0.45"/>` +
+      // pelat gembok baru di atas karat lama
+      `<rect x="14" y="6" width="132" height="76" rx="3" fill="#2a2d31" stroke="#0e0f11" stroke-width="0.7"/><rect x="16" y="8" width="128" height="72" rx="2" fill="none" stroke="#4d5157" stroke-width="0.4"/>` +
+      slots +
+      keys +
+      // lampu kecil di atas pintu
+      `<ellipse class="lamp-glow" cx="80" cy="40" rx="70" ry="38" fill="url(#glow)" fill-opacity="0.2"/>`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bab 4: ruang utilitas (PABX, dek perekam, papan klip, kotak sekering).
+function utilitas(s) {
+  let jacks = '';
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 9; c++) {
+      jacks += `<circle cx="${f(26 + c * 4.6)}" cy="${f(23 + r * 5.6)}" r="1" fill="#0b0c0e" stroke="#6b6f75" stroke-width="0.25"/>`;
+    }
+    jacks += `<rect x="63.4" y="${f(21.6 + r * 5.6)}" width="3.6" height="2.4" fill="#d9d3c0"/>`;
+  }
+  const cables =
+    `<path d="M30 25 Q28 40 34 52" fill="none" stroke="#c4651e" stroke-width="0.8"/><path d="M39 25 Q44 38 40 52" fill="none" stroke="#2a6e9a" stroke-width="0.8"/>` +
+    `<path d="M48 31 Q54 44 49 52" fill="none" stroke="#c4651e" stroke-width="0.8"/><path d="M57 37 Q61 46 56 52" fill="none" stroke="#7a8a3a" stroke-width="0.8"/>`;
+  const deck =
+    `<rect x="78" y="52" width="30" height="16" rx="1" fill="#1c1d20" stroke="#08090a" stroke-width="0.4"/>` +
+    `<rect x="80" y="54" width="14" height="8" fill="#0d0f12"/>` +
+    `<circle cx="84" cy="58" r="1.6" fill="#3d3f44"/><circle cx="90" cy="58" r="1.6" fill="#3d3f44"/>` +
+    (s.deckEmpty ? '' : `<rect x="80.6" y="54.6" width="12.8" height="6.8" fill="#2b2b30"/><rect x="82" y="55.6" width="9.6" height="2.4" fill="#e8e1c8"/>`) +
+    `<rect x="97" y="55" width="8" height="2.4" fill="#8b1f1f"/><rect x="97" y="59" width="8" height="2.4" fill="#c8c8c0"/><rect x="97" y="63" width="8" height="2.4" fill="#c8c8c0"/>`;
+  const board =
+    `<line x1="120" y1="18" x2="120" y2="24" stroke="#6b5a3e" stroke-width="0.5"/>` +
+    `<rect x="113" y="24" width="14" height="22" fill="#5a4a30" stroke="#2a2012" stroke-width="0.4"/>` +
+    (s.logTaken
+      ? ''
+      : `<rect x="114.6" y="26" width="10.8" height="17.6" fill="#e8e1c8" stroke="#8a7f62" stroke-width="0.25"/>` +
+        `<line x1="116" y1="29" x2="124" y2="29" stroke="#7a7058" stroke-width="0.3"/><line x1="116" y1="32" x2="124" y2="32" stroke="#7a7058" stroke-width="0.3"/><line x1="116" y1="35" x2="124" y2="35" stroke="#7a7058" stroke-width="0.3"/>` +
+        `<line x1="115.4" y1="38.6" x2="124.6" y2="38.6" stroke="#b33b3b" stroke-width="0.6"/>`) +
+    `<rect x="117" y="22.6" width="6" height="2.4" fill="#8a8d92"/>`;
+  const box =
+    `<rect x="133" y="20" width="18" height="28" fill="#3d4247" stroke="#0e1114" stroke-width="0.5"/>` +
+    (s.boxOpen
+      ? `<polygon points="133,20 126,23 126,45 133,48" fill="#4a5056" stroke="#0e1114" stroke-width="0.4"/>`
+      : `<rect x="135" y="22" width="14" height="24" fill="none" stroke="#252a2e" stroke-width="0.4"/>`) +
+    [0, 1, 2].map((i) => `<rect x="${f(136 + i * 4.2)}" y="26" width="3" height="8" rx="0.6" fill="${i === 1 ? '#0e1114' : '#c9a24f'}"/>`).join('') +
+    `<rect x="136" y="38" width="12" height="2" fill="#d9d3c0" fill-opacity="0.7"/>`;
+  return wrap(
+    'ruang_utilitas',
+    'Ruang utilitas yang sempit: papan PABX dengan ratusan lubang dan kabel jingga, dek perekam kaset, papan klip berisi cetakan, dan kotak sekering abu-abu',
+    `<defs><linearGradient id="utWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14171a"/><stop offset="1" stop-color="#22262a"/></linearGradient></defs>` +
+      `<rect width="160" height="100" fill="url(#utWall)"/><rect y="76" width="160" height="24" fill="#0e1012"/><rect y="75.4" width="160" height="0.8" fill="#08090a"/>` +
+      // kabel tebal dari langit-langit ke jalur 2 papan PABX
+      `<path d="M16 0 Q18 12 30 22" fill="none" stroke="#0b0c0e" stroke-width="2.4"/><path d="M16 0 Q18 12 30 22" fill="none" stroke="#2a2c30" stroke-width="0.5"/>` +
+      // papan PABX
+      `<rect x="22" y="16" width="48" height="38" fill="#2c3036" stroke="#0e1114" stroke-width="0.6"/>${jacks}${cables}` +
+      // meja kecil dan dek
+      `<rect x="72" y="68" width="42" height="3" fill="#33231a"/><rect x="74" y="71" width="3" height="14" fill="#2a1d14"/><rect x="109" y="71" width="3" height="14" fill="#2a1d14"/>` +
+      deck +
+      board +
+      box +
+      `<ellipse class="lamp-glow" cx="90" cy="30" rx="70" ry="40" fill="url(#glow)" fill-opacity="0.28"/>` +
+      // pintu keluar di sisi dekat
+      `<rect x="62" y="90" width="36" height="10" fill="#0a0b0c"/><rect x="64" y="91.6" width="32" height="8.4" fill="#f2c27a" fill-opacity="0.1"/>`,
+  );
+}
+
+const BUILDERS = {
+  lobi,
+  lorong_3: lorong,
+  kamar_307: kamar,
+  ruang_arsip: arsip,
+  pelat_dinding: pelat,
+  ruang_rekam: rekam,
+  tangga_servis: tanggaServis,
+  kantor_ratna: kantor,
+  gembok_utilitas: gembok,
+  ruang_utilitas: utilitas,
+};
 
 export function renderArt(artId, artState = {}) {
   const build = BUILDERS[artId];

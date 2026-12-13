@@ -7,11 +7,19 @@
  * Bab 2 supaya perilaku Bab 1 tidak berubah. Ruang arsip (ruangan baru Bab 2) ada di story/bab2/rooms.js.
  * Kamar 307 dan lorong lantai 3 juga dipakai Bab 3 (cabang `chapter >= 3`). Pelat di dinding dan ruang rekam
  * (ruangan baru Bab 3) ada di story/bab3/rooms.js.
+ * Lobi, lorong lantai 3, dan Kamar 307 juga dipakai Bab 4 (cabang `chapter >= 4`): lift mati dan tangga utama gelap, jadi
+ * naik dan turun lewat tangga servis. Ruangan baru Bab 4 (tangga servis, kantor Bu Ratna, gembok dan ruang utilitas)
+ * ada di story/bab4/rooms.js.
  */
+import { KEPUTUSAN_SIAP } from '../bab4/objectives.js';
+
 const n = (text, kind) => (kind ? { narrate: text, kind } : { narrate: text });
 
 // Bab 2: Dimas kembali ke mejanya (dan menghindar) sampai ia pergi lagi setelah dialog.
-const DIMAS_DI_MEJA = { all: [{ flag: 'dimas_kembali' }, { not: { flag: 'dimas_pergi' } }] };
+// Bab 4: ia sudah kembali bekerja sepanjang sisa malam, jadi selalu di meja.
+const DIMAS_DI_MEJA = {
+  any: [{ all: [{ flag: 'dimas_kembali' }, { not: { flag: 'dimas_pergi' } }] }, { chapter: { gte: 4 } }],
+};
 
 // ---------------------------------------------------------------------------------------------
 // Lobi
@@ -25,6 +33,8 @@ const lobi = {
     { when: { any: [{ not: { flag: 'punya_kunci_307' } }, { flag: 'masuk_307' }] }, state: { key307: true } },
     { when: { chapter: { gte: 2 } }, state: { arsipDoor: true, drawer: true } },
     { when: DIMAS_DI_MEJA, state: { receptionist: true } },
+    // Bab 4: lift mati total dan tangga utama gelap (satu aliran listrik).
+    { when: { chapter: { gte: 4 } }, state: { liftDead: true, stairsDark: true } },
   ],
   description: [
     {
@@ -38,6 +48,10 @@ const lobi = {
     {
       when: DIMAS_DI_MEJA,
       text: 'Lobi yang sama, masih sunyi. Dimas sudah kembali ke mejanya dan tidak mengangkat kepala. Jam dinding masih berhenti.',
+    },
+    {
+      when: { chapter: { gte: 4 } },
+      text: 'Lift dan tangga utama mati. Sebilah cahaya kuning keluar dari pintu servis yang terbuka sedikit di samping tangga.',
     },
   ],
   onEnter: [
@@ -64,6 +78,14 @@ const lobi = {
         n('03.14. Kamu turun lagi ke lobi sambil menggenggam kertas kuning itu. Meja resepsionis masih kosong, dan teh Dimas sudah berhenti mengepul.'),
         n('Suara itu membacakan enam nama sebelum namamu. Hotel mana pun mencatat tamunya di suatu tempat, dan nama-nama itu pasti tertulis.'),
         n('Di dinding sebelah papan kunci ada pintu kecil dengan pelat kuningan: ARSIP. Tadi bayangan lampu menutupinya.'),
+      ],
+    },
+    {
+      when: { all: [{ chapter: { gte: 4 } }, { not: { flag: 'intro_lobi_bab4' } }] },
+      do: [
+        { set: 'intro_lobi_bab4' },
+        n('Pukul lima lewat. Kamu turun ke lobi lewat jalan lain, dan lobi ini sekarang terdengar seperti ruangan yang kehilangan jantungnya: tidak ada dengung lift, tidak ada kabel yang mengeluh.'),
+        n('Dimas ada di mejanya, dengan lampu meja satu-satunya yang menyala. Ia sudah mendengar langkahmu sejak tangga servis, dan tidak menoleh.'),
       ],
     },
     {
@@ -96,6 +118,27 @@ const lobi = {
       w: 27,
       h: 20,
       on: [
+        // Bab 4: setelah keputusan Dimas hanya bicara seperlunya, sebelum itu wawancara lalu keputusan.
+        {
+          when: { all: [{ chapter: { gte: 4 } }, { flag: 'keputusan_percaya', is: 'ratna' }] },
+          do: [n('Dimas tidak mengangkat kepala dari register. "Ada yang bisa saya bantu, Bu." Nadanya sama seperti nada orang yang menjawab pertanyaan tamu yang tidak ia kenal.')],
+        },
+        {
+          when: { all: [{ chapter: { gte: 4 } }, { flag: 'keputusan_percaya', is: 'dimas' }] },
+          do: [n('Dimas mengangguk padamu sebelum kamu sempat bertanya. "Kalau Ibu perlu apa-apa, bilang saja. Pintu servis, tangga, apa pun." Untuk pertama kalinya matanya tidak lari darimu.')],
+        },
+        {
+          when: { all: [{ chapter: { gte: 4 } }, KEPUTUSAN_SIAP, { not: { flag: 'keputusan_percaya' } }] },
+          do: [{ say: 'percaya_dialog' }],
+        },
+        {
+          when: { all: [{ chapter: { gte: 4 } }, { not: { flag: 'dimas_wawancara' } }] },
+          do: [{ say: 'dimas_bab4' }],
+        },
+        {
+          when: { chapter: { gte: 4 } },
+          do: [n('Dimas mengangkat wajah sebentar. "Sudah, Bu?" Ia menunggu Ibu memutuskan sesuatu, dan kamu belum selesai mengumpulkan yang ingin kamu putuskan.')],
+        },
         { when: DIMAS_DI_MEJA, do: [{ say: 'dimas_menghindar' }] },
         {
           when: { flag: 'malam1_selesai' },
@@ -185,6 +228,10 @@ const lobi = {
       h: 42,
       on: [
         {
+          when: { chapter: { gte: 4 } },
+          do: [n('Papan RUSAK masih di tempatnya, dan lampu indikator di atas pintu padam. Kamu menekan tombolnya sekali. Tidak ada kabel yang mengeluh lagi. Lift ini sudah berhenti sepenuhnya.')],
+        },
+        {
           when: { flag: 'lift_ditekan' },
           do: [
             n('Lift tetap diam. Di dalam dindingnya, kabel baja mengeluh sebentar, lalu hening.'),
@@ -202,12 +249,13 @@ const lobi = {
     },
     {
       id: 'h_tangga',
-      label: 'Tangga ke lantai 3',
+      labels: [{ when: { chapter: { gte: 4 } }, text: 'Pintu servis (tangga utama gelap)' }, { text: 'Tangga ke lantai 3' }],
       x: 89.4,
       y: 54,
       w: 14,
       h: 32,
       on: [
+        { when: { chapter: { gte: 4 } }, do: [{ goto: 'tangga_servis' }] },
         { when: { flag: 'izin_naik' }, do: [{ goto: 'lorong_3' }] },
         {
           do: [n('Dimas mengangkat wajah dari bukunya. "Maaf, Bu. Tamu yang belum terdaftar tidak boleh naik."')],
@@ -384,6 +432,9 @@ const lorong3 = {
       w: 7.5,
       h: 24,
       on: [
+        // Bab 4: gembok sandi baru (teka-teki), lalu ruang PABX di baliknya.
+        { when: { flag: 'utilitas_terbuka' }, do: [{ goto: 'ruang_utilitas' }] },
+        { when: { chapter: { gte: 4 } }, do: [{ goto: 'gembok_utilitas' }] },
         {
           when: { all: [{ has: 'ev_kertas_lukisan' }, { not: { flag: 'utilitas_300_dilihat' } }] },
           do: [
@@ -404,12 +455,25 @@ const lorong3 = {
     },
     {
       id: 'h_turun',
-      label: 'Tangga turun ke lobi (di belakangmu)',
+      labels: [{ when: { chapter: { gte: 4 } }, text: 'Pintu servis ke tangga (di belakangmu)' }, { text: 'Tangga turun ke lobi (di belakangmu)' }],
       x: 50,
       y: 91,
       w: 26,
       h: 12,
-      on: [{ do: [{ goto: 'lobi' }] }],
+      on: [
+        // Bab 4: tangga utama gelap bersama lift, hanya pintu servis yang terbuka.
+        {
+          when: { all: [{ chapter: { gte: 4 } }, { not: { flag: 'gerendel_dikenal' } }] },
+          do: [
+            { set: 'gerendel_dikenal' },
+            n('Di belakangmu, di dinding sebelah tangga utama yang gelap, ada pintu besi berat dengan gerendel tebal. Gerendelnya sudah terbuka.'),
+            n('Tanganmu sudah menarik tuasnya sebelum kamu sempat berpikir, tepat di tempat tuas itu paling macet, seolah tahu persis berapa kuat harus menekan. Kamu tidak ingat pernah membuka pintu ini.', 'pikiran'),
+            { goto: 'tangga_servis' },
+          ],
+        },
+        { when: { chapter: { gte: 4 } }, do: [{ goto: 'tangga_servis' }] },
+        { do: [{ goto: 'lobi' }] },
+      ],
     },
   ],
 };
@@ -620,6 +684,18 @@ const kamar307 = {
       w: 12,
       h: 20,
       on: [
+        {
+          when: { all: [{ chapter: { gte: 4 } }, { flag: 'kabel_utilitas_dilihat' }] },
+          do: [
+            n('Telepon putar hitam, kembali statis. Sekarang kamu tahu ke mana kabelnya pergi: ke dinding yang sama dengan kabel mikrofon, lalu ke langit-langit, lalu ke papan PABX di ujung lorong.'),
+          ],
+        },
+        {
+          when: { chapter: { gte: 4 } },
+          do: [
+            n('Telepon putar hitam. Kamu mengangkat gagangnya dan tidak ada nada sambung, hanya statis yang tadi sempat berubah menjadi nada putus. Kabelnya masuk ke dinding, dan kamu belum tahu ke mana.'),
+          ],
+        },
         {
           do: [
             n('Telepon putar hitam. Kamu mengangkat gagangnya. Tidak ada nada sambung. Hanya statis halus, seperti ruangan lain yang sedang menahan napas di ujung sana.'),

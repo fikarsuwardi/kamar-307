@@ -428,9 +428,9 @@ test('Bab 3 tuntas hanya setelah keputusan, Twist 1 terverifikasi, jebakan dibon
   assert.equal(game.flag('tuntas_bab3'), true);
   const done = ofType('chapter:complete').filter((c) => c.chapter === 3);
   assert.equal(done.length, 1);
-  assert.deepEqual(done[0].next, { n: 4, label: 'Bab 4: Tamu yang Tidak Pernah Keluar', playable: false });
+  assert.deepEqual(done[0].next, { n: 4, label: 'Bab 4: Tamu yang Tidak Pernah Keluar', playable: true });
   assert.match(done[0].endText, /Kamar 307 tidak dikutuk/);
-  assert.equal(game.pendingChapter(), null, 'Bab 4 belum bisa dimainkan');
+  assert.equal(game.pendingChapter().n, 4, 'Bab 4 siap dimulai setelah Bab 3 tuntas');
   assert.equal(game.objective(), null);
   // Mengubah susunan setelah tuntas tidak mengumumkan bab selesai dua kali.
   game.moveOnTimeline('t_maya_bangun', 1);

@@ -189,6 +189,8 @@ const VOICES = {
   suara_arya_rekaman: { text: ['Maya.'], voice: { whisper: false, f0: 108, scale: 0.88, gain: 0.5, vibrato: 3.2, rate: 0.9, drift: 0.94, tape: true } },
   suara_maya_rekaman: { text: ['Ayah.'], voice: { whisper: false, f0: 208, scale: 1.12, gain: 0.5, vibrato: 4.2, rate: 0.92, drift: 0.92, tape: true } },
   suara_nara_rekaman: { text: ['Aku.'], voice: { whisper: false, f0: 168, scale: 1.02, gain: 0.5, vibrato: 3.8, rate: 0.9, drift: 0.93, tape: true } },
+  // Bab 4: perempuan muda di pita perekam jalur telepon (2004), terengah dan disaring seperti suara dari saluran telepon tua.
+  suara_ratna_rekaman: { text: ['Halo.'], voice: { whisper: false, f0: 236, scale: 1.16, gain: 0.5, vibrato: 4.6, rate: 0.95, drift: 0.9, tape: true } },
 };
 
 export function isSpeechCue(cue) {
@@ -302,6 +304,7 @@ export const RECIPES = {
   suara_arya_rekaman: speechRecipe('suara_arya_rekaman'),
   suara_maya_rekaman: speechRecipe('suara_maya_rekaman'),
   suara_nara_rekaman: speechRecipe('suara_nara_rekaman'),
+  suara_ratna_rekaman: speechRecipe('suara_ratna_rekaman'),
 
   napas_berat(ctx, out, t, o = {}) {
     const p = o.pitch ?? 1;

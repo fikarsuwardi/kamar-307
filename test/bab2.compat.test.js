@@ -203,6 +203,18 @@ test('linimasa: urutan benar menurut data, tanpa dua peristiwa dengan urutan sam
   const orders = game.content.timeline.map((e) => e.order);
   assert.equal(new Set(orders).size, orders.length);
   const sorted = [...game.content.timeline].sort((a, b) => a.order - b.order);
-  assert.deepEqual(sorted.map((e) => e.id), ['t_maya_bangun', 't_maya_rekam', 't_hilang_pertama', 't_hilang_wiryo', 't_hilang_ketujuh', 't_bima_masuk', 't_bima_keluar_register', 't_jam_berhenti']);
+  assert.deepEqual(sorted.map((e) => e.id), [
+    't_maya_bangun',
+    't_maya_rekam',
+    't_ratna_menelepon',
+    't_hilang_pertama',
+    't_hilang_wiryo',
+    't_hilang_ketujuh',
+    't_surat_dimas',
+    't_arya_meninggal',
+    't_bima_masuk',
+    't_bima_keluar_register',
+    't_jam_berhenti',
+  ]);
   for (const e of game.content.timeline) assert.ok(game.registry.get(e.source), `${e.id}: bukti sumber ada`);
 });

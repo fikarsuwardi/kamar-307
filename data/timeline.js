@@ -8,6 +8,8 @@
  * label memuat waktunya, supaya urutan bisa disimpulkan dari bacaan.
  *
  * Bab 3 menambah satu peristiwa di awal (t_maya_bangun, dibuka oleh buku catatan Maya); urutan lainnya bergeser satu.
+ * Bab 4 menambah tiga peristiwa: panggilan Bu Ratna ke polisi (Maret 2004), surat Dimas (Oktober 2024), dan wafatnya
+ * Pak Arya (Desember 2024). Yang lain bergeser menurut kronologi sebenarnya, jadi sebelas peristiwa seluruhnya.
  *
  * Tahun-tahun di sini mengikuti usulan di docs/story-bible.md (bagian 10 dan 11): usulan, bisa diubah.
  */
@@ -31,10 +33,19 @@ export const TIMELINE = [
     mystery: 'maya',
   },
   {
+    id: 't_ratna_menelepon',
+    label: 'Bu Ratna, waktu itu resepsionis muda, menelepon polisi dari meja resepsi pukul 03.00 pada malam Maya meninggal. Sambungannya terputus setelah tiga puluh delapan detik (Maret 2004).',
+    at: 'Maret 2004',
+    order: 3,
+    requires: ['ev_log_panggilan'],
+    source: 'ev_log_panggilan',
+    mystery: 'maya',
+  },
+  {
     id: 't_hilang_pertama',
     label: 'Hendra Pratama, wartawan, check-in di Kamar 307 dan tidak pernah check-out (tahun 2006).',
     at: '2006',
-    order: 3,
+    order: 4,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
@@ -43,7 +54,7 @@ export const TIMELINE = [
     id: 't_hilang_wiryo',
     label: 'Wiryo Kusnadi, kurir, check-in di Kamar 307 dan tidak pernah check-out (tahun 2014).',
     at: '2014',
-    order: 4,
+    order: 5,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
@@ -52,16 +63,34 @@ export const TIMELINE = [
     id: 't_hilang_ketujuh',
     label: 'Gunawan Setiadi, polisi, check-in di Kamar 307 dan tidak pernah check-out (tahun 2023).',
     at: '2023',
-    order: 5,
+    order: 6,
     requires: ['ev_buku_tamu'],
     source: 'ev_buku_tamu',
     mystery: 'tamu',
   },
   {
+    id: 't_surat_dimas',
+    label: 'Dimas mengirim surat kepada Pak Arya: jelaskan sendiri nasib Wiryo Kusnadi, atau Dimas yang akan menjelaskannya (Oktober 2024).',
+    at: 'Oktober 2024',
+    order: 7,
+    requires: ['ev_surat_ancaman_dimas'],
+    source: 'ev_surat_ancaman_dimas',
+    mystery: 'tamu',
+  },
+  {
+    id: 't_arya_meninggal',
+    label: 'Pak Arya Wijayakusuma meninggal, menurut Bu Ratna dan Dimas (Desember 2024, dua tahun lalu).',
+    at: 'Desember 2024',
+    order: 8,
+    requires: ['ev_kesaksian_ratna'],
+    source: 'ev_kesaksian_ratna',
+    mystery: 'maya',
+  },
+  {
     id: 't_bima_masuk',
     label: 'Bima check-in di Kamar 307 (tanggal 9, pukul 21.10).',
     at: '21.10',
-    order: 6,
+    order: 9,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
     mystery: 'bima',
@@ -70,7 +99,7 @@ export const TIMELINE = [
     id: 't_bima_keluar_register',
     label: 'Register mencatat Bima check-out pukul 02.40 (dini hari, tanggal 10).',
     at: '02.40',
-    order: 7,
+    order: 10,
     requires: ['ev_catatan_checkout'],
     source: 'ev_catatan_checkout',
     mystery: 'bima',
@@ -79,7 +108,7 @@ export const TIMELINE = [
     id: 't_jam_berhenti',
     label: 'Jam tangan Bima berhenti di dalam kamar pukul 03.13 (dini hari, tanggal 10).',
     at: '03.13',
-    order: 8,
+    order: 11,
     requires: ['ev_jam_bima'],
     source: 'ev_jam_bima',
     mystery: 'bima',

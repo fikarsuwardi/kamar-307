@@ -1,5 +1,5 @@
 /*
- * Kerangka enam bab. Bab 1 sampai 3 bisa dimainkan (playable: true); Bab 4 sampai 6 hanya kerangka data
+ * Kerangka enam bab. Bab 1 sampai 4 bisa dimainkan (playable: true); Bab 5 dan 6 hanya kerangka data
  * supaya sistem lain (audio, catatan kasus, progres) sudah tahu bentuk akhirnya.
  *
  * Aturan brief untuk setiap bab: satu penemuan besar, satu event audio khas, satu keputusan pemain,
@@ -18,6 +18,7 @@
 import { bab1Objectives, bab1CompleteWhen } from './bab1/objectives.js';
 import { bab2Objectives, bab2CompleteWhen } from './bab2/objectives.js';
 import { bab3Objectives, bab3CompleteWhen } from './bab3/objectives.js';
+import { bab4Objectives, bab4CompleteWhen } from './bab4/objectives.js';
 
 export const chapters = [
   {
@@ -74,7 +75,7 @@ export const chapters = [
     n: 4,
     title: 'Tamu yang Tidak Pernah Keluar',
     label: 'Bab 4: Tamu yang Tidak Pernah Keluar',
-    playable: false,
+    playable: true,
     mystery: ['tamu', 'maya'],
     summary:
       'Nara mewawancarai Bu Ratna dan Dimas. Keduanya memberi versi berbeda tentang malam kematian Maya. Dimas pernah mengirim surat ancaman kepada Pak Arya. Bu Ratna pernah menelepon polisi, tetapi panggilannya diputus.',
@@ -82,6 +83,10 @@ export const chapters = [
     audioEvent: 'panggilan_terputus',
     decision: 'Siapa yang dipercaya sebagai saksi utama, versi Bu Ratna atau versi Dimas, dan siapa yang diberi tahu tentang rekaman.',
     hotelChange: 'Lift berhenti total. Dimas dan Bu Ratna mulai memperlakukan Nara secara berbeda, sesuai siapa yang ia percaya.',
+    objectives: bab4Objectives,
+    completeWhen: bab4CompleteWhen,
+    endText: 'Dua orang bercerita tentang malam yang sama, dan tidak satu pun ceritanya cukup. Sebuah panggilan yang terputus dua puluh dua tahun lalu dan sebuah surat yang tidak pernah dibalas masih bisa dibaca hari ini. Di bawah tangga ini ada pintu yang belum terbuka.',
+    enter: [{ chapter: 4 }, { time: '05.06' }, { goto: 'kamar_307' }, { sequence: 'bab4_pembuka' }],
   },
   {
     n: 5,

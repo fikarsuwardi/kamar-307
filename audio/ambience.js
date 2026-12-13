@@ -71,6 +71,12 @@ export const ROOM_MIX = {
   // Bab 3: pelat di dinding (telinga hampir menempel ke dinding) dan ruang rekam (kedap, hujan nyaris hilang).
   pelat_dinding: { hujan: 0.7, jam: 0, dengung: 1.6 },
   ruang_rekam: { hujan: 0, jam: 0.5, dengung: 1.9 },
+  // Bab 4: tangga servis (beton, dengung rendah), kantor Bu Ratna (hujan di jendela, jam meja), gembok dan ruang utilitas
+  // (dengung mesin PABX, tanpa hujan).
+  tangga_servis: { hujan: 0.3, jam: 0, dengung: 1.4 },
+  kantor_ratna: { hujan: 0.55, jam: 0.7, dengung: 0.9 },
+  gembok_utilitas: { hujan: 0.2, jam: 0, dengung: 1.5 },
+  ruang_utilitas: { hujan: 0, jam: 0.2, dengung: 2 },
 };
 
 /*

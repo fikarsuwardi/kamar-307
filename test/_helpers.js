@@ -113,3 +113,83 @@ export function mainkanBab3(ctx, { salin }) {
   game.placeOnTimeline('t_maya_bangun');
   for (let i = 0; i < 8; i++) game.moveOnTimeline('t_maya_bangun', -1);
 }
+
+// ---------- Jalur Bab 4 (dipakai bab4.flow dan bab4.compat) ----------
+export const URUTAN_LINIMASA_BAB4 = [
+  't_maya_bangun',
+  't_maya_rekam',
+  't_ratna_menelepon',
+  't_hilang_pertama',
+  't_hilang_wiryo',
+  't_hilang_ketujuh',
+  't_surat_dimas',
+  't_arya_meninggal',
+  't_bima_masuk',
+  't_bima_keluar_register',
+  't_jam_berhenti',
+];
+
+// Dari lorong lantai 3 ke ruang utilitas dengan sandi benar (0, 3, 1, 3).
+export function bukaGembok({ game, sched }) {
+  game.interact('h_utilitas');
+  for (const d of [0, 3, 1, 3]) game.interact(`h_tombol_${d}`);
+  sched.advance(2500);
+}
+
+// Dari awal Bab 4 (Kamar 307) sampai tuntas. Dua rute wawancara menurut `keputusan_dimas` yang sudah ada di simpanan.
+// `percaya`: 'ratna' atau 'dimas'. Mengembalikan konteks yang sama supaya tes bisa memeriksa hasilnya.
+export function mainkanBab4(ctx, { percaya = 'ratna' } = {}) {
+  const { game, sched } = ctx;
+  if (game.state.chapter < 4) game.beginNextChapter();
+  sched.advance(9000);
+  const terbuka = game.flag('keputusan_dimas') !== 'ancam'; // Dimas terbuka bila Bab 1 dijalani dengan `sabar`
+
+  // Turun lewat tangga servis, wawancara Dimas di meja resepsi.
+  game.interact('h_pintu_keluar');
+  game.interact('h_turun');
+  game.interact('h_ke_lobi');
+  game.interact('h_resepsionis');
+  playDialogue(game, terbuka ? ['Ada yang lain', 'Itu cukup'] : ['pertanyaan lain', 'Nama Wiryo Kusnadi', 'Itu cukup']);
+
+  // Wawancara Bu Ratna di kantornya, lalu berkas dan meja.
+  game.interact('h_tangga');
+  game.interact('h_pintu_kantor');
+  game.interact('h_ratna');
+  playDialogue(game, ['Itu cukup']);
+  game.interact('h_lemari_arsip');
+  game.interact('h_rak_berkas');
+  game.interact('h_meja_kantor');
+  game.interact('h_keluar_kantor');
+
+  // Ruang utilitas: gembok, PABX, log, pita, kunci.
+  game.interact('h_ke_lorong');
+  bukaGembok(ctx);
+  game.interact('h_papan_pabx');
+  game.interact('h_log_pabx');
+  game.interact('h_dek_pita');
+  sched.advance(14000);
+  game.interact('h_kotak_sekering');
+  game.interact('h_keluar_utilitas');
+
+  // Membandingkan bukti.
+  for (const [a, b] of [
+    ['ev_surat_ancaman_dimas', 'ev_buku_tamu'],
+    ['ev_surat_ancaman_dimas', 'ev_pelat_nama'],
+    ['ev_laporan_2004', 'ev_log_panggilan'],
+    ['ev_log_panggilan', 'ev_rekaman_panggilan'],
+    ['ev_log_panggilan', 'ev_kesaksian_ratna'],
+    ['ev_rekaman_panggilan', 'ev_kesaksian_ratna'],
+    ['ev_kesaksian_dimas', 'ev_kesaksian_ratna'],
+  ]) {
+    game.compareEvidence(a, b);
+  }
+
+  // Keputusan di meja resepsi.
+  game.interact('h_turun');
+  game.interact('h_ke_lobi');
+  game.interact('h_resepsionis');
+  playDialogue(game, ['sudah memutuskan', percaya === 'ratna' ? 'versi Bu Ratna' : 'versi Dimas']);
+  sched.advance(7000);
+
+  game.setTimeline(URUTAN_LINIMASA_BAB4);
+}

@@ -96,7 +96,7 @@ for (const [berkas, awal] of Object.entries(SELESAI)) {
       for (const [id, st] of Object.entries(lama)) {
         if (st === 'terverifikasi') assert.equal(status(game, id), 'terverifikasi', `${id} tetap terverifikasi`);
       }
-      assert.deepEqual(ofType('chapter:complete').filter((c) => c.chapter === 6).map((c) => c.part), ['bagian pertama']);
+      assert.deepEqual(ofType('chapter:complete').filter((c) => c.chapter === 6).map((c) => c.finale), [true], 'kartu akhir membuka keputusan akhir');
       assert.equal(ctx.bus.errors.length, 0);
 
       // Bahan Tahap B: delapan bukti inti Terverifikasi, lima bukti Ratna-Maya Terverifikasi, tuduhan tersimpan.
@@ -126,7 +126,8 @@ for (const [berkas, awal] of Object.entries(SELESAI)) {
       assert.equal(b.game.flag('tuntas_bab6'), true);
       assert.equal(b.game.flag('keputusan_ingatan'), ingatan);
       assert.equal(b.game.pendingChapter(), null, 'tidak ada bab sesudah Bab 6');
-      assert.equal(b.game.objective(), null);
+      assert.equal(b.game.objective().id, 'o_temui_ratna', 'Tahap A tuntas: tujuan berikutnya menemui Bu Ratna');
+      assert.ok(b.game.pendingFinale(), 'keputusan akhir masih menunggu sesudah muat ulang');
       assert.equal(b.ofType('chapter:complete').length, 0, 'tidak diumumkan ulang saat muat');
       assert.deepEqual(b.game.state.evidence.status, game.state.evidence.status);
     });

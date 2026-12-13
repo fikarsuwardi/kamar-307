@@ -16,6 +16,9 @@
  * Lobi, lorong lantai 3, dan tangga servis (story/bab4/rooms.js) juga dipakai Bab 6 (cabang `chapter >= 6`): Dimas sudah
  * pergi dan meninggalkan catatan, jam dinding berdetak lagi sesudah rekaman terakhir didengar, Bima di sofa memakai dialog
  * baru, dan gerendel pintu servis lantai 3 bisa diperiksa. Tidak ada ruangan baru di Bab 6.
+ * Bab 6, Tahap B: lobi memuat keputusan akhir (flag `akhir_dimulai`: Bu Ratna berdiri di depan meja resepsionis dengan kunci
+ * induk) dan satu keadaan gambar per ending (flag `akhir_pintu` ditambah `ending`: pintu depan terbuka). Lihat
+ * story/bab6/keputusan.js.
  */
 import { KEPUTUSAN_SIAP } from '../bab4/objectives.js';
 
@@ -51,6 +54,14 @@ const lobi = {
     { when: { flag: 'bima_naik' }, state: { bimaSofa: true } },
     // Bab 6: jam dinding berdetak lagi sesudah rekaman terakhir didengar. Jarum detik berputar, jam tetap 03.14 (detik diam bila gerak dikurangi).
     { when: { flag: 'jam_berdetak' }, state: { clock: '03.14', clockSweep: true } },
+    // Bab 6, Tahap B: Bu Ratna menunggu di depan meja resepsionis dengan kunci induk (keputusan akhir).
+    { when: { flag: 'akhir_dimulai' }, state: { finale: true, receptionist: false } },
+    // Pintu depan terbuka sesudah keputusan akhir: pagi di luar, rantai jatuh. Satu keadaan gambar per ending.
+    { when: { flag: 'akhir_pintu' }, state: { dark: false, dim: false, frontDoor: false, doorOpen: true, finale: false } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'kebenaran_terbuka' }] }, state: { ending: 'kebenaran_terbuka' } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'keadilan_pahit' }] }, state: { ending: 'keadilan_pahit' } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'hotel_menang' }] }, state: { ending: 'hotel_menang' } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'rahasia' }] }, state: { ending: 'rahasia' } },
   ],
   description: [
     {
@@ -74,12 +85,20 @@ const lobi = {
       text: 'Semua lampu padam. Hanya cahaya kelabu dari kaca yang masih sampai ke lantai. Pintu depan terkunci dari luar.',
     },
     {
-      when: { all: [{ chapter: { gte: 6 } }, { not: { flag: 'jam_berdetak' } }] },
+      when: { all: [{ chapter: { gte: 6 } }, { not: { flag: 'jam_berdetak' } }, { not: { flag: 'akhir_dimulai' } }] },
       text: 'Pagi, dan lobi benar-benar kosong. Meja resepsionis ditinggalkan, cangkirnya dingin. Jam dinding masih berhenti di 03.13.',
     },
     {
-      when: { all: [{ chapter: { gte: 6 } }, { flag: 'jam_berdetak' }] },
+      when: { all: [{ chapter: { gte: 6 } }, { flag: 'jam_berdetak' }, { not: { flag: 'akhir_dimulai' } }] },
       text: 'Pagi, dan lobi benar-benar kosong. Meja resepsionis ditinggalkan, cangkirnya dingin. Jam dinding berdetak lagi, pelan, dari 03.14.',
+    },
+    {
+      when: { all: [{ flag: 'akhir_dimulai' }, { not: { flag: 'akhir_pintu' } }] },
+      text: 'Pagi kelabu di balik kaca pintu depan. Bu Ratna berdiri di depan meja resepsionis, kunci induk di tangannya. Pintu itu masih dirantai dari luar. Jam dinding berdetak.',
+    },
+    {
+      when: { flag: 'akhir_pintu' },
+      text: 'Pintu depan terbuka. Udara pagi masuk, dan cahaya pucat jatuh di ubin lobi.',
     },
   ],
   onEnter: [
@@ -136,6 +155,7 @@ const lobi = {
   hotspots: [
     {
       id: 'h_resepsionis',
+      when: { not: { flag: 'akhir_dimulai' } },
       labels: [
         { when: DIMAS_DI_MEJA, text: 'Dimas, resepsionis malam' },
         { when: { chapter: { gte: 6 } }, text: 'Meja resepsionis (ditinggalkan)' },
@@ -384,6 +404,16 @@ const lobi = {
         { when: { chapter: { gte: 6 } }, do: [{ say: 'bima_lobi6' }] },
         { do: [{ say: 'bima_lobi' }] },
       ],
+    },
+    {
+      id: 'h_ratna_lobi',
+      label: 'Bu Ratna, di depan meja resepsionis',
+      when: { all: [{ flag: 'akhir_dimulai' }, { not: { flag: 'keputusan_akhir' } }] },
+      x: 60.6,
+      y: 42,
+      w: 27,
+      h: 20,
+      on: [{ do: [{ say: 'ratna_keputusan' }] }],
     },
   ],
 };

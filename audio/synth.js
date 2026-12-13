@@ -195,6 +195,9 @@ const VOICES = {
   // di kaset sapaan malam. Suara Bu Ratna sengaja hampir sama dengan suara Maya di pita: nada dan irama mirip, bukan sama.
   suara_hadi_rekaman: { text: ['Nona.'], voice: { whisper: false, f0: 120, scale: 0.9, gain: 0.5, vibrato: 3, rate: 0.9, drift: 0.94, tape: true } },
   suara_ratna_sekarang: { text: ['Selamat malam.'], voice: { whisper: false, f0: 200, scale: 1.11, gain: 0.5, vibrato: 4.1, rate: 0.92, drift: 0.92, tape: true } },
+  // Bab 6, Tahap B, Ending Rahasia: suara Bu Ratna yang sama dengan kaset sapaan malam, tetapi langsung di depan Nara
+  // (tanpa saringan pita) dan sedikit lebih lambat. Dipakai hanya di sana.
+  suara_maya_hidup: { text: ['Sekarang kamu tahu.'], voice: { whisper: false, f0: 202, scale: 1.11, gain: 0.5, vibrato: 4.1, rate: 0.82, drift: 0.9 } },
 };
 
 export function isSpeechCue(cue) {
@@ -311,6 +314,75 @@ export const RECIPES = {
   suara_ratna_rekaman: speechRecipe('suara_ratna_rekaman'),
   suara_hadi_rekaman: speechRecipe('suara_hadi_rekaman'),
   suara_ratna_sekarang: speechRecipe('suara_ratna_sekarang'),
+  suara_maya_hidup: speechRecipe('suara_maya_hidup'),
+
+  // Rantai pintu depan jatuh ke ubin teras: mata rantai berdenting satu demi satu, makin rapat, lalu dentuman terakhir.
+  // `potong`: didahului gigitan gunting baja (retakan tajam dan satu nada logam yang patah).
+  rantai_jatuh(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    let at = t;
+    if (o.potong) {
+      burst(ctx, out, at, { dur: 0.04, type: 'highpass', freq: 3600, gain: 0.5 });
+      tone(ctx, out, at, { type: 'triangle', f: 1500 * p, fEnd: 420 * p, dur: 0.16, gain: 0.18, attack: 0.001 });
+      thump(ctx, out, at + 0.04, { f: 140 * p, dur: 0.12, gain: 0.4 });
+      at += 0.34;
+    }
+    const gaps = [0, 0.06, 0.11, 0.15, 0.22, 0.27, 0.37, 0.46, 0.62, 0.8, 1.05];
+    gaps.forEach((g, i) => {
+      const f = (3000 + ((i * 617) % 2400)) * p;
+      burst(ctx, out, at + g, { dur: 0.07, type: 'bandpass', freq: f, q: 9, gain: 0.3 * (1 - i * 0.05) });
+      tone(ctx, out, at + g, { type: 'triangle', f: f * 0.5, fEnd: f * 0.35, dur: 0.1, gain: 0.04, attack: 0.001 });
+    });
+    thump(ctx, out, at + 1.2, { f: 90 * p, dur: 0.3, gain: 0.55 });
+    burst(ctx, out, at + 1.2, { dur: 0.25, type: 'lowpass', freq: 700, gain: 0.12, attack: 0.02 });
+    return { dur: at - t + 1.8 };
+  },
+
+  // Sirene polisi dari jauh: dua kali naik turun yang makin keras, lalu berhenti melambat. Tanpa gambar, tanpa kejutan.
+  sirene_jauh(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1100;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    osc.frequency.setValueAtTime(620 * p, t);
+    let at = t;
+    for (let i = 0; i < 2; i++) {
+      osc.frequency.linearRampToValueAtTime(900 * p, at + 1.1);
+      osc.frequency.linearRampToValueAtTime(620 * p, at + 2.2);
+      g.gain.linearRampToValueAtTime(0.03 + i * 0.05, at + 1.1);
+      g.gain.linearRampToValueAtTime(0.045 + i * 0.05, at + 2.2);
+      at += 2.2;
+    }
+    osc.frequency.linearRampToValueAtTime(540 * p, at + 1.2);
+    g.gain.linearRampToValueAtTime(0.0001, at + 1.2);
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(at + 1.3);
+    return { dur: at - t + 1.3 };
+  },
+
+  // Modem tua menyambung lewat saluran telepon: nada sambung, lalu lengkingan dua nada yang berganti cepat dan desis.
+  nada_modem(ctx, out, t, o = {}) {
+    const p = o.pitch ?? 1;
+    tone(ctx, out, t, { type: 'sine', f: 425 * p, dur: 0.5, gain: 0.12, attack: 0.02, hold: 0.4 });
+    let at = t + 1;
+    tone(ctx, out, at, { type: 'sine', f: 2100 * p, dur: 0.3, gain: 0.12, attack: 0.01, hold: 0.7 });
+    at += 1.1;
+    const seq = [1200, 2400, 1200, 980, 1800, 2400, 1650, 1200, 2250, 1500, 2400, 1200];
+    seq.forEach((f, i) => {
+      tone(ctx, out, at + i * 0.13, { type: 'square', f: f * p, dur: 0.1, gain: 0.05, attack: 0.002 });
+    });
+    burst(ctx, out, at, { dur: 1.7, type: 'bandpass', freq: 2200, q: 0.7, gain: 0.07, attack: 0.3 });
+    at += 1.7;
+    tone(ctx, out, at, { type: 'sine', f: 425 * p, dur: 0.7, gain: 0.1, attack: 0.05, hold: 0.5 });
+    return { dur: at - t + 1.3 };
+  },
 
   // Jam dinding yang berdetak lagi: klik kering tiap detik, berhenti di detik terakhir sedikit lebih lambat.
   jam_tik(ctx, out, t, o = {}) {

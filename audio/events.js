@@ -335,6 +335,35 @@ export const AUDIO_EVENTS = {
     chapter: 6,
     steps: [{ cue: 'langkah_jauh', dir: 'belakang', dist: 'sedang', gain: 0.6, count: 5, light: true, caption: '[Langkah kecil di belakangmu]' }],
   },
+
+  // Tahap B: keputusan akhir dan pintu depan. `nara_hampir_keluar` dan `ending_maya` ada di bagian "Dari brief" di atas.
+  // Jalur 3: modem tua menyambung, lalu tersambung ke saluran darurat.
+  akhir_modem: {
+    chapter: 6,
+    steps: [{ cue: 'nada_modem', dir: 'dekat', dist: 'dekat', gain: 0.55, caption: '[Nada sambung, lalu lengkingan dua nada modem tua yang menyambung]' }],
+  },
+  akhir_sirene: {
+    chapter: 6,
+    steps: [{ cue: 'sirene_jauh', dir: 'depan', dist: 'jauh', gain: 0.5, caption: '[Sirene mendekat dari jauh, lalu melambat di depan hotel]' }],
+  },
+  // Dimas dan polisi memutus rantai dari luar: gigitan gunting baja, rantai jatuh ke ubin teras.
+  rantai_dipotong: {
+    chapter: 6,
+    steps: [{ cue: 'rantai_jatuh', potong: true, dir: 'depan', dist: 'sedang', gain: 0.85, caption: '[Gunting baja memutus rantai, rantai jatuh ke ubin teras]' }],
+  },
+  // Gembok dibuka dengan kunci induk dari dalam: satu klik berat, lalu rantai melorot dan jatuh.
+  rantai_dilepas: {
+    chapter: 6,
+    steps: [
+      { cue: 'pita_stop', potong: true, pitch: 1.3, dir: 'depan', dist: 'dekat', gain: 0.55, caption: '[Gembok terbuka dengan satu klik berat]' },
+      { at: 500, cue: 'rantai_jatuh', dir: 'depan', dist: 'sedang', gain: 0.75, caption: '[Rantai melorot dan jatuh ke ubin teras]' },
+    ],
+  },
+  // Ending Rahasia: kalimat yang sama dengan `ending_maya`, tetapi diucapkan langsung di depan Nara dengan suara Bu Ratna.
+  ending_maya_rahasia: {
+    chapter: 6,
+    steps: [{ at: 1500, cue: 'suara_maya_hidup', dir: 'depan', dist: 'dekat', gain: 0.9, phrases: ['Sekarang kamu tahu.'], speaker: 'Maya, di depanmu' }],
+  },
 };
 
 export const AUDIO_EVENT_IDS = Object.freeze(Object.keys(AUDIO_EVENTS));

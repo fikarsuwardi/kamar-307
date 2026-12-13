@@ -970,8 +970,9 @@ test('audio Bab 5: peristiwa khas bab semuanya terpakai cerita, tiap ruangan bar
     }
   }
   for (const id of ['pintu_bawah', 'lorong_bawah', 'pintu_sel', 'sel_bima', 'arsip_bawah']) assert.ok(id in ROOM_MIX, id);
-  // Bab 6 menambah tiga resep (dua suara dan jam_tik), jadi hitungan Bab 5 dikunci sebagai bagian dari 31.
-  assert.equal(Object.keys(RECIPES).length, 31, 'tidak ada resep sintesis baru di Bab 5; tiga tambahan semuanya milik Bab 6');
+  // Bab 6 menambah tujuh resep (Tahap A: dua suara dan jam_tik; Tahap B: suara_maya_hidup, rantai_jatuh, sirene_jauh, nada_modem),
+  // jadi hitungan Bab 5 dikunci sebagai bagian dari 35.
+  assert.equal(Object.keys(RECIPES).length, 35, 'tidak ada resep sintesis baru di Bab 5; tujuh tambahan semuanya milik Bab 6');
 });
 
 test('semua catatan Bab 5 yang dirujuk ada, dan tidak ada catatan Bab 5 yatim', () => {

@@ -5,8 +5,8 @@
  * Teks tujuan sama untuk semua jalur (keputusan_bima x keputusan_salinan), jadi ia menunjuk tempat dan bukan
  * jalur: Bima ada di sofa lobi bila kamu membawanya naik, dan di bawah palka lantai ruang rekam bila kamu meninggalkannya.
  *
- * Tahap A berhenti di sini: keputusan akhir, peristiwa "hampir keluar", empat ending, dan layar ending sengaja belum ada
- * (Tahap B). `tuduhan_dibuat` dipasang oleh Game.accuse begitu tuduhan pertama berhasil dicatat.
+ * Sembilan tujuan pertama adalah Tahap A. Tujuan kesepuluh (`o_temui_ratna`) membuka Tahap B: keputusan akhir di lobi
+ * (story/bab6/keputusan.js). `tuduhan_dibuat` dipasang oleh Game.accuse begitu tuduhan pertama berhasil dicatat.
  */
 
 // Salinan kaset yang bisa diputar: salinan rusak dari laci kelima (jalur mana pun), atau kaset asli di tas (jalur `salin`).
@@ -55,8 +55,14 @@ export const bab6Objectives = [
   },
   {
     id: 'o_tuduh',
-    text: 'Buka Catatan Kasus (tombol C), tab Pembunuh Maya, lalu tuduh seseorang dengan bukti yang kamu pegang. Kamu boleh mengubah tuduhanmu kapan saja.',
+    text: 'Buka Catatan Kasus (tombol C), tab Pembunuh Maya, lalu tuduh seseorang dengan bukti yang kamu pegang. Kamu boleh mengubah tuduhanmu sampai kamu mengambil keputusan terakhir di lobi.',
     done: { flag: 'tuduhan_dibuat' },
+  },
+  // Tahap B. Bukan syarat tuntasnya Tahap A (`tuntas_bab6` tetap berarti "jalan ke keputusan akhir terbuka").
+  {
+    id: 'o_temui_ratna',
+    text: 'Temui Bu Ratna di lobi. Ia menunggu dengan kunci induk dan satu tawaran. Sebelum menjawab, tuduhanmu masih bisa diubah di Catatan Kasus. Sesudahnya terkunci.',
+    done: { flag: 'keputusan_akhir' },
   },
 ];
 

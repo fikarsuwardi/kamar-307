@@ -100,16 +100,18 @@ function semuaTeksBab6() {
 // Bentuk bab
 // ---------------------------------------------------------------------------------------------
 
-test('Bab 6 bisa dimainkan sebagai bagian pertama: tujuan berurutan, syarat selesai, kartu akhir sebagian, tanpa bab sesudahnya', () => {
+test('Bab 6 bisa dimainkan: tujuan berurutan, syarat selesai Tahap A, keputusan akhir (finale), tanpa bab sesudahnya', () => {
   const c6 = chapters[5];
   assert.equal(c6.n, 6);
   assert.equal(c6.label, 'Bab 6: Check-out');
   assert.equal(c6.playable, true);
-  assert.equal(c6.partial, 'bagian pertama');
+  assert.equal(c6.partial, undefined, 'Tahap B ada: Bab 6 bukan lagi bagian pertama');
+  assert.ok(Array.isArray(c6.finale) && c6.finale.length >= 2, 'efek finale membuka keputusan akhir');
+  assert.ok(content.dialogues.ratna_keputusan, 'dialog keputusan akhir ada');
   assert.ok(c6.objectives.length >= 8);
   const ids = c6.objectives.map((o) => o.id);
   assert.equal(new Set(ids).size, ids.length, 'id tujuan unik');
-  assert.ok(c6.endText.includes('Keputusan terakhirmu belum bisa dimainkan'));
+  assert.ok(c6.endText.includes('Bu Ratna menunggumu di lobi'));
   assert.deepEqual(c6.enter.map((e) => Object.keys(e)[0]), ['chapter', 'time', 'goto', 'sequence']);
   assert.ok(content.sequences[c6.enter[3].sequence], 'urutan pembuka ada');
   // Satu penemuan besar, satu peristiwa audio, satu keputusan, satu perubahan hotel (brief tiap bab).
@@ -596,7 +598,7 @@ test('tuduhan sebelum Bab 6 ditolak (belum_terbuka), dan teks hasil tidak memboc
 // Selesai Tahap A
 // ---------------------------------------------------------------------------------------------
 
-test('Bab 6 Tahap A tuntas hanya setelah rekaman, keputusan, pengakuan, gerendel, jalur 3, linimasa, dan tuduhan; kartu akhir "bagian pertama"', () => {
+test('Bab 6 Tahap A tuntas hanya setelah rekaman, keputusan, pengakuan, gerendel, jalur 3, linimasa, dan tuduhan; kartu akhir membuka keputusan akhir', () => {
   const ctx = loadFixture(SIMPANAN['rekaman+salin']);
   const { game } = ctx;
   mainkanBab6(ctx, { tuduh: false, linimasa: false });
@@ -616,11 +618,13 @@ test('Bab 6 Tahap A tuntas hanya setelah rekaman, keputusan, pengakuan, gerendel
   assert.equal(game.flag('tuntas_bab6'), true);
   const done = ctx.ofType('chapter:complete').filter((c) => c.chapter === 6);
   assert.equal(done.length, 1);
-  assert.equal(done[0].part, 'bagian pertama');
+  assert.equal(done[0].part, '', 'tidak lagi "bagian pertama"');
+  assert.equal(done[0].finale, true, 'kartu akhir menawarkan keputusan akhir');
   assert.equal(done[0].next, null, 'tidak ada bab sesudah Bab 6');
-  assert.match(done[0].endText, /Keputusan terakhirmu belum bisa dimainkan/);
+  assert.match(done[0].endText, /Bu Ratna menunggumu di lobi/);
   assert.equal(game.pendingChapter(), null);
-  assert.equal(game.objective(), null);
+  assert.deepEqual(game.pendingFinale(), { n: 6, label: 'Bab 6: Check-out', started: false });
+  assert.equal(game.objective().id, 'o_temui_ratna');
   // Tidak diumumkan dua kali.
   game.accuse('maya', { suspect: 'hadi', evidence: ['ev_buku_tamu', 'ev_pelat_nama', 'ev_berkas_polisi'] });
   assert.equal(ctx.ofType('chapter:complete').filter((c) => c.chapter === 6).length, 1);
@@ -647,19 +651,17 @@ test('penjaga: Tahap A tidak pernah menyatakan Bu Ratna adalah Maya dan tidak me
   for (const re of terlarang) assert.doesNotMatch(teks, re, String(re));
 });
 
-test('penjaga: tidak ada "Sekarang kamu tahu.", tidak ada keputusan akhir, tidak ada teks ending, tidak ada layar ending', () => {
-  const semua = JSON.stringify({ rooms: content.rooms, dialogues: content.dialogues, sequences: content.sequences, notes: content.notes, evidence: content.evidence, chapters, intro: content.intro });
-  assert.doesNotMatch(semua, /Sekarang kamu tahu\./);
-  assert.doesNotMatch(semua, /keputusan_akhir/);
-  assert.doesNotMatch(semua, /Kebenaran Terbuka|Keadilan Pahit|Hotel Menang|Ending Rahasia/);
-  assert.doesNotMatch(semua, /"ending_maya"|"nara_hampir_keluar"/, 'peristiwa audio Tahap B tidak dipicu cerita');
-  // Peristiwa Tahap B ada di data audio tetapi tidak dipicu apa pun.
-  assert.ok(AUDIO_EVENTS.nara_hampir_keluar && AUDIO_EVENTS.ending_maya);
-  for (const f of ['index.html', 'src/ui/app.js', 'src/ui/casebookPanel.js']) {
-    const t = readFileSync(join(root, f), 'utf8');
-    assert.doesNotMatch(t, /Kebenaran Terbuka|Keadilan Pahit|Hotel Menang|Ending Rahasia|Sekarang kamu tahu\./, f);
-  }
-  // Standar rilis Ciptasa tidak dipasang di Tahap A.
+test('penjaga: Tahap A (cerita sebelum lobi akhir) tidak memuat "Sekarang kamu tahu.", teks ending, atau peristiwa audio Tahap B', () => {
+  const tahapA = JSON.stringify({ sequences: bab6Sequences, dialogues: Object.fromEntries(['bima_lobi6', 'bima_palka', 'dek_putar', 'hadi_bab6', 'ratna_bab6'].map((k) => [k, content.dialogues[k]])), evidence: bab6Evidence });
+  assert.doesNotMatch(tahapA, /Sekarang kamu tahu\./);
+  assert.doesNotMatch(tahapA, /keputusan_akhir/);
+  assert.doesNotMatch(tahapA, /Kebenaran Terbuka|Keadilan Pahit|Hotel Menang|Ending Rahasia/);
+  assert.doesNotMatch(tahapA, /"ending_maya"|"nara_hampir_keluar"/, 'peristiwa audio Tahap B tidak dipicu cerita Tahap A');
+  // Ruangan dan bab lain tidak memuat teks ending atau kalimat penutup.
+  const lain = JSON.stringify({ rooms: content.rooms, chapters, intro: content.intro });
+  assert.doesNotMatch(lain, /Sekarang kamu tahu\./);
+  assert.doesNotMatch(lain, /Kebenaran Terbuka|Keadilan Pahit|Hotel Menang|Ending Rahasia/);
+  // Standar rilis Ciptasa tidak dipasang (deploy menunggu Fikar).
   const app = readFileSync(join(root, 'src/ui/app.js'), 'utf8');
   assert.doesNotMatch(app, /trakteer|ko-fi|nickname|nama panggilan|visit/i);
 });
@@ -710,7 +712,8 @@ test('audio Bab 6: satu ambience, satu suara acak, satu keheningan mendadak sebe
   }
   // Tidak ada ruangan baru, jadi campuran ruangan tidak berubah, dan tiap ruangan Bab 6 punya campuran.
   for (const id of Object.keys(content.rooms)) assert.ok(id in ROOM_MIX, id);
-  assert.equal(Object.keys(RECIPES).length, 31);
+  // Tahap A menambah tiga resep (dua suara dan jam_tik), Tahap B empat lagi (suara_maya_hidup, rantai_jatuh, sirene_jauh, nada_modem).
+  assert.equal(Object.keys(RECIPES).length, 35);
   assert.ok(isSpeechCue('suara_hadi_rekaman') && isSpeechCue('suara_ratna_sekarang'));
   // Tanpa jumpscare atau monster: tidak ada suara mendadak keras di peristiwa Bab 6.
   for (const [id, e] of Object.entries(AUDIO_EVENTS)) if (e.chapter === 6) for (const s of e.steps) if (s.cue) assert.ok((s.gain ?? 1) <= 0.95, `${id}: gain wajar`);

@@ -120,12 +120,18 @@ export const chapters = [
     discovery: 'Rekaman terakhir Maya: Nara kecil berdiri di luar pintu Kamar 307. Nara pernah ada di hotel pada malam kematian Maya.',
     audioEvent: 'nara_temukan_rekaman_kecil',
     decision: 'Empat pilihan akhir: menyelamatkan Bima, menyebarkan bukti, menghapus rekaman, atau mengungkap masa lalunya sendiri.',
-    hotelChange: 'Hotel kosong menjelang subuh. Wujud akhir hotel mengikuti ending yang dipilih. Di Tahap A: Dimas pergi, jam dinding lobi yang berhenti di 03.13 berdetak lagi sesudah rekaman terakhir didengar.',
+    hotelChange: 'Dimas pergi, jam dinding lobi yang berhenti di 03.13 berdetak lagi sesudah rekaman terakhir didengar, dan pintu depan akhirnya terbuka. Wujud lobi sesudahnya mengikuti ending yang dipilih.',
     objectives: bab6Objectives,
     completeWhen: bab6CompleteWhen,
-    partial: 'bagian pertama',
     endText:
-      'Rekaman terakhir sudah kamu dengar sampai habis, dan kamu tahu siapa yang membuka pintu itu. Jam di lobi berdetak lagi, hotel ini hampir kosong, dan seseorang masih menunggu di kantornya dengan kunci induk di sabuknya. Keputusan terakhirmu belum bisa dimainkan di versi ini.',
+      'Rekaman terakhir sudah kamu dengar sampai habis, dan kamu tahu siapa yang membuka pintu itu. Jam di lobi berdetak lagi, hotel ini hampir kosong, dan Bu Ratna menunggumu di lobi dengan kunci induk di tangannya. Tuduhanmu masih bisa kamu ubah sampai kamu menjawabnya.',
+    // Keputusan akhir (Tahap B): dijalankan Game.beginFinale() dari tombol HUD atau kartu akhir bab. Idempoten bila dialog ditutup.
+    finale: [
+      { sequence: 'akhir_pembuka', when: { not: { flag: 'akhir_dimulai' } } },
+      { goto: 'lobi', when: { all: [{ flag: 'akhir_dimulai' }, { not: { room: 'lobi' } }] } },
+      { say: 'ratna_keputusan', when: { flag: 'akhir_dimulai' } },
+    ],
+    finaleLabel: 'Temui Bu Ratna di lobi',
     enter: [{ chapter: 6 }, { time: '07.05' }, { goto: 'lobi' }, { sequence: 'bab6_pembuka' }],
   },
 ];

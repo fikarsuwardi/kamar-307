@@ -2,6 +2,9 @@
  * Penyimpanan di localStorage. Semua kunci berprefiks `k307:` dan simpanan punya nomor versi.
  *
  *   k307:save       simpanan permainan { v, savedAt, state }
+ *   k307:rewind     salinan simpanan tepat sebelum keputusan akhir diambil (Bab 6 Tahap B), untuk "Coba keputusan lain".
+ *                   Bentuk sama dengan k307:save. Hilang bersama simpanan (permainan baru, hapus simpanan).
+ *   k307:endings    daftar id ending yang pernah dicapai (JSON array). Meta lintas permainan: tidak ikut terhapus.
  *   k307:settings   pengaturan pemain
  *   k307:device, k307:nickname, k307:location, k307:review
  *                   dicadangkan untuk standar rilis Ciptasa (belum dipakai di tahap fondasi)
@@ -16,6 +19,8 @@ export const SAVE_VERSION = 1;
 
 export const KEYS = Object.freeze({
   save: STORAGE_PREFIX + 'save',
+  rewind: STORAGE_PREFIX + 'rewind',
+  endings: STORAGE_PREFIX + 'endings',
   settings: STORAGE_PREFIX + 'settings',
   device: STORAGE_PREFIX + 'device',
   nickname: STORAGE_PREFIX + 'nickname',
@@ -100,8 +105,8 @@ export function migrateSave(raw, migrations = MIGRATIONS, target = SAVE_VERSION)
 export function createSaveStore(storageLike, content, registry, now = () => Date.now()) {
   const storage = safeStorage(storageLike);
 
-  function readRaw() {
-    const text = storage.getItem(KEYS.save);
+  function readRaw(key = KEYS.save) {
+    const text = storage.getItem(key);
     if (!text) return null;
     try {
       return JSON.parse(text);
@@ -114,8 +119,8 @@ export function createSaveStore(storageLike, content, registry, now = () => Date
     return read().ok;
   }
 
-  function read() {
-    const raw = readRaw();
+  function readKey(key) {
+    const raw = readRaw(key);
     if (!raw) return { ok: false, reason: 'kosong' };
     const migrated = migrateSave(raw);
     if (!migrated) return { ok: false, reason: 'versi_tidak_dikenal' };
@@ -124,13 +129,48 @@ export function createSaveStore(storageLike, content, registry, now = () => Date
     return { ok: true, state: norm.state, savedAt: migrated.savedAt || null };
   }
 
+  function read() {
+    return readKey(KEYS.save);
+  }
+
   function write(state) {
     const payload = { v: SAVE_VERSION, savedAt: now(), state };
     return storage.setItem(KEYS.save, JSON.stringify(payload));
   }
 
+  // Menghapus simpanan dan salinan "sebelum keputusan akhir" yang menyertainya. Daftar ending tidak disentuh.
   function clear() {
     storage.removeItem(KEYS.save);
+    storage.removeItem(KEYS.rewind);
+  }
+
+  // Salinan sebelum keputusan akhir (Bab 6 Tahap B). Bentuknya sama dengan simpanan biasa.
+  function writeRewind(state) {
+    const payload = { v: SAVE_VERSION, savedAt: now(), state };
+    return storage.setItem(KEYS.rewind, JSON.stringify(payload));
+  }
+
+  function readRewind() {
+    return readKey(KEYS.rewind);
+  }
+
+  function clearRewind() {
+    storage.removeItem(KEYS.rewind);
+  }
+
+  // Ending yang pernah dicapai, urut sesuai pertama kali dicapai.
+  function readEndings() {
+    const raw = readRaw(KEYS.endings);
+    return Array.isArray(raw) ? raw.filter((x) => typeof x === 'string') : [];
+  }
+
+  function recordEnding(id) {
+    const list = readEndings();
+    if (!list.includes(id)) {
+      list.push(id);
+      storage.setItem(KEYS.endings, JSON.stringify(list));
+    }
+    return list;
   }
 
   // Pengaturan memakai kunci sendiri supaya menghapus simpanan tidak ikut menghapusnya.
@@ -148,5 +188,5 @@ export function createSaveStore(storageLike, content, registry, now = () => Date
     return storage.setItem(KEYS.settings, JSON.stringify(settings));
   }
 
-  return { exists, read, write, clear, readSettings, writeSettings, storage };
+  return { exists, read, write, clear, writeRewind, readRewind, clearRewind, readEndings, recordEnding, readSettings, writeSettings, storage };
 }

@@ -9,6 +9,7 @@
 import { validateCondition, referencedEvidence } from './conditions.js';
 import { validateEffects, effectKind } from './effects.js';
 import { createRegistry } from './evidence.js';
+import { KEPUTUSAN_AKHIR } from '../../data/ending.js';
 
 const FORBIDDEN_DASHES = /[\u2013\u2014]/;
 
@@ -80,6 +81,12 @@ export function validateContent(content, { audioEventIds = [] } = {}) {
         case 'audio':
           if (audioIds.size && !audioIds.has(e.audio)) err(`${p}: peristiwa audio tidak ada (${e.audio})`);
           break;
+        case 'decide':
+          if (!KEPUTUSAN_AKHIR.includes(e.decide)) err(`${p}: keputusan akhir tidak dikenal (${e.decide})`);
+          break;
+        case 'ending':
+          if (e.ending !== 'tampil') err(`${p}: efek ending hanya mengenal "tampil" (${e.ending})`);
+          break;
         default:
       }
     }
@@ -93,6 +100,7 @@ export function validateContent(content, { audioEventIds = [] } = {}) {
   checkEffects(content.intro, 'intro');
   for (const c of content.chapters) {
     if (c.enter) checkEffects(c.enter, `bab ${c.n}.enter`);
+    if (c.finale) checkEffects(c.finale, `bab ${c.n}.finale`);
     if (c.playable && c.n > 1 && (!c.enter || c.enter.length === 0)) err(`bab ${c.n}: bisa dimainkan tetapi tanpa efek enter`);
   }
 

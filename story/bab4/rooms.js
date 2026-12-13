@@ -136,6 +136,8 @@ const kantorRatna = {
     // Bab 5, jalur Ratna: ia menunggu di pintu besi di dasar tangga, jadi kantornya kosong.
     // Bab 6: ia kembali ke kantornya (hotel kosong, tinggal yang perlu menyelesaikan malam ini).
     { when: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }] }, state: { ratna: false } },
+    // Bab 6, Tahap B: ia menunggu di lobi untuk keputusan akhir.
+    { when: { flag: 'akhir_dimulai' }, state: { ratna: false } },
   ],
   description: [{ text: 'Kantor kecil dan rapi. Jendela berhujan, lemari arsip, rak berkas, brankas hijau, dan satu lampu meja.' }],
   onEnter: [
@@ -161,12 +163,19 @@ const kantorRatna = {
         },
       ],
     },
+    {
+      when: { all: [{ flag: 'akhir_dimulai' }, { not: { flag: 'kantor_kosong_akhir' } }] },
+      do: [
+        { set: 'kantor_kosong_akhir' },
+        n('Kantor itu kosong. Lampu mejanya padam dan cangkir tehnya dingin. Jendela tempat Bu Ratna selalu berdiri hanya memantulkan wajahmu. Ia sudah turun ke lobi.'),
+      ],
+    },
   ],
   hotspots: [
     {
       id: 'h_ratna',
       label: 'Bu Ratna, pengelola hotel',
-      when: { not: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }] } },
+      when: { all: [{ not: { all: [{ chapter: { gte: 5 } }, { not: { chapter: { gte: 6 } } }, { flag: 'keputusan_percaya', is: 'ratna' }] } }, { not: { flag: 'akhir_dimulai' } }] },
       x: 25,
       y: 50,
       w: 12,

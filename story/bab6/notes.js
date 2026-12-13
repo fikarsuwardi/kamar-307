@@ -94,4 +94,17 @@ export const bab6Notes = {
     chapter: 6,
     text: 'Dimas meninggalkan catatan di mejanya: ia pergi mencari cara membuka pintu depan dari luar dan minta maaf soal kakeknya. Ia tidak bilang ke mana, dan ia belum kembali.',
   },
+  // Tahap B
+  note_ratna_menunggu: {
+    mystery: 'nara',
+    kind: 'catatan',
+    chapter: 6,
+    text: 'Pukul 07.52 Bu Ratna menunggu di lobi dengan kunci induk. Ia menawarkan satu hal: membuka pintu depan (dan, kalau Bima masih di bawah, palkanya) bila semua rekaman kuhapus di depannya. Pesan Bima dan catatan Dimas sama-sama menyuruhku tidak percaya pada yang menawarkan jalan keluar. Tuduhanku masih bisa kuubah sampai aku menjawab.',
+  },
+  note_tangga_darurat: {
+    mystery: 'tamu',
+    kind: 'catatan',
+    chapter: 6,
+    text: 'Dimas keluar lewat tangga darurat lama di lantai dua, di belakang ruang linen. Anak tangga paling bawahnya runtuh waktu ia turun, jadi tidak ada yang bisa naik lewat situ lagi. Ia ada di luar dan tidak bisa memutus rantai pintu depan sendirian.',
+  },
 };

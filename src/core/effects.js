@@ -11,6 +11,10 @@
  *   { narrate: 'teks', kind }   tambahkan baris narasi (kind: aksi | suara | pikiran)
  *   { time: '03.09' }           ubah jam di HUD
  *   { sequence: 'id' }          jalankan urutan berwaktu
+ *   { decide: 'keputusan' }     keputusan akhir Bab 6 (data/ending.js): simpan salinan "sebelum keputusan", hitung ending,
+ *                               pasang flag keputusan_akhir, ending, ending_inti (dan ending_lemah). Hanya sekali.
+ *   { ending: 'tampil' }        tampilkan layar ending (hanya bila ending sudah ditetapkan): catat ending ke meta,
+ *                               umumkan 'ending:reached', pasang flag ending_tercapai
  *
  * Semua efek boleh punya `when: kondisi`; bila salah, efek dilewati.
  */
@@ -29,6 +33,8 @@ export const EFFECT_KEYS = Object.freeze([
   'narrate',
   'time',
   'sequence',
+  'decide',
+  'ending',
 ]);
 
 const MODIFIERS = { set: ['to'], inc: ['by'], narrate: ['kind'] };

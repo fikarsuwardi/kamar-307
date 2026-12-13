@@ -24,6 +24,8 @@ import { createDialogueRunner } from './dialogue.js';
 import { resolveRoom, hotspotAction, enterEffects } from './scene.js';
 import { currentObjective, isChapterComplete, chapterLabel, chapterOverview, chapterDef } from './progress.js';
 import { createSaveStore } from './save.js';
+import { ENDING, ENDING_IDS, KEPUTUSAN_AKHIR, KEPUTUSAN_LABEL, BUKTI_INTI, MIN_BUKTI_INTI, endingFor, hitungBuktiInti } from '../../data/ending.js';
+import { buildEpilog } from '../../data/epilog.js';
 
 const LOG_LIMIT = 40;
 
@@ -139,6 +141,10 @@ export class Game {
         return this.setTime(e.time);
       case 'sequence':
         return this.startSequence(e.sequence);
+      case 'decide':
+        return this.decide(e.decide);
+      case 'ending':
+        return this.showEnding();
       default:
         throw new Error('Efek tidak dikenal: ' + JSON.stringify(e));
     }
@@ -156,6 +162,7 @@ export class Game {
 
   newGame() {
     this.abortTransient();
+    this.store.clearRewind();
     this.state = createState(this.content);
     this.log = [];
     this.started = true;
@@ -179,8 +186,14 @@ export class Game {
   loadGame() {
     const res = this.store.read();
     if (!res.ok) return { ok: false, reason: res.reason };
+    this.restore(res.state);
+    return { ok: true };
+  }
+
+  // Memasang state hasil muat (simpanan atau salinan "sebelum keputusan akhir") dan mengumumkannya ke tampilan.
+  restore(state) {
     this.abortTransient();
-    this.state = res.state;
+    this.state = state;
     Ev.refreshStatuses(this.state.evidence, this.registry);
     this.log = [];
     this.started = true;
@@ -191,7 +204,8 @@ export class Game {
     this.bus.emit('time:changed', { time: this.state.time });
     this.checkObjective();
     this.bus.emit('state:changed', {});
-    return { ok: true };
+    // Simpanan yang sudah mencapai ending: layar ending ditampilkan lagi (tanpa mencatat ulang).
+    if (this.state.flags.ending_tercapai) this.bus.emit('ending:reached', { ...this.endingView(), restored: true });
   }
 
   autosave() {
@@ -282,6 +296,7 @@ export class Game {
         label: chapterLabel(this.content, n),
         endText: (chapterDef(this.content, n) || {}).endText || '',
         part: (chapterDef(this.content, n) || {}).partial || '',
+        finale: Boolean((chapterDef(this.content, n) || {}).finale),
         next: next ? { n: next.n, label: next.label, playable: next.playable } : null,
       });
     }
@@ -311,6 +326,90 @@ export class Game {
     if (!next) return { ok: false, reason: 'belum_tuntas' };
     this.apply(chapterDef(this.content, next.n).enter || [{ chapter: next.n }]);
     return { ok: true, chapter: next.n };
+  }
+
+  // ---------- Keputusan akhir dan ending (Bab 6 Tahap B) ----------
+
+  // Keputusan akhir menunggu: bab ini punya `finale`, sudah tuntas, dan keputusan belum diambil.
+  pendingFinale() {
+    const c = chapterDef(this.content, this.state.chapter);
+    if (!c || !c.finale) return null;
+    if (!this.state.flags[`tuntas_bab${c.n}`] || this.state.flags.keputusan_akhir) return null;
+    return { n: c.n, label: c.label, started: Boolean(this.state.flags.akhir_dimulai) };
+  }
+
+  // Memulai (atau melanjutkan) adegan keputusan di lobi: efek `finale` bab itu.
+  beginFinale() {
+    if (!this.started) return { ok: false, reason: 'belum_mulai' };
+    if (this.busy) return { ok: false, reason: 'sibuk' };
+    if (this.dialogue) return { ok: false, reason: 'dialog' };
+    const f = this.pendingFinale();
+    if (!f) return { ok: false, reason: 'belum_tuntas' };
+    this.apply(chapterDef(this.content, f.n).finale);
+    return { ok: true };
+  }
+
+  // Mengambil keputusan akhir. Hanya sekali (idempoten): salinan simpanan diambil tepat sebelum flag dipasang,
+  // supaya "Coba keputusan lain" mengembalikan Nara ke lobi dengan semua keputusan masih terbuka.
+  decide(keputusan) {
+    if (!KEPUTUSAN_AKHIR.includes(keputusan)) throw new Error('Keputusan akhir tidak dikenal: ' + keputusan);
+    const f = this.state.flags;
+    if (f.keputusan_akhir) return false;
+    this.store.writeRewind(this.state);
+    const inti = hitungBuktiInti(this.state.evidence.status);
+    const ending = endingFor({ keputusan_akhir: keputusan, keputusan_bima: f.keputusan_bima, status: this.state.evidence.status });
+    this.setFlag('keputusan_akhir', keputusan);
+    this.setFlag('ending', ending);
+    this.setFlag('ending_inti', inti);
+    if (inti < MIN_BUKTI_INTI) this.setFlag('ending_lemah');
+    // "Mengungkap masa lalu" tanpa kelima bukti: Bu Ratna menyangkal dan akhirnya mengikuti jalur menyebar bukti.
+    if (keputusan === 'ungkap_masa_lalu' && ending !== ENDING.rahasia.id) this.setFlag('ungkap_gagal');
+    return true;
+  }
+
+  // Menampilkan layar ending. Dipanggil dari urutan ending, setelah pintu depan. Hanya sekali per ending.
+  showEnding() {
+    const id = this.state.flags.ending;
+    if (!id || !ENDING[id] || this.state.flags.ending_tercapai) return;
+    this.setFlag('ending_tercapai');
+    this.store.recordEnding(id);
+    this.bus.emit('ending:reached', { ...this.endingView(), restored: false });
+  }
+
+  // Data layar ending: judul, epilog, ringkasan, daftar ending yang sudah ditemukan, dan apakah "Coba keputusan lain" tersedia.
+  endingView() {
+    const f = this.state.flags;
+    const id = f.ending;
+    if (!id || !ENDING[id]) return null;
+    const acc = Cb.finalAccusation(this.state.casebook, 'maya');
+    const suspectName = acc ? (this.content.characters[acc.suspect] || {}).name || acc.suspect : '';
+    const inti = hitungBuktiInti(this.state.evidence.status);
+    const epilog = buildEpilog({ ending: id, flags: f, accusation: acc, suspectName, inti, intiTotal: BUKTI_INTI.length });
+    const found = this.store.readEndings();
+    return {
+      id,
+      no: ENDING[id].no,
+      label: ENDING[id].label,
+      keputusan: f.keputusan_akhir,
+      keputusanLabel: KEPUTUSAN_LABEL[f.keputusan_akhir] || '',
+      paragraphs: epilog.paragraphs,
+      summary: epilog.summary,
+      endings: ENDING_IDS.map((eid) => ({ id: eid, no: ENDING[eid].no, label: found.includes(eid) ? ENDING[eid].label : '', found: found.includes(eid), current: eid === id })),
+      canRewind: this.canRewindDecision(),
+    };
+  }
+
+  canRewindDecision() {
+    return this.store.readRewind().ok;
+  }
+
+  // "Coba keputusan lain": kembali ke lobi sebelum keputusan akhir diambil. Simpanan aktif diganti salinan itu.
+  rewindDecision() {
+    const res = this.store.readRewind();
+    if (!res.ok) return { ok: false, reason: res.reason };
+    this.restore(res.state);
+    this.store.write(this.state);
+    return { ok: true };
   }
 
   // ---------- Dialog ----------
@@ -552,6 +651,7 @@ export class Game {
       suspects: rule.suspects.map((id) => ({ id, name: (this.content.characters[id] || {}).name || id })),
       latest: Cb.finalAccusation(cb, m.id),
       history: mine,
+      locked: Boolean(this.state.flags.keputusan_akhir),
     };
   }
 
@@ -636,6 +736,8 @@ export class Game {
   accuse(mysteryId, { suspect, evidence }) {
     const def = this.mysteryDef(mysteryId);
     if (!def) return { ok: false, reason: 'misteri_tidak_ada' };
+    // Sesudah keputusan akhir, tuduhan terkunci (epilog membacanya).
+    if (this.state.flags.keputusan_akhir) return { ok: false, reason: 'terkunci' };
     const res = Cb.accuse(this.state.casebook, this.state.evidence, def, { suspect, evidence }, this.state.chapter);
     if (res.ok) {
       this.state.flags.tuduhan_dibuat = true;

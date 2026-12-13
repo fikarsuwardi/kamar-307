@@ -1,31 +1,43 @@
 /*
- * Persiapan Tahap B: pemetaan keputusan akhir ke ending. TIDAK terhubung ke UI atau permainan di Tahap A (tidak ada
- * keputusan akhir yang bisa dimainkan, tidak ada layar ending). File ini hanya data dan satu fungsi murni supaya Tahap B
- * tinggal memakai dan mengujinya, dan supaya keputusan yang menunggu Fikar tercatat dalam bentuk yang bisa dites.
+ * Keputusan akhir dan pemetaannya ke ending (Bab 6 Tahap B). Data murni dan fungsi murni, dipakai Game.decide (src/core/game.js),
+ * epilog (data/epilog.js), dan tes. Dipicu adegan di lobi: Bu Ratna menawarkan "menyelamatkan" Nara dan Bima (membuka
+ * pintu depan dan, di jalur `cari_rekaman`, palka Bima) dengan syarat semua rekaman dihapus di depannya.
  *
- * SEMUANYA USULAN, bisa diubah (lihat docs/story-bible.md, bagian "Bab 6 Tahap A yang bisa dimainkan").
+ * SEMUANYA USULAN, bisa diubah (lihat docs/story-bible.md, bagian "Bab 6 Tahap B dan empat ending", keputusan 56 sampai 69).
  *
- * Empat keputusan akhir (`keputusan_akhir`), dipicu adegan seseorang menawarkan "menyelamatkan" Nara dan Bima (membuka pintu
- * depan) dengan syarat rekaman dihapus:
- *   selamatkan_bima   bawa Bima keluar lebih dulu, apa pun yang terjadi pada bukti
- *   sebar_bukti       kirim bukti ke luar hotel
- *   hapus_rekaman     terima tawaran itu dan hapus rekaman
- *   ungkap_masa_lalu  ungkap siapa yang membuka pintu itu dan siapa Bu Ratna sebenarnya
+ * Empat keputusan akhir (`keputusan_akhir`), selalu tersedia:
+ *   selamatkan_bima   tolak syarat itu dan bawa Bima keluar lebih dulu, bukti dibawa bersama mereka
+ *   sebar_bukti       kirim rekaman dan bukti keluar lewat jalur 3, sebelum Bima aman
+ *   hapus_rekaman     terima tawaran itu dan hapus rekaman di dek
+ *   ungkap_masa_lalu  ungkap siapa yang membuka pintu itu, lalu hadapkan lima bukti kepada Bu Ratna
  *
  * Empat ending: kebenaran_terbuka, keadilan_pahit, hotel_menang, rahasia.
  *
- * Catatan kewaspadaan untuk Tahap B: `sebar_bukti` dengan Bima belum aman selalu menghasilkan Keadilan Pahit, termasuk bila
- * bukti inti yang terverifikasi kurang dari ambang. Bila Fikar lebih suka Hotel Menang untuk kasus itu, ubah satu cabang
- * di endingFor() dan satu tes di test/bab6.flow.test.js.
+ * Catatan kewaspadaan: `sebar_bukti` dengan Bima belum aman selalu menghasilkan Keadilan Pahit, termasuk bila bukti inti yang
+ * terverifikasi kurang dari ambang (epilognya punya varian, lihat data/epilog.js). Bila Fikar lebih suka Hotel Menang untuk
+ * kasus itu, ubah satu cabang di endingFor() dan satu tes di test/bab6b.flow.test.js.
+ *
+ * Catatan kedua: dalam permainan yang jujur, Bab 2 dan Bab 4 menuntun pemain memverifikasi buku tamu, log panggilan, dan
+ * rekaman panggilan, jadi praktis selalu ada tiga bukti inti Terverifikasi dan varian "bukti lemah" hanya terjadi dari simpanan
+ * buatan. Bila Fikar ingin varian itu bisa dicapai pemain, naikkan MIN_BUKTI_INTI (satu angka di bawah).
  */
 
 export const KEPUTUSAN_AKHIR = ['selamatkan_bima', 'sebar_bukti', 'hapus_rekaman', 'ungkap_masa_lalu'];
 
 export const ENDING = {
-  kebenaran_terbuka: { id: 'kebenaran_terbuka', label: 'Kebenaran Terbuka' },
-  keadilan_pahit: { id: 'keadilan_pahit', label: 'Keadilan Pahit' },
-  hotel_menang: { id: 'hotel_menang', label: 'Hotel Menang' },
-  rahasia: { id: 'rahasia', label: 'Ending Rahasia' },
+  kebenaran_terbuka: { id: 'kebenaran_terbuka', label: 'Kebenaran Terbuka', no: 1 },
+  keadilan_pahit: { id: 'keadilan_pahit', label: 'Keadilan Pahit', no: 2 },
+  hotel_menang: { id: 'hotel_menang', label: 'Hotel Menang', no: 3 },
+  rahasia: { id: 'rahasia', label: 'Ending Rahasia', no: 4 },
+};
+export const ENDING_IDS = Object.keys(ENDING);
+
+// Nama keputusan akhir dalam bahasa pemain (ringkasan di layar ending).
+export const KEPUTUSAN_LABEL = {
+  selamatkan_bima: 'Menyelamatkan Bima lebih dulu',
+  sebar_bukti: 'Menyebarkan bukti',
+  hapus_rekaman: 'Menghapus rekaman',
+  ungkap_masa_lalu: 'Mengungkap masa lalunya sendiri',
 };
 
 // Bukti inti yang dihitung untuk "cukup bukti" (daftar eksplisit, bukan "semua bukti"). Semuanya bisa mencapai Terverifikasi

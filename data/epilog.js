@@ -26,7 +26,7 @@ function kebenaranTerbuka(f) {
   const sebar = f.keputusan_akhir === 'sebar_bukti' || f.ungkap_gagal;
   const out = [];
   out.push(
-    'Pukul sembilan pagi, Hotel Aruna sudah dikelilingi garis polisi. Penyidik dari kota membawa pergi tujuh buku besar, kaset-kaset dari ruang rekam, dan buku tamu yang halamannya tidak berubah dalam dua puluh dua tahun. Izin usahanya dicabut sebelum minggu itu berakhir, dan pintu depannya dirantai lagi, kali ini oleh polisi.',
+    'Pukul sembilan pagi, Hotel Aruna sudah dikelilingi garis polisi. Penyidik dari kota membawa pergi buku besar Pak Arya, kaset-kaset dari ruang rekam, dan buku tamu yang halamannya tidak berubah dalam dua puluh dua tahun. Izin usahanya dicabut sebelum minggu itu berakhir, dan pintu depannya dirantai lagi, kali ini oleh polisi.',
   );
   if (sebar) {
     out.push(
@@ -81,7 +81,7 @@ function hotelMenang(f) {
   const out = [];
   if (hapus) {
     out.push(
-      'Kamu keluar dari pintu depan Hotel Aruna pukul sembilan kurang, tanpa dirantai dan tanpa dihentikan, dengan Bima di sampingmu. Itu kemenangan yang bisa kamu hitung: ia hidup, ia berjalan, ia memegang lenganmu. Hanya itu yang bisa kamu hitung.',
+      'Kamu keluar dari pintu depan Hotel Aruna sedikit lewat pukul delapan, tanpa dirantai dan tanpa dihentikan, dengan Bima di sampingmu. Itu kemenangan yang bisa kamu hitung: ia hidup, ia berjalan, ia memegang lenganmu. Hanya itu yang bisa kamu hitung.',
     );
     out.push(
       'Rekamannya sudah tidak ada. Kamu menghapusnya sendiri, satu per satu, sampai pita terakhir habis, di depan orang yang mengawasi desisnya. Polisi menerima laporanmu dan mencatat semuanya sebagai keterangan seorang perempuan yang kehilangan adiknya selama dua pekan. Dimas menulis kesaksiannya sendiri dan polisi menaruhnya di map. Map itu tidak pernah dibuka lagi.',
@@ -95,7 +95,9 @@ function hotelMenang(f) {
     );
   }
   out.push(
-    'Hotel Aruna tidak ditutup. Papan namanya masih menyala tiap malam, dan satu kamar di lantai tiga tetap bisa dipesan. Sore itu juga, seorang tamu baru check-in, membawa koper beroda dan tersenyum di meja resepsionis. Jam dinding di lobi sudah berdetak lagi, dan Bu Ratna menyambutnya dengan suara yang sama persis seperti saat menyambutmu.',
+    hapus
+      ? 'Hotel Aruna tidak ditutup. Papan namanya masih menyala tiap malam, dan satu kamar di lantai tiga tetap bisa dipesan. Tamu yang turun dari taksi pagi itu check-in di Kamar 307 sebelum kamu sampai di ujung jalan. Jam dinding di lobi sudah berdetak lagi, dan Bu Ratna menyambutnya dengan suara yang sama persis seperti saat menyambutmu.'
+      : 'Hotel Aruna tidak ditutup. Papan namanya masih menyala tiap malam, dan satu kamar di lantai tiga tetap bisa dipesan. Sore itu juga, seorang tamu baru check-in, membawa koper beroda dan tersenyum di meja resepsionis. Jam dinding di lobi sudah berdetak lagi, dan Bu Ratna menyambutnya dengan suara yang sama persis seperti saat menyambutmu.',
   );
   out.push('Dimas sudah menulisnya di catatannya: jangan percaya yang bilang pintu itu bisa dibuka dari dalam. Pintu itu memang terbuka, dan harganya persis seperti yang ia tulis.');
   return out;
@@ -182,10 +184,10 @@ function paragrafTuduhan(ending, f, acc, nama) {
     return `Kamu menuduh Bu Ratna sebagai pembunuh Maya. Ia diperiksa dua minggu, dan ia menjawab semua pertanyaan dengan tenang. Yang terbukti hanya yang ia biarkan, bukan yang ia lakukan, dan putusan tidak pernah memuat namanya sebagai pelaku. Orang yang bertanggung jawab atas kematian Maya sudah meninggal sebelum kamu sampai di pintu itu.${rapuhCatatan}`;
   }
   if (acc.suspect === 'dimas') {
-    return `Kamu menuduh Dimas. Ia diperiksa sebelas jam, padahal dialah yang berlari ke pintu depan membawa gunting rantai. Ia tidak marah, dan itu yang membuatmu malu. Polisi baru mau mendengar tentang Pak Arya sesudah ia dilepas.${rapuhCatatan}`;
+    return `Kamu menuduh Dimas. Ia diperiksa sebelas jam, padahal dialah yang turun lewat tangga darurat yang runtuh untuk mencari cara membuka pintu itu dari luar. Ia tidak marah, dan itu yang membuatmu malu. Polisi baru mau mendengar tentang Pak Arya sesudah ia dilepas.${rapuhCatatan}`;
   }
   if (acc.suspect === 'hadi') {
-    return `Kamu menuduh Pak Hadi. Ia ditahan lebih dulu daripada siapa pun, dan ia tidak membela diri. Ia mengaku semua yang ia lakukan, termasuk teh yang ia tukar dan palka yang ia kunci, dan tidak satu pun dari itu pembunuhan Maya. Penyidik harus memisahkan dua hal yang kamu satukan.${rapuhCatatan}`;
+    return `Kamu menuduh Pak Hadi. Ia ditahan lebih dulu daripada siapa pun, dan ia tidak membela diri. Ia mengaku semua yang ia lakukan, termasuk teh yang ia tukar dan gerendel yang dulu ia suruh kamu buka, dan tidak satu pun dari itu pembunuhan Maya. Penyidik harus memisahkan dua hal yang kamu satukan.${rapuhCatatan}`;
   }
   return '';
 }

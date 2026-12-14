@@ -1,6 +1,6 @@
 /*
  * Bab 6, Tahap B: keputusan akhir di lobi, empat ending, dan pintu depan. Semua isi ceritanya usulan, bisa diubah
- * (keputusan 57 sampai 70 di docs/story-bible.md). Pemetaan keputusan ke ending ada di data/ending.js (fungsi `endingFor`).
+ * (keputusan 57 sampai 69 di docs/story-bible.md). Pemetaan keputusan ke ending ada di data/ending.js (fungsi `endingFor`).
  *
  * Alur:
  *   akhir_pembuka   urutan yang dijalankan efek `finale` Bab 6 (tombol HUD atau kartu akhir bab): Nara turun ke lobi, Bu Ratna
@@ -536,14 +536,14 @@ function ungkapRahasiaBeats(naik) {
       n('"Ayahku tidak bisa membunuh anaknya dua kali. Kamu mendengarnya di pita itu: ia memanggil namaku dan aku menjawab, dan sesudah itu ia tidak bisa lagi. Ia membayar perawat Sulastri menjahit wajahku, membayar pemakaman perempuan yang mati memakai mantelku, dan sejak Mei aku menerima gaji atas nama Ratna. Ia menyimpanku di bawah matanya, di balik nama orang mati. Aku menerimanya, supaya mikrofon di dinding terus merekam."'),
     ),
     beat(
-      n('Sisanya ia katakan tanpa membela diri. Tujuh orang naik ke Kamar 307 dalam dua puluh dua tahun, dan ia tahu tiap nama sebelum mereka check-in. "Dua yang pertama tidak bisa kuhentikan. Lima sesudahnya bisa, dan aku membiarkannya, karena bukti yang cukup kuat hanya lahir dari orang yang tidak bisa berbohong lagi. Ada yang menyebutku penjaga. Kamu boleh memakai kata yang lebih jujur."'),
+      n('Sisanya ia katakan tanpa membela diri. Tujuh orang naik ke Kamar 307 selama ayahnya masih hidup, dan ia tahu tiap nama sebelum mereka check-in. "Aku bisa memperingatkan sebagian dari mereka. Aku tidak melakukannya, karena resepsionis yang memperingatkan tamu akan hilang lebih dulu, dan sesudah itu tidak ada lagi yang merekam. Satu hal saja yang kujaga sampai habis: tidak ada lagi anak di hotel ini. Tidak ada anak pegawai di paviliun, tidak ada anak yang disuruh membuka pintu, tidak ada yang tumbuh di bawah mata ayahku seperti aku, dan seperti kamu." Ia diam sebentar. "Ada yang menyebutku penjaga. Kamu boleh memakai kata yang lebih jujur."'),
     ),
     beat(
       n('"Pesan untuk Bima itu aku yang mengirimnya, dengan nomor lamamu. Aku butuh satu orang yang ada di lorong malam itu untuk membenarkan kaset terakhir, dan hanya adikmu yang bisa membawamu pulang. Aku memakainya sebagai umpan, dan aku tahu ia akan dibawa turun. Pak Hadi menukar tehnya sendiri. Aku tidak menyuruhnya, dan aku tidak menghentikannya." Ia menatap kunci di mejanya. "Adikmu menulis yang benar. Aku bukan yang menyelamatkan."'),
     ),
     beat(
       [
-        n('Beberapa hal kamu tanyakan, dan ia menjawab tiap hal dengan satu kalimat. Buku catatan kakek Dimas benar soal mantel itu dan keliru soal siapa yang memakainya. Panggilan pukul tiga diputus dari kantor Pemilik, bukan Pengelola: huruf yang hilang di cetakan itu P untuk Pemilik. Laporan polisi 2004 dan berita acara 1998 ditulis orang ayahku, dan ia membiarkannya di rak karena orang yang tidak mencari akan percaya pada kertas. Perintah tertulis di gembok baru itu Prosedur 03.13, yang ayahku tulis sebelum ia meninggal, dan yang sejak itu hanya ia yang memegang.'),
+        n('Beberapa hal kamu tanyakan, dan ia menjawab tiap hal dengan satu atau dua kalimat. "Buku catatan kakek Dimas benar: Ratna turun memakai mantelku. Yang keliru semua orang sesudahnya, yang mengira perempuan di dasar tangga itu aku." "Jalur empat yang memutus panggilan pukul tiga memang kantor Pemilik. Kantor ayahku." "Laporan polisi 2004 dan berita acara 1998 dibuat orang ayahku. Aku membiarkannya di rak, karena orang yang tidak mencari akan percaya pada kertas." "Perintah tertulis untuk gembok baru itu Prosedur 03.13. Ayahku menulisnya sebelum ia meninggal, dan sejak itu hanya aku yang memegangnya." "Label di kaset yang terhapus itu bukan tulisanku. Soal itu aku tidak berbohong."'),
         { ...n('Kaset M.W. 5 yang asli ada di brankasnya sejak kamu menyerahkannya. "Ambil," katanya. "Itu bukan milikku."'), when: SERAHKAN },
       ],
       7600,
@@ -554,7 +554,7 @@ function ungkapRahasiaBeats(naik) {
     : bimaDariPalka([n('"Kunci palka ada pada Pak Hadi, di tangga servis," katanya. "Prosedur tidak akan menyentuh adikmu, aku menahannya sejak kamu menyebut kalimat pertamamu. Ambil dia. Aku tidak akan menahannya satu menit pun lagi." Kamu pergi tanpa menoleh, dan tidak ia hentikan.')], ['08.01', '08.04', '08.07']);
   const penutup = [
     beat(
-      n('"Bawa semuanya keluar," katanya, ketika kamu kembali. "Kaset, buku besar, catatanmu. Jaringan ayahku hidup sebagai kertas di rak dan sebagai Prosedur di kepalaku, dan aku sudah lelah menjadi satu-satunya orang yang bisa menghentikannya." Ia berdiri. "Satu hal. Hotel ini harus tetap dijaga, sampai orang terakhir yang bisa disentuh jaringannya sudah tidak ada. Aku tidak akan ke mana-mana."'),
+      n('"Bawa semuanya keluar," katanya, ketika kamu kembali. "Kaset, buku besar, catatanmu. Jaringan ayahku hidup sebagai kertas di rak dan sebagai Prosedur di kepalaku, dan aku sudah lelah menjadi satu-satunya orang yang bisa menghentikannya." Ia berdiri. "Satu hal. Hotel ini harus tetap dijaga, supaya tidak ada anak lain yang disuruh membuka pintunya. Aku tidak akan ke mana-mana."'),
     ),
   ];
   return [...ungkapAwal(naik), ...konfirmasi, ...bima, ...penutup, ...pintuMaya()];

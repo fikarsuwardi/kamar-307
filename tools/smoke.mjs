@@ -471,12 +471,16 @@ async function main() {
         await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 10 });
         await sleep(150);
         check(await evalJs(`document.querySelector('dialog.panel-ending').open`), 'Escape tidak menutup layar ending');
-        // Gerak dikurangi: animasi masuk ditiadakan.
+        // Gerak dikurangi: animasi masuk ditiadakan. Pada putaran penuh pengaturan ini sudah dinyalakan sejak uji pengaturan
+        // Bab 1, jadi nilai awalnya dicatat, gerak dimatikan dulu untuk pembanding, lalu nilai awal dipulihkan.
+        const gerakAwal = await evalJs(`window.__k307.settings.get().reduceMotion`);
+        await evalJs(`window.__k307.settings.update({ reduceMotion: 'tidak' })`);
+        await sleep(200);
         const anim1 = await evalJs(`getComputedStyle(document.querySelector('dialog.panel-ending')).animationName`);
         await evalJs(`window.__k307.settings.update({ reduceMotion: 'ya' })`);
         await sleep(200);
         const anim2 = await evalJs(`getComputedStyle(document.querySelector('dialog.panel-ending')).animationName`);
-        await evalJs(`window.__k307.settings.update({ reduceMotion: 'auto' })`);
+        await evalJs(`window.__k307.settings.update({ reduceMotion: ${JSON.stringify(gerakAwal)} })`);
         check(anim1 === 'ending-in' && anim2 === 'none', 'Gerak dikurangi meniadakan animasi masuk layar ending', [anim1, anim2]);
       }
     }

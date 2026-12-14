@@ -371,7 +371,8 @@ const lobi = {
     {
       id: 'h_pintu_depan',
       label: 'Pintu depan (terkunci dari luar)',
-      when: { chapter: { gte: 5 } },
+      // Sesudah pintu dibuka di adegan ending (akhir_pintu) pintu tidak lagi terkunci: hotspot ikut hilang.
+      when: { all: [{ chapter: { gte: 5 } }, { not: { flag: 'akhir_pintu' } }] },
       x: 12.5,
       y: 31,
       w: 19,

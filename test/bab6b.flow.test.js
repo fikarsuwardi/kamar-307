@@ -708,6 +708,7 @@ test('lobi: hotspot Bu Ratna tidak bertumpuk dengan hotspot lain, dan pintu depa
   assert.equal(menunggu.finale, true);
   assert.equal(menunggu.frontDoor, true);
   assert.match(renderArt('lobi', menunggu), /key|<circle cx="104\.6"/);
+  assert.ok(hs.some((h) => h.id === 'h_pintu_depan'), 'pintu depan masih terkunci selama Bu Ratna menunggu');
 
   const svg = Object.fromEntries(ENDING_IDS.map((id) => [id, renderEndingArt(id)]));
   for (const [id, s] of Object.entries(svg)) {
@@ -734,6 +735,7 @@ test('catatan dan tujuan Tahap B: catatan terdaftar, tujuan o_temui_ratna, dan m
   playDialogue(ctx.game.interact('h_ratna_lobi').ok ? ctx.game : ctx.game, [PILIHAN.hapus_rekaman]);
   ctx.sched.advance(300000);
   assert.equal(ctx.game.objective(), null, 'tujuan selesai sesudah keputusan');
+  assert.ok(!ctx.game.roomView().hotspots.some((h) => h.id === 'h_pintu_depan'), 'pintu sudah terbuka: hotspot "terkunci dari luar" hilang');
 });
 
 test('bab 6 tidak lagi "bagian pertama" dan SAVE_VERSION tidak berubah oleh Tahap B', () => {

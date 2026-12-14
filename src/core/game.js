@@ -502,17 +502,31 @@ export class Game {
     this.afterChange();
   }
 
-  // Melewati sisa urutan: efek non-audio tetap dijalankan supaya hasil akhirnya sama.
+  // Melewati sisa urutan: efek non-audio tetap dijalankan supaya hasil akhirnya sama. Langkah bertanda `keep` (adegan pintu
+  // depan di urutan ending: hening total lalu suara Maya) tidak ikut dilewati: yang sebelumnya dirampungkan seketika, lalu
+  // langkah bertanda dan sesudahnya berjalan utuh, dan tombol lewati hilang.
   skipSequence() {
     const run = this.sequence;
     if (!run || !run.skippable) return false;
     for (const t of run.timers) this.scheduler.clear(t);
     this.bus.emit('sequence:skipped', { id: run.id });
-    for (let i = run.next; i < run.steps.length; i++) {
+    let stop = run.steps.findIndex((st, i) => i >= run.next && st.keep);
+    if (stop === -1) stop = run.steps.length;
+    for (let i = run.next; i < stop; i++) {
       this.apply(run.steps[i].do.filter((e) => effectKind(e) !== 'audio'));
     }
-    run.next = run.steps.length;
-    this.finishSequence(run);
+    run.next = stop;
+    if (stop >= run.steps.length) {
+      this.finishSequence(run);
+      return true;
+    }
+    run.skippable = false;
+    run.timers = [];
+    const base = run.steps[stop].at;
+    for (let i = stop; i < run.steps.length; i++) {
+      run.timers.push(this.scheduler.set(() => this.runStep(run, i), run.steps[i].at - base));
+    }
+    this.bus.emit('busy', { busy: true, skippable: false, id: run.id });
     return true;
   }
 

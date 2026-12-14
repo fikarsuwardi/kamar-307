@@ -40,6 +40,9 @@ const LEMAH = { flag: 'ending_lemah' };
 // ---------------------------------------------------------------------------------------------
 // beat(efek, jeda?): jeda (ms) sebelum beat berikutnya. Tanpa jeda dihitung dari panjang narasi terpanjang di beat itu.
 const beat = (effects, gap) => ({ effects: [].concat(effects), gap });
+// Beat yang tidak ikut dilewati tombol "Lewati adegan": mulai dari sini adegan pintu depan berjalan utuh (hening total dan
+// suara Maya adalah inti ending, lihat Game.skipSequence).
+const kunci = (b) => ({ ...b, keep: true });
 
 function hitungJeda(b) {
   if (b.gap !== undefined) return b.gap;
@@ -51,7 +54,7 @@ function rakit(id, beats) {
   const steps = [];
   let at = 0;
   for (const b of beats) {
-    steps.push({ at, do: b.effects });
+    steps.push(b.keep ? { at, keep: true, do: b.effects } : { at, do: b.effects });
     at += hitungJeda(b);
   }
   return { id, steps };
@@ -259,7 +262,8 @@ function modemBeats() {
 // membukanya dari dalam (Hotel Menang). `maya` = Maya membukanya dari dalam (Ending Rahasia).
 function hampirKeluar(narasiHening, { suara = 'ending_maya', narasiSuara }) {
   return [
-    beat([{ audio: 'nara_hampir_keluar' }, n(narasiHening, 'suara')], 6500),
+    // Hening total 6,5 detik. Suara Maya sengaja menunggu sampai hening selesai (suara di dalam hening total tidak terdengar).
+    beat([{ audio: 'nara_hampir_keluar' }, n(narasiHening, 'suara')], 6700),
     beat([{ audio: suara }, n(narasiSuara, 'suara')], 4200),
     beat([{ ending: 'tampil' }], 1200),
   ];
@@ -283,11 +287,13 @@ function pintuLuar() {
       { set: 'akhir_pintu' },
       n('Gunting itu menggigit rantai. Sekali, dua kali, lalu rantai itu jatuh ke ubin teras dengan bunyi yang terasa di gigimu. Daun pintu bergeser ke luar, dan udara pagi masuk: dingin, basah, sangat biasa.'),
     ], 4800),
-    beat([
-      { time: '08.16' },
-      n('Kamu melangkah ke ambang. Satu kaki masih di lantai lobi, satu kaki di teras. Cahaya di teras jatuh di punggung sepatumu seperti sesuatu yang bisa kamu injak.'),
-      { ...n('Di belakangmu, jauh di dalam, ada yang tidak ikut melangkah.', 'pikiran'), when: END('keadilan_pahit') },
-    ]),
+    kunci(
+      beat([
+        { time: '08.16' },
+        n('Kamu melangkah ke ambang. Satu kaki masih di lantai lobi, satu kaki di teras. Cahaya di teras jatuh di punggung sepatumu seperti sesuatu yang bisa kamu injak.'),
+        { ...n('Di belakangmu, jauh di dalam, ada yang tidak ikut melangkah.', 'pikiran'), when: END('keadilan_pahit') },
+      ]),
+    ),
     ...hampirKeluar('Lalu semuanya berhenti. Mobil di jalan, angin di pintu, napas di sampingmu, jam dinding di belakangmu yang tadi berdetak. Hotel itu sendiri berhenti. Tidak ada bunyi apa pun, dan kamu tidak yakin sejak kapan kamu menahan napas.', {
       narasiSuara: 'Satu suara perempuan, sangat dekat, tanpa arah dan tanpa sumber, dengan nada orang yang menyelesaikan kalimat yang sudah lama ia siapkan: "Sekarang kamu tahu."',
     }),
@@ -315,8 +321,10 @@ function pintuRatna() {
       { time: '08.22' },
       n('Dari seberang jalan Dimas berlari dengan gunting rantai di tangan, lalu berhenti ketika melihat pintu itu sudah terbuka dan siapa yang berdiri di baliknya. Ia melihat tanganmu yang kosong. Ia tidak perlu bertanya apa yang kamu setujui. "Saya sudah menulisnya, Bu," katanya, nyaris tanpa suara.'),
     ]),
-    beat(
-      n('Kamu melangkah ke ambang, satu kaki di lobi dan satu di teras. Tamu itu lewat di sampingmu, menarik kopernya melewati ambang yang sama dengan sopan, dan mengangguk.'),
+    kunci(
+      beat(
+        n('Kamu melangkah ke ambang, satu kaki di lobi dan satu di teras. Tamu itu lewat di sampingmu, menarik kopernya melewati ambang yang sama dengan sopan, dan mengangguk.'),
+      ),
     ),
     ...hampirKeluar('Lalu semuanya berhenti. Roda koper di ubin, taksi yang menunggu, napas di sampingmu, jam dinding di belakangmu. Hotel itu sendiri berhenti. Tidak ada bunyi apa pun, dan kamu tidak yakin sejak kapan kamu menahan napas.', {
       narasiSuara: 'Satu suara perempuan, sangat dekat, tanpa arah dan tanpa sumber, dengan nada orang yang menyelesaikan kalimat yang sudah lama ia siapkan: "Sekarang kamu tahu."',
@@ -335,12 +343,14 @@ function pintuMaya() {
     beat(
       n('"Aku tidak menyelamatkanmu," katanya. "Aku berhenti menahanmu. Adikmu menulis yang benar." Pintu bergeser ke luar dan cahaya pagi jatuh di wajahnya, di garis tipis dari pelipis sampai rahang yang selama ini selalu ia simpan dari lampu.'),
     ),
-    beat([
-      { time: '08.13' },
-      n('Kamu melangkah ke ambang, satu kaki di lobi dan satu di teras. Di belakangmu ia tidak mengikuti. Kamu menoleh.'),
-      { ...n('Bima menunggu di teras, satu tangan di tiang, tidak menoleh. Ia memberimu waktu.'), when: { all: [{ not: { flag: 'keputusan_ingatan', is: 'simpan' } }] } },
-      { ...n('Bima menunggu di teras, satu tangan di tiang. Ia menoleh sekali, lalu memandang jalan. Ada banyak hal yang belum kamu ceritakan kepadanya, dan ia tidak bertanya.'), when: { flag: 'keputusan_ingatan', is: 'simpan' } },
-    ]),
+    kunci(
+      beat([
+        { time: '08.13' },
+        n('Kamu melangkah ke ambang, satu kaki di lobi dan satu di teras. Di belakangmu ia tidak mengikuti. Kamu menoleh.'),
+        { ...n('Bima menunggu di teras, satu tangan di tiang, tidak menoleh. Ia memberimu waktu.'), when: { not: { flag: 'keputusan_ingatan', is: 'simpan' } } },
+        { ...n('Bima menunggu di teras, satu tangan di tiang. Ia menoleh sekali, lalu memandang jalan. Ada banyak hal yang belum kamu ceritakan kepadanya, dan ia tidak bertanya.'), when: { flag: 'keputusan_ingatan', is: 'simpan' } },
+      ]),
+    ),
     ...hampirKeluar('Ia berdiri di tengah lobi, kardigan abu-abu, kunci induk di tangannya, cahaya dari pintu di sisi wajahnya. Lalu semuanya berhenti. Angin di pintu, napas adikmu, jam dinding. Hotel itu sendiri berhenti. Tidak ada bunyi apa pun, dan hanya ada ia, sangat dekat, menatapmu.', {
       suara: 'ending_maya_rahasia',
       narasiSuara: 'Ia membuka mulut, dan yang keluar adalah suara Bu Ratna yang sudah kamu dengar sepanjang malam, tetapi sekarang kamu tahu siapa pemilik sebenarnya: "Sekarang kamu tahu."',

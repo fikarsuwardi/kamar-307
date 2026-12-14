@@ -58,6 +58,27 @@ function rain(x0, x1, y0, y1, count, seed = 1) {
   return out;
 }
 
+// Bab 6 Tahap B: pintu kaca depan terbuka sesudah keputusan akhir. Cahaya pagi di luar mengikuti ending: hangat untuk Kebenaran
+// Terbuka dan Ending Rahasia, pucat untuk Hotel Menang, dingin untuk Keadilan Pahit. Rantai tergeletak di ambang.
+const CAHAYA_PINTU = { kebenaran_terbuka: '#f1e2b4', keadilan_pahit: '#a9bfd2', hotel_menang: '#dcd2b0', rahasia: '#ecd9ab' };
+
+function pintuTerbuka(s) {
+  const warna = CAHAYA_PINTU[s.ending] || CAHAYA_PINTU.hotel_menang;
+  const dingin = s.ending === 'keadilan_pahit';
+  return (
+    `<rect x="4" y="9.6" width="32" height="2.4" fill="#3a3f48"/><rect x="4" y="9.6" width="2.4" height="43" fill="#3a3f48"/><rect x="33.6" y="9.6" width="2.4" height="43" fill="#3a3f48"/>` +
+    `<rect x="6.4" y="12" width="27.2" height="40" fill="${warna}" fill-opacity="${dingin ? 0.78 : 0.88}"/>` +
+    `<ellipse cx="20" cy="34" rx="13" ry="18" fill="#ffffff" fill-opacity="0.22"/>` +
+    // daun pintu terbuka ke dalam, tampak sebagai sisi sempit di kiri
+    `<polygon points="6.4,12 10.6,14.2 10.6,50 6.4,52" fill="#4b5058" stroke="#1f2329" stroke-width="0.3"/>` +
+    `<rect x="7.2" y="16" width="2.6" height="14" fill="${warna}" fill-opacity="0.5"/>` +
+    // rantai tergeletak di ambang
+    `<path d="M12 51.2 q1.6 1.5 3.2 0 t3.2 0 t3.2 0 t3.2 0" fill="none" stroke="#9aa0a6" stroke-width="0.9" stroke-dasharray="1.2 0.7"/>` +
+    // cahaya jatuh ke lantai lobi
+    `<polygon points="4,52 36,52 46,70 -2,70" fill="${warna}" fill-opacity="${dingin ? 0.1 : 0.16}"/>`
+  );
+}
+
 // ---------------------------------------------------------------------------------------------
 function lobi(s) {
   const dim = Boolean(s.dim) || Boolean(s.dark);
@@ -89,6 +110,13 @@ function lobi(s) {
   }
   for (const y of [76, 84, 94]) tiles += `<line x1="0" y1="${y}" x2="160" y2="${y}" stroke="#303847" stroke-width="0.3" stroke-opacity="0.6"/>`;
 
+  const jendela =
+    `<rect x="5" y="11" width="30" height="40" fill="#2a303a"/><rect x="6.5" y="12.5" width="27" height="37" fill="#0b1119"/>` +
+    `<ellipse cx="20" cy="31" rx="14" ry="19" fill="url(#cold)"/>` +
+    rain(7, 33, 13, 49, 14) +
+    `<line x1="20" y1="12.5" x2="20" y2="49.5" stroke="#2a303a" stroke-width="1"/><line x1="6.5" y1="31" x2="33.5" y2="31" stroke="#2a303a" stroke-width="1"/>` +
+    `<rect x="4" y="50" width="32" height="2" fill="#2a303a"/>`;
+
   return wrap(
     'lobi',
     'Lobi Hotel Aruna: meja resepsionis, papan kunci, jam dinding, lift, dan tangga',
@@ -97,12 +125,8 @@ function lobi(s) {
       `<rect width="160" height="100" fill="url(#lbWall)"/>` +
       `<rect y="56" width="160" height="14" fill="#1b212b"/><rect y="56" width="160" height="0.8" fill="#10141a"/>` +
       `<rect y="70" width="160" height="30" fill="url(#lbFloor)"/>${tiles}` +
-      // jendela hujan
-      `<rect x="5" y="11" width="30" height="40" fill="#2a303a"/><rect x="6.5" y="12.5" width="27" height="37" fill="#0b1119"/>` +
-      `<ellipse cx="20" cy="31" rx="14" ry="19" fill="url(#cold)"/>` +
-      rain(7, 33, 13, 49, 14) +
-      `<line x1="20" y1="12.5" x2="20" y2="49.5" stroke="#2a303a" stroke-width="1"/><line x1="6.5" y1="31" x2="33.5" y2="31" stroke="#2a303a" stroke-width="1"/>` +
-      `<rect x="4" y="50" width="32" height="2" fill="#2a303a"/>` +
+      // jendela hujan, atau pintu depan yang sudah terbuka (Bab 6 Tahap B)
+      (s.doorOpen ? pintuTerbuka(s) : jendela) +
       // Bab 5: pintu kaca depan, dirantai dari luar
       (s.frontDoor
         ? `<rect x="4" y="9.6" width="32" height="2.4" fill="#3a3f48"/><rect x="4" y="9.6" width="2.4" height="43" fill="#3a3f48"/><rect x="33.6" y="9.6" width="2.4" height="43" fill="#3a3f48"/>` +
@@ -117,6 +141,19 @@ function lobi(s) {
         ? `<path d="M16.5 66 Q15 54 22.5 49.5 Q29 49.5 31.5 55 Q33.5 60 32.5 66 Z" fill="#4a3a2c"/>` +
           `<path d="M18.5 64 Q19 57 21.5 54" fill="none" stroke="#c79a78" stroke-width="1.8" stroke-linecap="round"/><path d="M30 64 Q29.6 58 27.6 55" fill="none" stroke="#c79a78" stroke-width="1.8" stroke-linecap="round"/>` +
           `<circle cx="24" cy="44.6" r="4" fill="#c79a78"/><path d="M20 43.8 Q20.2 39.6 24 39.6 Q27.8 39.6 28 43.8 Q24 42 20 43.8 Z" fill="#15110e"/>`
+        : '') +
+      // Bab 6 Tahap B, sesudah pintu terbuka: pita polisi (Keadilan Pahit), tamu baru dengan koper (Hotel Menang), dan Bu Ratna
+      // yang berdiri di dekat pintu dengan garis bekas luka di pelipis sampai rahang (Ending Rahasia).
+      (s.doorOpen && s.ending === 'keadilan_pahit'
+        ? `<line x1="3" y1="27" x2="37" y2="33" stroke="#e6c25a" stroke-width="1.3"/><line x1="3" y1="27" x2="37" y2="33" stroke="#1b1b1b" stroke-width="1.3" stroke-dasharray="2.2 2.2"/>`
+        : '') +
+      (s.doorOpen && s.ending === 'hotel_menang'
+        ? `<path d="M15 52 Q15 40 20 37.6 Q25 40 25 52 Z" fill="#3c4a5c"/><circle cx="20" cy="34" r="3.2" fill="#c79a78"/><path d="M16.8 33.4 Q17 30 20 30 Q23 30 23.2 33.4 Q20 32 16.8 33.4 Z" fill="#15110e"/>` +
+          `<rect x="26.5" y="45" width="6" height="7" rx="0.8" fill="#5a3a2a" stroke="#2a1a10" stroke-width="0.3"/><line x1="29.5" y1="42.4" x2="29.5" y2="45" stroke="#2a1a10" stroke-width="0.5"/>`
+        : '') +
+      (s.doorOpen && s.ending === 'rahasia'
+        ? `<path d="M18 71 Q18.4 52 25 49.4 Q31.6 52 32 71 Z" fill="#6b6f78"/><circle cx="25" cy="44" r="4.4" fill="#c79a78"/><path d="M20.4 43.2 Q20.6 37.8 25 37.8 Q29.4 37.8 29.6 43.2 Q25 41 20.4 43.2 Z" fill="#15110e"/>` +
+          `<path d="M21.6 42.4 L24.4 47.6" fill="none" stroke="#ecd0bd" stroke-width="0.55" stroke-linecap="round"/><circle cx="29.4" cy="62" r="1.5" fill="none" stroke="#c9a24f" stroke-width="0.45"/>`
         : '') +
       // lift
       `<rect x="44" y="24" width="24" height="46" fill="#2a2f3a" stroke="#0c0e12" stroke-width="0.6"/>` +
@@ -145,8 +182,11 @@ function lobi(s) {
           `<rect x="134" y="38" width="17" height="5" fill="#d9d3c0"/><text x="142.5" y="41.6" font-size="2.6" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#7a1f1f">DITUTUP</text>` +
           `<rect x="156.4" y="34" width="2.8" height="38" fill="#f2c27a" fill-opacity="0.6"/>`
         : '') +
-      // resepsionis atau kursi kosong
-      (rec
+      // resepsionis, Bu Ratna berdiri dengan kunci induk (keputusan akhir), atau kursi kosong
+      (s.finale
+        ? `<path d="M85 56 Q85.5 42 96 40.5 Q106.5 42 107 56 Z" fill="#6b6f78"/><circle cx="96" cy="34.6" r="4.4" fill="#c79a78"/><path d="M91.4 34 Q91.6 28.6 96 28.6 Q100.4 28.6 100.6 34 Q96 31.6 91.4 34 Z" fill="#15110e"/>` +
+          `<circle cx="104.6" cy="55.6" r="1.7" fill="none" stroke="#c9a24f" stroke-width="0.5"/><path d="M104.2 57 l-0.6 2.8 M105.2 57 l0.4 3 M103.8 56.4 l-1.5 2.4" stroke="#c9a24f" stroke-width="0.45" stroke-linecap="round"/>`
+        : rec
         ? `<path d="M86 53 Q87 44 96 43 Q105 44 106 53 Z" fill="#2d3a4a"/><circle cx="96" cy="37" r="4.4" fill="#c79a78"/><path d="M91.4 36.4 Q91.6 31.2 96 31.2 Q100.4 31.2 100.6 36.4 Q96 33.4 91.4 36.4 Z" fill="#15110e"/>`
         : `<rect x="89" y="39" width="14" height="15" rx="3" fill="#252a35"/><rect x="91" y="41" width="10" height="11" rx="2" fill="#1d212a"/>`) +
       // meja
@@ -981,6 +1021,23 @@ export function renderArt(artId, artState = {}) {
   const build = BUILDERS[artId];
   if (!build) throw new Error('Gambar tidak ada: ' + artId);
   return build(artState);
+}
+
+// Gambar layar ending: lobi pagi dengan pintu depan terbuka, satu keadaan per ending (dipakai src/ui/endingPanel.js).
+export function renderEndingArt(endingId) {
+  return lobi({
+    ending: endingId,
+    doorOpen: true,
+    dim: false,
+    dark: false,
+    receptionist: endingId === 'hotel_menang',
+    arsipDoor: true,
+    drawer: true,
+    liftDead: true,
+    stairsDark: true,
+    clock: '03.14',
+    clockSweep: true,
+  });
 }
 
 // Gambar layar judul: satu pintu di ujung lorong dengan cahaya tipis dari celah bawahnya.

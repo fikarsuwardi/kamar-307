@@ -9,6 +9,7 @@ import { createNarrative } from './narrative.js';
 import { createEvidencePanel } from './evidencePanel.js';
 import { createCasebookPanel } from './casebookPanel.js';
 import { createSettingsPanel } from './settingsPanel.js';
+import { createEndingPanel } from './endingPanel.js';
 import { renderTitleArt } from './art.js';
 import { captionLine, shortcutFor } from './model.js';
 import { shouldReduceMotion } from '../core/settings.js';
@@ -29,7 +30,8 @@ export function createApp({ root, game, bus, settings, director }) {
   const casebook = createCasebookPanel({ game });
   const settingsPanel = createSettingsPanel({ settings, director, game });
   const endCard = h('dialog', { class: 'panel', 'aria-labelledby': 'end-title' });
-  const dialogs = [evidence.dialog, casebook.dialog, settingsPanel.dialog, endCard];
+  const endingPanel = createEndingPanel({ game });
+  const dialogs = [evidence.dialog, casebook.dialog, settingsPanel.dialog, endCard, endingPanel.dialog];
   const anyDialogOpen = () => dialogs.some((d) => d.open);
 
   // ---------- Komponen bermain ----------
@@ -48,8 +50,9 @@ export function createApp({ root, game, bus, settings, director }) {
   const btnCasebook = h('button', { type: 'button', class: 'btn hud-btn', 'aria-keyshortcuts': 'C', onclick: openCasebook }, 'Catatan');
   const btnSettingsPlay = h('button', { type: 'button', class: 'btn hud-btn', onclick: () => settingsPanel.open() }, 'Pengaturan');
   const btnTitle = h('button', { type: 'button', class: 'btn hud-btn btn-quiet', onclick: () => game.leave() }, 'Judul');
-  // Muncul di akhir bab yang sudah tuntas, juga untuk simpanan lama yang sudah melewati akhir bab itu.
-  const btnNext = h('button', { type: 'button', class: 'btn btn-primary hud-btn hud-next', hidden: true, onclick: onNextChapter }, 'Lanjut');
+  // Muncul di akhir bab yang sudah tuntas, juga untuk simpanan lama yang sudah melewati akhir bab itu. Di Bab 6 yang tuntas
+  // ia membuka keputusan akhir di lobi (Game.pendingFinale), di bab lain ia memulai bab berikutnya.
+  const btnNext = h('button', { type: 'button', class: 'btn btn-primary hud-btn hud-next', hidden: true, onclick: () => (game.pendingFinale() ? onFinale() : onNextChapter()) }, 'Lanjut');
 
   const playScreen = h(
     'section',
@@ -148,11 +151,20 @@ export function createApp({ root, game, bus, settings, director }) {
 
   // "Bab 2: Tiga Belas Menit" -> "Bab 2"
   const shortLabel = (label) => String(label).split(':')[0];
+  const finaleLabel = (n) => (game.content.chapters.find((c) => c.n === n) || {}).finaleLabel || 'Keputusan terakhir';
 
   function onNextChapter() {
     director.unlock();
     lastHotspot = null;
     const res = game.beginNextChapter();
+    if (!res.ok) toast('Selesaikan dulu adegan atau dialog yang sedang berjalan.', 'info');
+  }
+
+  // Keputusan akhir: Nara turun ke lobi, Bu Ratna menunggu dengan kunci induk (story/bab6/keputusan.js).
+  function onFinale() {
+    director.unlock();
+    lastHotspot = null;
+    const res = game.beginFinale();
     if (!res.ok) toast('Selesaikan dulu adegan atau dialog yang sedang berjalan.', 'info');
   }
 
@@ -194,12 +206,20 @@ export function createApp({ root, game, bus, settings, director }) {
     hudTime.textContent = view.time;
     const o = game.objective();
     const pending = game.pendingChapter();
+    const finale = game.pendingFinale();
     const done = Boolean(game.state.flags[`tuntas_bab${game.state.chapter}`]);
     const part = (game.content.chapters.find((c) => c.n === game.state.chapter) || {}).partial;
-    const closing = pending ? `Bab ${game.state.chapter} selesai. ${shortLabel(pending.label)} siap dimulai.` : `Potongan Bab ${game.state.chapter} selesai${part ? ` (${part})` : ''}.`;
+    const closing = pending
+      ? `Bab ${game.state.chapter} selesai. ${shortLabel(pending.label)} siap dimulai.`
+      : game.state.flags.keputusan_akhir
+        ? 'Keputusan terakhir sudah diambil.'
+        : part
+          ? `Potongan Bab ${game.state.chapter} selesai (${part}).`
+          : `Bab ${game.state.chapter} selesai.`;
     hudObjective.textContent = o ? o.text : done ? closing : '-';
-    btnNext.hidden = !pending || game.busy || Boolean(game.dialogue);
-    if (pending) btnNext.textContent = `Lanjut ke ${shortLabel(pending.label)}`;
+    btnNext.hidden = !(pending || finale) || game.busy || Boolean(game.dialogue);
+    if (finale) btnNext.textContent = finale.started ? 'Kembali ke Bu Ratna' : finaleLabel(finale.n);
+    else if (pending) btnNext.textContent = `Lanjut ke ${shortLabel(pending.label)}`;
     const count = game.evidenceList().length;
     btnEvidence.textContent = count ? `Bukti (${count})` : 'Bukti';
     btnEvidence.classList.toggle('has-new', newEvidence);
@@ -251,9 +271,9 @@ export function createApp({ root, game, bus, settings, director }) {
     // append() melewati null (bab terakhir tidak punya "next").
     endCard.replaceChildren();
     append(endCard, [
-      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, `Akhir potongan Bab ${c.chapter}${c.part ? ` (${c.part})` : ''}`)),
+      h('header', { class: 'panel-head' }, h('h2', { id: 'end-title' }, c.finale ? `Akhir Bab ${c.chapter}` : `Akhir potongan Bab ${c.chapter}${c.part ? ` (${c.part})` : ''}`)),
       h('p', null, `Kamu menyelesaikan ${c.part ? `${c.part} ` : ''}${c.label}. ${c.endText || ''}`.trim()),
-      // Bab yang baru sebagian (Bab 6 Tahap A): keputusan akhir dan ending sengaja belum ada.
+      // Bab yang baru sebagian: keputusan akhir dan ending belum ada.
       c.part
         ? h('p', { class: 'muted' }, 'Keputusan terakhir belum bisa dimainkan di versi ini, dan belum ada ending. Kamu boleh terus menjelajah, menyusun ulang linimasa, atau mengubah tuduhanmu di Catatan Kasus.')
         : null,
@@ -271,9 +291,26 @@ export function createApp({ root, game, bus, settings, director }) {
         { class: 'muted' },
         `Bukti terkumpul: ${game.evidenceList().length}. Entri catatan kasus: ${game.state.casebook.entries.length}. Kamu boleh terus menjelajah dan memperbaiki kesimpulanmu di Catatan Kasus.`,
       ),
+      c.finale
+        ? h('p', { class: 'muted' }, 'Keputusan terakhir menutup ceritanya. Sebelum menjawab, periksa Bukti dan Catatan Kasus, dan ubah tuduhanmu bila perlu. Sesudah itu tuduhan terkunci.')
+        : null,
       h(
         'div',
         { class: 'dlg-actions' },
+        c.finale
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'btn btn-primary',
+                onclick: () => {
+                  endCard.close();
+                  onFinale();
+                },
+              },
+              finaleLabel(c.chapter),
+            )
+          : null,
         playable
           ? h(
               'button',
@@ -288,7 +325,7 @@ export function createApp({ root, game, bus, settings, director }) {
               `Lanjut ke ${shortLabel(next.label)}`,
             )
           : null,
-        h('button', { type: 'button', class: `btn${playable ? '' : ' btn-primary'}`, onclick: () => endCard.close() }, 'Terus menjelajah'),
+        h('button', { type: 'button', class: `btn${playable || c.finale ? '' : ' btn-primary'}`, onclick: () => endCard.close() }, 'Terus menjelajah'),
         h(
           'button',
           {
@@ -316,6 +353,7 @@ export function createApp({ root, game, bus, settings, director }) {
     showScreen('play');
   });
   bus.on('game:loaded', () => {
+    endingPanel.close();
     narrative.clearLog();
     stage.resetSignature();
     newEvidence = false;
@@ -324,6 +362,7 @@ export function createApp({ root, game, bus, settings, director }) {
     showScreen('play');
   });
   bus.on('game:stop', () => {
+    endingPanel.close();
     narrative.renderDialogue(null);
     narrative.setBusy(false, false);
     stage.setHush(false);
@@ -372,6 +411,12 @@ export function createApp({ root, game, bus, settings, director }) {
   });
   bus.on('audio:silence', (s) => stage.setHush(s.phase === 'start'));
   bus.on('chapter:complete', (c) => setTimeout(() => openEndCard(c), 800));
+  // Layar ending: dibuka dari urutan ending (efek `ending`), dan lagi saat simpanan yang sudah mencapai ending dimuat.
+  bus.on('ending:reached', (view) => {
+    pendingEnd = null;
+    if (endCard.open) endCard.close();
+    endingPanel.open(view);
+  });
   bus.on('settings:changed', applySettings);
 
   // ---------- Dokumen ----------

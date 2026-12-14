@@ -154,6 +154,35 @@ dialog.panel::backdrop { background: rgba(0, 0, 0, 0.74); }
 .muted { color: var(--muted); }
 .help { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.88rem; flex-basis: 100%; }
 
+/* ---------- Layar ending (Bab 6 Tahap B) ---------- */
+dialog.panel-ending { width: min(40rem, calc(100vw - 1rem)); animation: ending-in 1.4s ease-out; }
+.ending-art { margin: -1rem -1.1rem 0; background: #0b0d12; border-bottom: 1px solid var(--line); border-radius: 10px 10px 0 0; overflow: hidden; }
+.ending-art svg { display: block; width: 100%; height: auto; max-height: 14rem; }
+.ending-head { margin-top: 1rem; }
+.ending-kicker { margin: 0 0 0.2rem; color: var(--muted); font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.panel-ending h2 { margin: 0 0 0.8rem; font-family: var(--serif); font-weight: 400; font-size: 1.9rem; line-height: 1.15; }
+.panel-ending h2:focus-visible { outline-offset: 4px; }
+.panel-ending h3 { margin: 1.2rem 0 0.4rem; font-size: 1rem; color: var(--accent); }
+.ending-epilog p { margin: 0 0 0.75rem; line-height: 1.55; }
+.ending-summary { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 0.9rem; margin: 0; }
+.ending-summary dt { color: var(--muted); }
+.ending-summary dd { margin: 0; }
+.ending-list { list-style: none; margin: 0; padding: 0; }
+.ending-item { padding: 0.25rem 0; color: var(--muted); }
+.ending-item.found { color: var(--ink); }
+.ending-item.current { font-weight: 600; }
+.ending-no { color: var(--accent); font-weight: 700; }
+.ending-now { margin-left: 0.4rem; color: var(--accent); }
+.ending-hint { margin: 0.9rem 0 0; font-size: 0.9rem; }
+.ending-actions { margin-top: 1rem; }
+.ending-actions .btn { flex: 1 1 12rem; }
+@keyframes ending-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 420px) {
+  .ending-summary { grid-template-columns: 1fr; }
+  .ending-summary dd { margin-bottom: 0.45rem; }
+  .panel-ending h2 { font-size: 1.6rem; }
+}
+
 /* ---------- Chip status ---------- */
 .chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.05rem 0.55rem; font-size: 0.78rem; font-weight: 600; white-space: nowrap; border: 1px solid currentColor; border-radius: 999px; }
 .chip::before { content: ""; width: 0.55em; height: 0.55em; background: currentColor; }

@@ -58,10 +58,11 @@ const lobi = {
     { when: { flag: 'akhir_dimulai' }, state: { finale: true, receptionist: false } },
     // Pintu depan terbuka sesudah keputusan akhir: pagi di luar, rantai jatuh. Satu keadaan gambar per ending.
     { when: { flag: 'akhir_pintu' }, state: { dark: false, dim: false, frontDoor: false, doorOpen: true, finale: false } },
-    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'kebenaran_terbuka' }] }, state: { ending: 'kebenaran_terbuka' } },
-    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'keadilan_pahit' }] }, state: { ending: 'keadilan_pahit' } },
-    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'hotel_menang' }] }, state: { ending: 'hotel_menang' } },
-    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'rahasia' }] }, state: { ending: 'rahasia' } },
+    // Bima sudah keluar dari sofa di semua ending. Hanya Hotel Menang yang punya resepsionis di meja lagi.
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'kebenaran_terbuka' }] }, state: { ending: 'kebenaran_terbuka', bimaSofa: false } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'keadilan_pahit' }] }, state: { ending: 'keadilan_pahit', bimaSofa: false } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'hotel_menang' }] }, state: { ending: 'hotel_menang', bimaSofa: false, receptionist: true } },
+    { when: { all: [{ flag: 'akhir_pintu' }, { flag: 'ending', is: 'rahasia' }] }, state: { ending: 'rahasia', bimaSofa: false } },
   ],
   description: [
     {
@@ -81,7 +82,7 @@ const lobi = {
       text: 'Lift dan tangga utama mati. Sebilah cahaya kuning keluar dari pintu servis yang terbuka sedikit di samping tangga.',
     },
     {
-      when: { chapter: { gte: 5 } },
+      when: { all: [{ chapter: { gte: 5 } }, { not: { flag: 'akhir_pintu' } }] },
       text: 'Semua lampu padam. Hanya cahaya kelabu dari kaca yang masih sampai ke lantai. Pintu depan terkunci dari luar.',
     },
     {

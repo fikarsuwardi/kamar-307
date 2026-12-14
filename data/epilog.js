@@ -56,7 +56,7 @@ function keadilanPahit(f) {
     'Pukul 08.14, Dimas dan dua polisi memotong rantai dari luar. Kamu keluar sendirian, membawa semua yang sempat kamu bacakan lewat telepon di arsip bawah, dan di belakangmu poros di bawah ruang rekam masih tertutup palka baja yang terkunci.',
   );
   out.push(
-    'Penyidik membongkar palka itu sebelum siang. Selnya ada, lengkap dengan tikar, ember, dan tiga goresan pendek di dinding semen yang kamu tahu artinya. Tetapi Bima tidak ada. Jalur besi di bawahnya basah sampai ujung yang buntu di dinding beton, dan tidak ada jasad, tidak ada jejak, tidak ada apa pun yang bisa dituliskan selain satu kata di laporan: "hilang".',
+    'Penyidik membongkar palka itu sebelum siang. Selnya ada, lengkap dengan tikar, ember, dan tiga goresan pendek di dinding semen yang kamu tahu artinya. Tetapi Bima tidak ada. Jalur besi di bawahnya basah sampai ujung yang buntu di dinding beton, dan tidak ada jejak, tidak ada apa pun yang bisa dituliskan selain satu kata di laporan: "hilang".',
   );
   if (lemah) {
     out.push(

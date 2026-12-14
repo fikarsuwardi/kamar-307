@@ -54,6 +54,7 @@ export function accusationReason(reason, needed) {
   if (reason === 'tersangka_tidak_sah') return 'Pilih satu tersangka dulu.';
   if (reason === 'bukti_belum_dimiliki') return 'Salah satu bukti itu belum kamu miliki.';
   if (reason === 'belum_terbuka') return 'Tuduhan belum terbuka di bab ini.';
+  if (reason === 'terkunci') return 'Tuduhanmu sudah terkunci karena keputusan terakhir sudah diambil.';
   return 'Tuduhan tidak bisa dicatat.';
 }
 

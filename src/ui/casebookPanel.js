@@ -1,8 +1,8 @@
 /*
  * Panel Catatan Kasus: empat misteri tetap, tiap misteri berisi temuan otomatis dan kesimpulan pemain
  * yang bisa diubah kapan saja, ditambah tab Linimasa dan ringkasan bab. Mulai Bab 6 pertanyaan "Siapa yang membunuh
- * Maya" punya bagian Tuduhan: pilih tersangka dan bukti yang diandalkan, lihat kekuatannya, ubah kapan saja. Tuduhan
- * tersimpan di casebook.accusations dan tidak menentukan ending.
+ * Maya" punya bagian Tuduhan: pilih tersangka dan bukti yang diandalkan, lihat kekuatannya, ubah sampai keputusan terakhir di
+ * lobi (sesudah itu terkunci). Tuduhan tersimpan di casebook.accusations dan tidak menentukan ending, hanya epilognya.
  *
  * Linimasa disusun dengan tombol, bukan seret: "Tambahkan ke linimasa" menaruh peristiwa di akhir susunan,
  * lalu "Naik", "Turun", dan "Lepas" mengaturnya. Semuanya tombol biasa (44 px), jadi jalan di layar
@@ -107,7 +107,7 @@ export function createCasebookPanel({ game }) {
             }),
           ),
         )
-      : h('p', { class: 'muted' }, 'Kamu belum menuduh siapa pun. Kamu boleh menuduh begitu bukti yang kamu pegang terasa cukup, dan boleh mengubahnya kapan saja.');
+      : h('p', { class: 'muted' }, 'Kamu belum menuduh siapa pun. Kamu boleh menuduh begitu bukti yang kamu pegang terasa cukup, dan boleh mengubahnya sampai kamu mengambil keputusan terakhir di lobi.');
     const status = h('p', { class: 'save-msg', role: 'status', 'aria-live': 'polite' }, accMessage);
     const form = h(
       'form',
@@ -120,7 +120,7 @@ export function createCasebookPanel({ game }) {
           const res = game.accuse(m.id, { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) });
           dirty = false;
           accDraft = res.ok ? null : { suspect: suspect ? String(suspect) : '', evidence: fd.getAll('bukti').map(String) };
-          accMessage = res.ok ? `Tuduhan dicatat: ${nameOf(res.record.suspect)}. Kamu boleh mengubahnya kapan saja.` : accusationReason(res.reason, res.needed || a.minEvidence);
+          accMessage = res.ok ? `Tuduhan dicatat: ${nameOf(res.record.suspect)}. Kamu boleh mengubahnya sampai keputusan terakhir.` : accusationReason(res.reason, res.needed || a.minEvidence);
           render();
           const live = body.querySelector('.accusation-form .save-msg');
           if (live) live.textContent = accMessage;
@@ -179,9 +179,9 @@ export function createCasebookPanel({ game }) {
         : [];
     return [
       h('h4', null, 'Tuduhan'),
-      h('p', { class: 'muted' }, 'Tuduhan tidak mengakhiri apa pun. Ia hanya dicatat, dan kekuatannya dinilai dari status bukti yang kamu pilih. Kamu boleh menggantinya kapan saja.'),
+      h('p', { class: 'muted' }, 'Tuduhan tidak mengakhiri apa pun. Ia hanya dicatat, dan kekuatannya dinilai dari status bukti yang kamu pilih. Kamu boleh menggantinya sampai kamu mengambil keputusan terakhir di lobi, sesudah itu tuduhan terkunci.'),
       result,
-      form,
+      a.locked ? h('p', { class: 'muted accusation-locked', role: 'status' }, 'Tuduhan ini terkunci karena kamu sudah mengambil keputusan terakhir. Ia dinilai apa adanya.') : form,
       ...history,
     ];
   }

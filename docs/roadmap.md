@@ -159,7 +159,7 @@ Kriteria selesai Tahap B (terpenuhi): `test/bab6b.flow.test.js` (empat keputusan
 
 ## Fase 8: Rilis (HANYA setelah Fikar memintanya)
 
-Deploy hanya bila Fikar sendiri memintanya. Deploy pertama ke Cloudflare Pages 14 Des 2026 atas permintaan Fikar (versi 0.8.0, https://kamar-307.pages.dev/), setelah Kamar 307 didaftarkan di laporan-game 1.12.0 lebih dulu. itch.io dan ciptasa.com/game belum. Yang diunggah hanya berkas yang dipakai game (`index.html`, `src`, `data`, `story`, `audio`) dari commit, tanpa `docs`, `test`, `tools`, dan `.claude`:
+Deploy hanya bila Fikar sendiri memintanya. Deploy pertama ke Cloudflare Pages 14 Des 2026 atas permintaan Fikar (versi 0.8.0, https://kamar-307.pages.dev/), setelah Kamar 307 didaftarkan di laporan-game 1.12.0 lebih dulu. Hari yang sama juga dipasang di https://fikarsuwardi.itch.io/kamar-307 (zip dari commit yang sama, lihat `itch/page.md`) dan sebagai kartu keenam di https://ciptasa.com/game/. Setiap rilis baru: deploy Pages, lalu ganti zip di itch.io. Yang diunggah hanya berkas yang dipakai game (`index.html`, `src`, `data`, `story`, `audio`) dari commit, tanpa `docs`, `test`, `tools`, dan `.claude`:
 
 ```bash
 D=<folder kosong>; git archive HEAD index.html src data story audio | tar -x -C "$D"

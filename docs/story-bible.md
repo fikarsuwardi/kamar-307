@@ -190,7 +190,7 @@ Isi yang dimainkan di `story/bab6/`, cabang `chapter >= 6` di `story/bab1/rooms.
 - **Linimasa:** tujuh belas peristiwa (enam belas wajib, satu opsional: buku besar). Dua peristiwa baru: Pak Hadi dipaksa membuka jalan (02.45, urutan 2,5) dan Nara kecil membuka pintu Kamar 307 (urutan 3,2).
 - **Akhir Tahap A:** sembilan tujuan berurutan di `story/bab6/objectives.js` terpenuhi: Bima sudah bercerita (`bima_cerita`), satu kaset M.W. 5 yang bisa diputar dipegang, rekaman terakhir diputar, `keputusan_ingatan` diambil, pengakuan Pak Hadi, gerendel servis, modem jalur 3, linimasa lengkap dan berurutan (sedikitnya enam belas peristiwa), dan satu tuduhan tercatat. Kartu akhir Tahap A saat itu: "Akhir potongan Bab 6 (bagian pertama)", dengan teks bahwa keputusan terakhir belum bisa dimainkan. (Tahap B menggantinya: kartu akhir kini "Akhir Bab 6" dengan tombol "Temui Bu Ratna di lobi".)
 
-**Yang sengaja tidak ada di Tahap A** (dijaga tes): teks yang menyatakan Ratna adalah Maya, keputusan 4 ("hanya terungkap di ending rahasia"), kalimat "Sekarang kamu tahu.", keputusan akhir (`keputusan_akhir`), empat ending, layar ending, dan semua standar rilis Ciptasa.
+**Yang sengaja tidak ada di Tahap A** (dijaga tes): teks yang menyatakan Ratna adalah Maya, keputusan 4 ("hanya terungkap di ending rahasia"), kalimat "Sekarang kamu tahu.", keputusan akhir (`keputusan_akhir`), empat ending, layar ending, dan semua standar rilis Ciptasa (yang terakhir ini baru dipasang di versi 0.8.0, sesudah Tahap B).
 
 **Peta tempat (kaset dan dek):**
 
@@ -268,7 +268,7 @@ Isi yang dimainkan di `story/bab6/keputusan.js` (dialog `ratna_keputusan` dan se
 
 **Jam cerita.** 07.52 (pembuka) sampai 08.13, 08.16, atau 08.22 (ending tercapai), tergantung keputusan (keputusan 67).
 
-**Yang tetap berlaku di Tahap B** (dijaga `test/bab6b.flow.test.js`): Bu Ratna adalah Maya **hanya** dinyatakan di urutan Ending Rahasia dan epilognya. "Sekarang kamu tahu." hanya ada di sepuluh urutan ending, tepat sekali tiap urutan. Tidak ada kematian yang digambarkan, tidak ada jumpscare. Tidak ada standar rilis Ciptasa (pencatat kunjungan, nama panggilan, Pengaturan tambahan, Trakteer, Ko-fi, kartu lokasi, form review): menunggu deploy.
+**Yang tetap berlaku di Tahap B** (dijaga `test/bab6b.flow.test.js`): Bu Ratna adalah Maya **hanya** dinyatakan di urutan Ending Rahasia dan epilognya. "Sekarang kamu tahu." hanya ada di sepuluh urutan ending, tepat sekali tiap urutan. Tidak ada kematian yang digambarkan, tidak ada jumpscare. Layar ending dan ceritanya tidak memuat donasi, review, atau nama panggilan: standar rilis Ciptasa (versi 0.8.0) hanya hidup di kartu nama sebelum main, kartu lokasi, dan Pengaturan, dan dijaga `test/bab6b.flow.test.js`.
 
 ## 6. Tiga twist wajib
 
@@ -482,4 +482,4 @@ Dibuat saat membangun Tahap B tanpa menunggu jawaban Fikar. Banyak yang menjawab
 6. **Nomor 66, teks epilog,** terutama tiga kalimat penutup tiap ending.
 7. **Nomor 65, hening total dan suara Maya.** Takaran detiknya, "Maya, di depanmu" dengan suara Bu Ratna, dan resep suara `suara_maya_hidup` belum pernah didengar telinga manusia.
 
-Keputusan 5, 6, 7 (sebagian), dan 11 masih menunggu. Peristiwa `nara_hampir_keluar` dan `ending_maya` dari brief sudah dipakai, standar rilis Ciptasa belum dipasang.
+Keputusan 5, 6, 7 (sebagian), dan 11 masih menunggu. Peristiwa `nara_hampir_keluar` dan `ending_maya` dari brief sudah dipakai, standar rilis Ciptasa sudah dipasang (versi 0.8.0, belum dideploy).

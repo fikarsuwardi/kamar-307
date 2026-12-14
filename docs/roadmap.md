@@ -4,7 +4,7 @@ Rencana bertahap. Tiap fase punya tujuan, isi, dan kriteria selesai yang bisa di
 
 ## Status saat ini (14 Des 2026)
 
-**Fase 0 (fondasi), Fase 2 (Bab 2), Fase 3 (Bab 3), Fase 4 (Bab 4), Fase 5 (Bab 5), dan Fase 6 (Bab 6, Tahap A dan Tahap B) selesai: game bisa dimainkan dari layar judul sampai salah satu dari empat ending. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.7.0. Standar rilis Ciptasa belum dipasang dan tidak ada deploy: menunggu Fikar.
+**Fase 0 (fondasi), Fase 2 (Bab 2), Fase 3 (Bab 3), Fase 4 (Bab 4), Fase 5 (Bab 5), dan Fase 6 (Bab 6, Tahap A dan Tahap B) selesai: game bisa dimainkan dari layar judul sampai salah satu dari empat ending. Fase 1 (Bab 1 matang) sebagian: potongan Bab 1 sudah bisa dimainkan, polesannya belum.** Versi 0.8.0: enam standar rilis Ciptasa sudah terpasang, tetapi tidak ada deploy: menunggu Fikar.
 
 Yang sudah ada:
 
@@ -22,9 +22,10 @@ Yang sudah ada:
 - Simpanan versi 1 dari sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, dan sebelum Bab 5 (tengah Bab 1, Bab 1 selesai, tengah Bab 2, akhir Bab 2 jalur hentikan dan biarkan, tengah Bab 3, akhir Bab 3 empat kombinasi, tengah Bab 4, akhir Bab 4 lima kombinasi) tetap bisa dimuat dan diteruskan tanpa migrasi (`SAVE_VERSION` tetap 1, keadaan teka-teki disimpan di flag). Diuji dengan dua puluh simpanan nyata di `test/fixtures/` (termasuk empat simpanan akhir Bab 5 dan satu di tengah Bab 5, direkam dari HEAD sebelum Bab 6 ada).
 - Bab 6, Tahap B, dimainkan penuh: tombol "Temui Bu Ratna di lobi" sesudah Tahap A, Bu Ratna menunggu di lobi pukul 07.52 dengan kunci induk dan satu tawaran (hapus semua rekaman, pintu depan dan Bima keluar), empat keputusan akhir (`selamatkan_bima`, `sebar_bukti`, `hapus_rekaman`, `ungkap_masa_lalu`) di dua jalur Bima, tuduhan terkunci sesudah menjawab, sepuluh adegan pintu depan (hening total 6,5 detik lalu suara Maya "Sekarang kamu tahu."), empat ending dengan layar ending sendiri (gambar lobi, epilog, ringkasan, daftar ending, "Coba keputusan lain", "Kembali ke judul"), Pak Hadi membuka palka, Dimas dan polisi di luar, dan Pengakuan Maya di Ending Rahasia. Lihat `docs/story-bible.md` (keputusan 57 sampai 69).
 - Simpan dan muat (`k307:` di localStorage, berversi), Pengaturan (volume, teks suara, kurangi gerakan, dan lainnya).
-- Uji: `node --test` (320 tes, termasuk `test/bab6b.flow.test.js` dan `test/bab6b.compat.test.js`) dan `node tools/smoke.mjs` (512 pemeriksaan di Chrome headless dari layar judul sampai satu ending dengan klik dan tombol nyata, sekitar 63 menit; mode `--dari bab6` 174 sampai 181 pemeriksaan untuk keempat kombinasi `keputusan_bima` dan `keputusan_salinan`; mode `--dari bab5` sekitar 153 pemeriksaan untuk jalur Bu Ratna dan `bawa_naik`, 154 untuk jalur Dimas, ancam, dan `cari_rekaman`, termasuk simpan lalu muat ulang di tengah teka-teki pelat, linimasa, rekaman 30 detik dan pita jalur 1 real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel untuk semua ruangan).
+- Enam standar rilis Ciptasa (versi 0.8.0): pencatat kunjungan, nama panggilan wajib (kartu sebelum Mulai dan Lanjutkan, bisa diubah di Pengaturan), isi Pengaturan, Trakteer dan Ko-fi berdua, kartu lokasi opsional 15 detik setelah main, dan form review sesudah pernah main. Hanya host live dan itch.io yang boleh mengirim, tidak pernah dengan `?debug`. Lihat "Syarat sebelum rilis".
+- Uji: `node --test` (398 tes, termasuk enam berkas `test/release.*.test.js` untuk standar rilis dan `test/bab6b.flow.test.js` dan `test/bab6b.compat.test.js`) dan `node tools/smoke.mjs` (559 pemeriksaan di Chrome headless dari layar judul sampai satu ending dengan klik dan tombol nyata, sekitar 7 menit; mode `--dari bab6b` 93 pemeriksaan; mode `--dari bab5` 347 pemeriksaan sampai satu ending; tiap mode diawali 47 pemeriksaan standar rilis; semuanya termasuk simpan lalu muat ulang di tengah teka-teki pelat, linimasa, rekaman 30 detik dan pita jalur 1 real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel untuk semua ruangan).
 
-Yang belum: standar rilis Ciptasa, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2, suara pita jalur 1 Bab 4, napas berat serta telepon sekali di Bab 5, suara Pak Hadi, sapaan malam, serta suara anak di Bab 6 Tahap A, dan `suara_maya_hidup`, rantai, sirene, nada modem, serta takaran hening total di Tahap B), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
+Yang belum: pendaftaran di laporan-game dan pemastian host live (dikerjakan saat deploy), kiriman sungguhan ke laporan-game dari host live, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2, suara pita jalur 1 Bab 4, napas berat serta telepon sekali di Bab 5, suara Pak Hadi, sapaan malam, serta suara anak di Bab 6 Tahap A, dan `suara_maya_hidup`, rantai, sirene, nada modem, serta takaran hening total di Tahap B), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
 
 ## Fase 0: Fondasi (SELESAI)
 
@@ -144,7 +145,9 @@ Kriteria selesai Tahap B (terpenuhi): `test/bab6b.flow.test.js` (empat keputusan
 
 **Hasil uji Tahap B (14 Des 2026).** `node --test` 320 tes lulus. Smoke `--dari bab6b` lulus untuk keempat keputusan di kedua jalur Bima, varian lima bukti, bukti lemah, dan `ungkap_masa_lalu` yang gagal (45 sampai 46 pemeriksaan per putaran), "Coba keputusan lain" dengan tombol lewati (69 pemeriksaan), dan `--dari bab6` sampai ending (232 pemeriksaan). Putaran penuh dari layar judul sampai Kebenaran Terbuka: 512 pemeriksaan, sekitar 63 menit (satu pemeriksaan gerak dikurangi sempat gagal karena alat uji, bukan game, lalu diperbaiki dan diuji ulang). Mode baru: `node tools/smoke.mjs --dari bab6b --ending <selamatkan_bima|sebar_bukti|hapus_rekaman|ungkap_masa_lalu>` dengan pilihan `--cari-rekaman`, `--serahkan`, `--lima-bukti`, `--bukti-lemah`, `--lewati`, `--ulang <keputusan>`, dan `--lebar 360`.
 
-**Sisa untuk Fikar:** setujui atau ubah keputusan 57 sampai 69 (urutan kepentingan ada di akhir `docs/story-bible.md`), dengarkan semua suara Tahap B memakai headphone, lalu pasang standar rilis Ciptasa (Fase 8) sebelum deploy.
+**Hasil uji standar rilis (14 Des 2026, versi 0.8.0).** `node --test` 398 tes lulus (77 tes baru untuk lingkungan kirim, kunjungan, nama panggilan, lokasi, review, dan perakit, termasuk 27 simpanan nyata yang tetap termuat sama persis sesudah nama disimpan). `node --check` semua berkas lulus. Smoke: `--solo-rilis` 51 lulus 0 gagal, `--dari bab6b` 93 lulus 0 gagal, `--dari bab5` 347 lulus 0 gagal, putaran penuh dari layar judul 559 lulus 0 gagal (6 menit 33 detik dari layar judul sampai Kebenaran Terbuka; dulu sekitar 63 menit karena tab uji berstatus hidden sehingga timer dibatasi, lihat perbaikan berikut). Perbaikan alat uji yang ikut: `key()` di smoke tidak lagi mengirim `nativeVirtualKeyCode`, karena di macOS kode 27 membuka tab `chrome://settings/help` yang membuat halaman uji berstatus hidden dan peristiwa `close` pada dialog tidak pernah dikirim. **Belum bisa diuji:** kiriman sungguhan ke laporan-game (kunjungan, nama, lokasi, review) dari host live, karena dari komputer pengembang tidak ada yang boleh keluar dan laporan-game tidak boleh disentuh. Alur kirim hanya diuji dengan fetch palsu (isi, titik akhir, status 204 dan 429 dan galat, batas waktu) dan dengan bukti bahwa di localhost, dengan `?debug`, dan saat offline tidak ada permintaan yang keluar. Juga belum: HP sungguhan (hanya emulasi 360 piksel), dan izin lokasi browser yang sungguhan (Boleh tidak dicoba, karena akan meminta izin dan mengirim).
+
+**Sisa untuk Fikar:** setujui atau ubah keputusan 57 sampai 69 (urutan kepentingan ada di akhir `docs/story-bible.md`), dengarkan semua suara Tahap B memakai headphone, lalu minta deploy (Fase 8). Standar rilis Ciptasa sudah terpasang di 0.8.0.
 
 ## Fase 7: Polesan
 
@@ -156,29 +159,29 @@ Kriteria selesai Tahap B (terpenuhi): `test/bab6b.flow.test.js` (empat keputusan
 
 ## Fase 8: Rilis (HANYA setelah Fikar memintanya)
 
-Tidak ada deploy ke Cloudflare Pages, itch.io, Firebase, atau lainnya sebelum Fikar sendiri memintanya. Sebelum deploy pertama, seluruh bagian "Syarat sebelum rilis" di bawah wajib selesai.
+Tidak ada deploy ke Cloudflare Pages, itch.io, Firebase, atau lainnya sebelum Fikar sendiri memintanya. Sebelum deploy pertama, seluruh bagian "Syarat sebelum rilis" di bawah wajib selesai. Enam standar rilis sudah terpasang di versi 0.8.0. Yang tersisa untuk saat deploy: daftarkan Kamar 307 di `lib/games.ts` milik laporan-game (folder `laporan-game`, dikerjakan di sana, bukan di proyek ini) dan pastikan host live. Host `kamar-307.pages.dev` di `RELEASE.liveHosts` adalah tebakan mengikuti pola warung-gosip: bila host aslinya lain, ubah `data/release.js` dan uji di `test/content.test.js` sebelum deploy, karena tanpa itu kunjungan dan nama tidak terkirim.
 
 ## Syarat sebelum rilis
 
-Enam standar game baru Ciptasa. Wajib ada **sebelum deploy pertama**. Di tahap fondasi hanya tempatnya yang disiapkan, dan tidak ada tombol palsu yang tampil. Contoh implementasi bisa dibaca (jangan diubah) di folder `the-last-shift` dan `warung-gosip`.
+Enam standar game baru Ciptasa. Wajib ada **sebelum deploy pertama**. Semuanya sudah terpasang di versi 0.8.0 (contoh implementasi yang diikuti, dan tidak diubah, ada di `the-last-shift` dan `warung-gosip`). Aturan kirim yang berlaku untuk semuanya: hanya host live dan itch.io yang boleh mengirim, tidak pernah dengan `?debug`, saat offline, atau dari localhost dan alamat pratinjau.
 
-| No | Standar | Status | Rencana |
+| No | Standar | Status | Keterangan |
 |---|---|---|---|
-| 1 | Pencatat kunjungan ke laporan-game plus satu kalimat pemberitahuan di Pengaturan | Belum | Modul di `src/release/`, kirim kunjungan satu kali per sesi, kalimat pemberitahuan di slot Pengaturan |
-| 2 | Nama panggilan wajib 2 sampai 20 karakter sebelum main, dikirim ke laporan-game, tanpa merusak progres | Belum | Kartu nama sebelum permainan baru. Pemain yang sudah punya simpanan tidak dihapus progresnya, hanya diminta nama saat lanjut. Kunci `k307:nickname` sudah dicadangkan |
-| 3 | Menu Pengaturan yang bisa dibuka dari layar judul dan saat main | **Sudah ada** | Tombol Pengaturan di judul dan di bilah atas permainan |
-| 4 | Tombol Trakteer (https://trakteer.id/fikarsuwardi/tip) dan Ko-fi (https://ko-fi.com/freebenchtools/tip/) selalu berdua | Belum | Tautan biasa (`<a>`) yang membuka tab baru, di slot Pengaturan dan di layar akhir. Tautan sudah ada di `data/release.js` |
-| 5 | Kartu lokasi izin opsional, 15 detik setelah main dimulai, tidak tampil di itch.io | Belum | Kartu yang bisa ditolak, tidak mengganggu adegan. Deteksi itch.io lewat `RELEASE.itchHosts`. Kunci `k307:location` dicadangkan |
-| 6 | Form review di Pengaturan setelah pernah main | Belum | Hanya tampil bila ada progres. Kunci `k307:review` dicadangkan |
+| 1 | Pencatat kunjungan ke laporan-game plus satu kalimat pemberitahuan di Pengaturan | **Sudah** | `src/release/visit.js`: satu kunjungan tiap halaman dibuka lewat `sendBeacon` (cadangan `fetch` no-cors), id perangkat acak di `k307:device`. Kalimat pemberitahuan di Pengaturan |
+| 2 | Nama panggilan wajib 2 sampai 20 karakter sebelum main, dikirim ke laporan-game, tanpa merusak progres | **Sudah** | `src/release/nickname.js`, `src/ui/nicknameCard.js`. Kartu wajib sebelum Mulai dan sebelum Lanjutkan bila belum ada nama, nama di kunci sendiri `k307:nickname` (semua simpanan di `test/fixtures` tetap termuat sama persis), bisa diubah di Pengaturan, dikirim ulang tiap halaman dibuka sampai 204 |
+| 3 | Menu Pengaturan yang bisa dibuka dari layar judul dan saat main | **Sudah** | Isinya kini nama panggilan, dukungan, review, dan pencatatan (`src/ui/releaseSlot.js`) |
+| 4 | Tombol Trakteer (https://trakteer.id/fikarsuwardi/tip) dan Ko-fi (https://ko-fi.com/freebenchtools/tip/) selalu berdua | **Sudah** | Satu kalimat dan dua tautan biasa (`target="_blank"`, `rel="noopener noreferrer"`), hanya di Pengaturan, tanpa pop-up dan tidak di layar ending |
+| 5 | Kartu lokasi izin opsional, 15 detik setelah main dimulai, tidak tampil di itch.io | **Sudah** | `src/release/location.js`, `src/ui/locationCard.js`. Tidak modal, tidak mengambil fokus, tersembunyi selama dialog atau kartu nama terbuka, izin browser baru diminta setelah Boleh, koordinat dibulatkan 2 desimal, jawaban di `k307:location` |
+| 6 | Form review di Pengaturan setelah pernah main | **Sudah** | `src/release/review.js`, `src/ui/reviewForm.js`. Skor 1 sampai 10 wajib, teks maksimal 1000, nama maksimal 30 (boleh anonim), kolom jebakan `website`, satu review per perangkat (kirim ulang mengganti), terakhir di `k307:review` |
 
-### Cara mengaktifkan satu fitur rilis nanti
+**Dikerjakan saat deploy (bukan sekarang):** (a) daftarkan `kamar-307` di `lib/games.ts` laporan-game, supaya kiriman dikenali. (b) Pastikan host live. `RELEASE.liveHosts` berisi `kamar-307.pages.dev` sebagai tebakan, dan `RELEASE.itchHosts` berisi `html-classic.itch.zone`. (c) Setelah live, kirim satu kunjungan, satu nama, dan satu review sungguhan dari host live dan periksa di laporan-game: itu belum pernah diuji, karena dari komputer pengembang tidak ada yang boleh keluar.
 
-1. Tulis modul di `src/release/` (belum ada). Pola mengikuti `the-last-shift` dan `warung-gosip`.
-2. Ubah `RELEASE.enabled` dan flag fiturnya di `data/release.js`.
-3. **Ubah CSP di `index.html`**: `connect-src 'self'` perlu diperluas ke `https://laporan-game.pages.dev` untuk standar 1, 2, 5, dan 6. Tanpa ini browser akan menolak permintaannya. Uji `test/content.test.js` sengaja memeriksa bahwa CSP saat ini hanya `'self'` dan tidak ada tautan luar selain Trakteer dan Ko-fi, jadi ubah uji itu bersamaan.
-4. Tambahkan komponen ke slot di panel Pengaturan (`src/ui/settingsPanel.js` memanggil `renderReleaseSlot`).
-5. Isi `RELEASE.liveHosts` dengan host situs live setelah Fikar meminta deploy, supaya kunjungan lokal tidak ikut tercatat.
-6. Jalankan ulang `node --test` dan `node tools/smoke.mjs`. Smoke test sebaiknya diperluas untuk memeriksa tombol Trakteer dan Ko-fi (selalu berdua, `target="_blank"`, `rel="noopener noreferrer"`).
+### Cara kerja dan cara mematikan satu fitur rilis
+
+1. Saklar ada di `data/release.js`: `RELEASE.enabled` mematikan semuanya (kartu, slot, dan pengiriman), dan tiap fitur punya flag sendiri di `RELEASE.features`. Perakitnya `src/release/index.js` dipakai `src/main.js` dan `src/ui/app.js`.
+2. CSP di `index.html` sudah `connect-src 'self' https://laporan-game.pages.dev`. `test/content.test.js` memeriksanya persis dan menolak alamat luar lain selain laporan-game, Trakteer, dan Ko-fi.
+3. Host yang boleh mengirim ada di `RELEASE.liveHosts` dan `RELEASE.itchHosts`. Untuk mencoba kartu lokasi tanpa deploy: buka `index.html?debug&rilis` di server lokal. Kartu muncul tetapi tidak ada yang dikirim.
+4. `node tools/smoke.mjs --solo-rilis` menjalankan hanya pemeriksaan standar rilis di Chrome headless (sekitar 100 detik). Pemeriksaan yang sama juga jalan di awal tiap mode smoke lain.
 
 ### Syarat lain sebelum rilis
 

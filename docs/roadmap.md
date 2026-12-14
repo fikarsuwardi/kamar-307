@@ -25,7 +25,7 @@ Yang sudah ada:
 - Enam standar rilis Ciptasa (versi 0.8.0): pencatat kunjungan, nama panggilan wajib (kartu sebelum Mulai dan Lanjutkan, bisa diubah di Pengaturan), isi Pengaturan, Trakteer dan Ko-fi berdua, kartu lokasi opsional 15 detik setelah main, dan form review sesudah pernah main. Hanya host live dan itch.io yang boleh mengirim, tidak pernah dengan `?debug`. Lihat "Syarat sebelum rilis".
 - Uji: `node --test` (398 tes, termasuk enam berkas `test/release.*.test.js` untuk standar rilis dan `test/bab6b.flow.test.js` dan `test/bab6b.compat.test.js`) dan `node tools/smoke.mjs` (559 pemeriksaan di Chrome headless dari layar judul sampai satu ending dengan klik dan tombol nyata, sekitar 7 menit; mode `--dari bab6b` 93 pemeriksaan; mode `--dari bab5` 347 pemeriksaan sampai satu ending; tiap mode diawali 47 pemeriksaan standar rilis; semuanya termasuk simpan lalu muat ulang di tengah teka-teki pelat, linimasa, rekaman 30 detik dan pita jalur 1 real-time, teks "null" atau "undefined" yang bocor ke layar, dan tata letak 360 piksel untuk semua ruangan).
 
-Yang belum: pendaftaran di laporan-game dan pemastian host live (dikerjakan saat deploy), kiriman sungguhan ke laporan-game dari host live, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2, suara pita jalur 1 Bab 4, napas berat serta telepon sekali di Bab 5, suara Pak Hadi, sapaan malam, serta suara anak di Bab 6 Tahap A, dan `suara_maya_hidup`, rantai, sirene, nada modem, serta takaran hening total di Tahap B), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
+Yang belum: izin lokasi sungguhan (Boleh) dan uji di HP fisik, penilaian suara oleh telinga manusia (termasuk tiga suara rekaman Bab 2, suara pita jalur 1 Bab 4, napas berat serta telepon sekali di Bab 5, suara Pak Hadi, sapaan malam, serta suara anak di Bab 6 Tahap A, dan `suara_maya_hidup`, rantai, sirene, nada modem, serta takaran hening total di Tahap B), polesan visual, tata letak HP mendatar, dan jawaban Fikar atas keputusan cerita (`docs/story-bible.md` bagian 11).
 
 ## Fase 0: Fondasi (SELESAI)
 
@@ -159,7 +159,14 @@ Kriteria selesai Tahap B (terpenuhi): `test/bab6b.flow.test.js` (empat keputusan
 
 ## Fase 8: Rilis (HANYA setelah Fikar memintanya)
 
-Tidak ada deploy ke Cloudflare Pages, itch.io, Firebase, atau lainnya sebelum Fikar sendiri memintanya. Sebelum deploy pertama, seluruh bagian "Syarat sebelum rilis" di bawah wajib selesai. Enam standar rilis sudah terpasang di versi 0.8.0. Yang tersisa untuk saat deploy: daftarkan Kamar 307 di `lib/games.ts` milik laporan-game (folder `laporan-game`, dikerjakan di sana, bukan di proyek ini) dan pastikan host live. Host `kamar-307.pages.dev` di `RELEASE.liveHosts` adalah tebakan mengikuti pola warung-gosip: bila host aslinya lain, ubah `data/release.js` dan uji di `test/content.test.js` sebelum deploy, karena tanpa itu kunjungan dan nama tidak terkirim.
+Deploy hanya bila Fikar sendiri memintanya. Deploy pertama ke Cloudflare Pages 14 Des 2026 atas permintaan Fikar (versi 0.8.0, https://kamar-307.pages.dev/), setelah Kamar 307 didaftarkan di laporan-game 1.12.0 lebih dulu. itch.io dan ciptasa.com/game belum. Yang diunggah hanya berkas yang dipakai game (`index.html`, `src`, `data`, `story`, `audio`) dari commit, tanpa `docs`, `test`, `tools`, dan `.claude`:
+
+```bash
+D=<folder kosong>; git archive HEAD index.html src data story audio | tar -x -C "$D"
+cd /tmp && "$W" pages deploy "$D" --project-name kamar-307 --branch main --commit-dirty=true
+```
+
+`$W` adalah Wrangler di `reseller/worker/node_modules/.bin/wrangler` (lihat `CLAUDE.md` laporan-game). Proyek Pages sudah ada, jadi jangan pakai `--force`.
 
 ## Syarat sebelum rilis
 
@@ -174,7 +181,7 @@ Enam standar game baru Ciptasa. Wajib ada **sebelum deploy pertama**. Semuanya s
 | 5 | Kartu lokasi izin opsional, 15 detik setelah main dimulai, tidak tampil di itch.io | **Sudah** | `src/release/location.js`, `src/ui/locationCard.js`. Tidak modal, tidak mengambil fokus, tersembunyi selama dialog atau kartu nama terbuka, izin browser baru diminta setelah Boleh, koordinat dibulatkan 2 desimal, jawaban di `k307:location` |
 | 6 | Form review di Pengaturan setelah pernah main | **Sudah** | `src/release/review.js`, `src/ui/reviewForm.js`. Skor 1 sampai 10 wajib, teks maksimal 1000, nama maksimal 30 (boleh anonim), kolom jebakan `website`, satu review per perangkat (kirim ulang mengganti), terakhir di `k307:review` |
 
-**Dikerjakan saat deploy (bukan sekarang):** (a) daftarkan `kamar-307` di `lib/games.ts` laporan-game, supaya kiriman dikenali. (b) Pastikan host live. `RELEASE.liveHosts` berisi `kamar-307.pages.dev` sebagai tebakan, dan `RELEASE.itchHosts` berisi `html-classic.itch.zone`. (c) Setelah live, kirim satu kunjungan, satu nama, dan satu review sungguhan dari host live dan periksa di laporan-game: itu belum pernah diuji, karena dari komputer pengembang tidak ada yang boleh keluar.
+**Dikerjakan saat deploy pertama (14 Des 2026, selesai):** (a) `kamar-307` terdaftar di `lib/games.ts` laporan-game 1.12.0, dan laporan-game dideploy lebih dulu. (b) Host live `kamar-307.pages.dev` sama dengan `RELEASE.liveHosts`. `RELEASE.itchHosts` tetap `html-classic.itch.zone` untuk nanti. (c) Dari host live, satu kunjungan, satu nama, dan satu review dengan perangkat uji `zztest...` masuk ke database laporan-game (baris uji tidak dihitung di laporan). Kartu lokasi tampil dan Tidak menutupnya; Boleh dengan izin sungguhan belum diuji.
 
 ### Cara kerja dan cara mematikan satu fitur rilis
 

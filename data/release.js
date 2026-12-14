@@ -20,8 +20,8 @@
  *   - Lokasi hanya dikirim dari host di liveHosts (bukan itch.io), tidak pernah dengan ?debug.
  *   - Kartu lokasi hanya tampil di liveHosts. Untuk uji, `?debug&rilis` memaksanya tampil, tanpa mengirim apa pun.
  *
- * Saat deploy pertama: pastikan host live yang sebenarnya sama dengan isi liveHosts (nama proyek Pages
- * ditentukan saat proyek dibuat), lalu daftarkan game di laporan-game (lib/games.ts, proyek terpisah).
+ * Live sejak 14 Des 2026 di kamar-307.pages.dev (proyek Pages kamar-307), terdaftar di laporan-game 1.12.0
+ * (lib/games.ts, proyek terpisah). Bila host berubah, ubah liveHosts dan test/content.test.js bersamaan.
  */
 export const RELEASE = Object.freeze({
   gameId: 'kamar-307',
@@ -47,7 +47,7 @@ export const RELEASE = Object.freeze({
     location: 'https://laporan-game.pages.dev/api/lokasi',
     review: 'https://laporan-game.pages.dev/api/review',
   }),
-  // Host situs live. Dugaan mengikuti pola warung-gosip: dikonfirmasi saat deploy pertama (setelah Fikar meminta).
+  // Host situs live, dipastikan saat deploy pertama 14 Des 2026.
   liveHosts: Object.freeze(['kamar-307.pages.dev']),
   // itch.io menjalankan build yang sama di iframe pada host ini; laporan menandai versinya " itch".
   itchHosts: Object.freeze(['html-classic.itch.zone']),

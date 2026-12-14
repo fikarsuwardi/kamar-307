@@ -179,6 +179,26 @@ Tiga resep baru (jadi 31, `synth.length === 31` dikunci smoke): dua suara bicara
 
 Aturan bab terpenuhi untuk Tahap A: ambience `subuh_kosong`, suara acak `kayu_berderit`, peristiwa cerita `nara_temukan_rekaman_kecil` (dari brief), keheningan `hening_sebelum_rekaman_terakhir`, suara tak dijelaskan `langkah_anak_kecil`. Tidak ada kejutan keras: tak satu pun langkah suara melebihi gain 0,95. **Tidak dipicu di Tahap A:** `nara_hampir_keluar` ("hampir keluar", semua suara berhenti total 6,5 detik) dan `ending_maya` ("Sekarang kamu tahu."), keduanya tetap di peta peristiwa untuk Tahap B (dijaga tes). Suara sapaan, Pak Hadi, dan Maya belum dinilai telinga manusia.
 
+## Bab 6, Tahap B: pintu depan dan ending
+
+Empat resep baru (jadi 35, `synth.length === 35` dikunci smoke): satu suara bicara dan tiga bunyi benda. `suara_maya_hidup` adalah Maya yang bicara langsung di depan Nara dengan suara Bu Ratna yang sekarang: nada dasar 202 Hz, `rate` 0,82, **tanpa** efek pita tua (ia hidup, bukan rekaman). `rantai_jatuh` (rantai melorot dan jatuh ke ubin), `sirene_jauh` (sirene mendekat lalu melambat), dan `nada_modem` (nada sambung lalu lengkingan dua nada modem tua).
+
+| Momen | Id | Isi |
+|---|---|---|
+| Modem jalur 3 (`sebar_bukti`) | `akhir_modem` | `nada_modem`, dekat, dengan teks suara |
+| Sirene polisi | `akhir_sirene` | `sirene_jauh`, dari depan dan jauh |
+| Rantai dipotong dari luar | `rantai_dipotong` | `rantai_jatuh` terpotong (`potong`), dari depan |
+| Rantai dilepas dari dalam | `rantai_dilepas` | Klik gembok berat (`pita_stop`, `pitch` 1,3), 500 ms kemudian rantai jatuh |
+| **Nara hampir keluar** (dari brief) | `nara_hampir_keluar` | **Semua suara berhenti total**, 6,5 detik. `engine.silence(ms, { total: true })` menurunkan bus ambience **dan** bus efek sampai nyaris nol dalam 0,15 detik, lalu naik pelan 1,6 detik sesudah hening |
+| **Ending** (dari brief) | `ending_maya` | Maya: "Sekarang kamu tahu." (`suara_maya`, 1500 ms sesudah peristiwa dimulai), tampil juga sebagai teks suara |
+| Ending Rahasia | `ending_maya_rahasia` | Kalimat yang sama dengan `suara_maya_hidup`, pembicara "Maya, di depanmu" |
+
+Urutan di adegan pintu depan: langkah ke ambang, `nara_hampir_keluar`, jeda 6,7 detik, `ending_maya`, jeda 4,2 detik, layar ending. Suara Maya **sengaja menunggu** sampai hening total berakhir: suara yang dijadwalkan di dalam hening dua bus yang diturunkan tidak terdengar. Teks suara menampilkan "Sekarang kamu tahu." tepat sekali per urutan ending (dijaga tes dan smoke).
+
+**Aturan lewati.** Tombol "Lewati adegan" melewati bagian sebelum ambang pintu, tetapi langkah bertanda `keep` (ambang pintu dan sesudahnya) tetap berjalan utuh dan tombolnya hilang, supaya hening total dan suara Maya tidak ikut terlewati (`Game.skipSequence`). Efek non-audio langkah yang dilewati tetap dijalankan seketika.
+
+Aturan bab Tahap B terpenuhi: peristiwa cerita `nara_hampir_keluar` dan `ending_maya` dari brief, tidak ada kejutan keras (gain tertinggi 0,9, sirene 0,5), tidak ada kematian yang digambarkan lewat suara. **Belum didengar telinga manusia:** `suara_maya_hidup`, `rantai_jatuh`, `sirene_jauh`, `nada_modem`, dan takaran hening 6,5 detik lawan jeda 6,7 detik.
+
 ## Peta per bab
 
 Setiap bab wajib punya: satu ambience utama, satu suara acak khas, satu peristiwa audio terikat cerita, satu keheningan mendadak, dan satu suara yang tidak dijelaskan. Data ada di `audio/ambience.js` (`CHAPTER_AUDIO`), dan `test/audio.test.js` memastikan keenam bab memenuhi kontrak ini.
@@ -190,7 +210,7 @@ Setiap bab wajib punya: satu ambience utama, satu suara acak khas, satu peristiw
 | 3 | `dinding_hidup`: dengung tinggi, angin dalam pipa, tik pita | `ketukan_pintu` | `nara_temukan_kaset` | `hening_sebelum_panel` (2,8 dtk) | `ketukan_tiga_belas` |
 | 4 | `lantai_sepi`: hujan reda, dengung, jam | `telepon_jauh` | `panggilan_terputus` | `hening_sambungan` (2,2 dtk) | `tangis_jauh` |
 | 5 | `ruang_bawah`: dengung rendah, tetesan, pipa | `tetes_air` | `nara_dekati_bawah_tanah` | `hening_sebelum_pintu_bawah` (3,0 dtk) | `lift_berhenti_lantai_minus` |
-| 6 | `subuh_kosong`: angin subuh, dengung hampir hilang | `kayu_berderit` | `nara_temukan_rekaman_kecil` | Tahap A: `hening_sebelum_rekaman_terakhir` (2,8 dtk). Tahap B: `nara_hampir_keluar` (6,5 dtk, total) | `langkah_anak_kecil` |
+| 6 | `subuh_kosong`: angin subuh, dengung hampir hilang | `kayu_berderit` | `nara_temukan_rekaman_kecil` | Tahap A: `hening_sebelum_rekaman_terakhir` (2,8 dtk). Tahap B: `nara_hampir_keluar` (6,5 dtk, total, dipakai di sepuluh urutan ending) | `langkah_anak_kecil` |
 
 Keheningan sengaja 2 sampai 3 detik, sesuai brief ("matikan ambience 2 sampai 3 detik sebelum momen penting"), kecuali momen Bab 6 Tahap B (`nara_hampir_keluar`) yang memang "semua suara berhenti total".
 

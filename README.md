@@ -4,7 +4,7 @@ Game horor investigasi psikologis di browser. Detektif Nara Prameswari menyelidi
 
 Bukti tidak selalu bisa dipercaya: Nara harus menilai, membandingkan, dan menyusun kebenaran sendiri. Horor dibangun dari suara, ruang kosong, dan perubahan halus. Tidak ada jumpscare visual, tidak ada pertarungan.
 
-**Status**: versi 0.6.0, tahap fondasi. Bab 1 sampai Bab 5 (potongan) dan bagian pertama Bab 6 (Tahap A: rekaman terakhir Maya, Twist 3, pesan terakhir Bima, antarmuka tuduhan) bisa dimainkan, dari judul sampai kartu "Akhir potongan Bab 6 (bagian pertama)". Keputusan akhir dan empat ending (Bab 6 Tahap B) belum ada. Lihat `docs/roadmap.md`.
+**Status**: versi 0.7.0, tahap fondasi. Bab 1 sampai Bab 6 bisa dimainkan dari layar judul sampai salah satu dari empat ending: Kebenaran Terbuka, Keadilan Pahit, Hotel Menang, dan Ending Rahasia (keputusan akhir di lobi pada Bab 6 Tahap B). Isi Tahap B adalah usulan yang menunggu persetujuan Fikar (`docs/story-bible.md`, keputusan 57 sampai 69). Standar rilis Ciptasa belum dipasang dan belum ada deploy. Lihat `docs/roadmap.md`.
 
 Bermain pakai headphone. Audio dibuat langsung di browser dengan Web Audio API, tanpa berkas audio.
 
@@ -31,11 +31,12 @@ node tools/smoke.mjs --dari bab3   # lewati Bab 1 dan 2: mulai dari simpanan akh
 node tools/smoke.mjs --dari bab4   # lewati Bab 1 sampai 3: mulai dari simpanan akhir Bab 3 (tambah --serahkan, --ancam, dan --percaya-dimas untuk jalur lain)
 node tools/smoke.mjs --dari bab5   # lewati Bab 1 sampai 4: mulai dari simpanan akhir Bab 4 (tambah --ancam, --percaya-dimas untuk jalur kunci lain, dan --cari-rekaman untuk keputusan Bab 5 yang lain)
 node tools/smoke.mjs --dari bab6   # lewati Bab 1 sampai 5: mulai dari simpanan akhir Bab 5 (tambah --cari-rekaman dan --serahkan untuk tiga kombinasi jalur lain)
+node tools/smoke.mjs --dari bab6b --ending hapus_rekaman   # mulai dari simpanan akhir Bab 6 Tahap A dan ambil satu keputusan akhir (selamatkan_bima, sebar_bukti, hapus_rekaman, ungkap_masa_lalu). Pilihan: --cari-rekaman, --serahkan, --lima-bukti, --bukti-lemah, --lewati (pakai tombol lewati), --ulang <keputusan> (coba keputusan lain), --lebar 360
 ```
 
-`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 sampai Bab 6 Tahap A sampai akhir dengan klik dan tombol sungguhan (rekaman Bab 2 dan pita Bab 4 diputar real-time, jadi satu putaran penuh memakan sekitar 60 menit dan menghasilkan 455 pemeriksaan; mode `--dari bab5` sekitar 4 menit dan 153 pemeriksaan, 154 untuk jalur Dimas dan `cari_rekaman`; mode `--dari bab6` sekitar 5 menit dan 174 sampai 181 pemeriksaan menurut kombinasi jalur). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
+`tools/smoke.mjs` butuh Google Chrome. Ia memakai profil sementara sendiri dan port acak, lalu menjalankan server statis kecil. Ia memainkan Bab 1 sampai Bab 6 (Tahap A dan Tahap B, sampai satu ending) dengan klik dan tombol sungguhan (rekaman Bab 2 dan pita Bab 4 diputar real-time, jadi satu putaran penuh memakan sekitar 60 menit dan menghasilkan 455 pemeriksaan; mode `--dari bab5` sekitar 4 menit dan 153 pemeriksaan, 154 untuk jalur Dimas dan `cari_rekaman`; mode `--dari bab6` sekitar 5 menit dan 174 sampai 181 pemeriksaan menurut kombinasi jalur). Jalankan satu Chrome headless saja dalam satu waktu. Lokasi Chrome lain: `CHROME=/path/ke/chrome node tools/smoke.mjs`. Tangkapan layar tersimpan di `.scratch/smoke/` (tidak masuk git).
 
-Uji kompatibilitas simpanan memakai dua puluh simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, sebelum Bab 5, dan sebelum Bab 6). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
+Uji kompatibilitas simpanan memakai dua puluh tujuh simpanan nyata di `test/fixtures/` (direkam dari versi sebelum Bab 2, sebelum Bab 3, sebelum Bab 4, sebelum Bab 5, sebelum Bab 6, dan sebelum keputusan akhir Bab 6 Tahap B, ditambah satu simpanan turunan dengan perbandingan bukti dikosongkan). Simpanan baru dari versi mana pun harus tetap bisa dimuat dan diteruskan.
 
 Memeriksa sintaks semua berkas:
 
@@ -65,8 +66,8 @@ src/
   ui/                 layar, panel, gambar SVG
   styles/main.css
 audio/                peta event, ambience, resep sintesis, mesin dan direktur Web Audio
-story/                kerangka 6 bab dan isi tiap bab (bab1/ sampai bab5/ sudah bisa dimainkan)
-data/                 empat misteri, tokoh, linimasa, pelat, tempat standar rilis
+story/                kerangka 6 bab dan isi tiap bab (bab1/ sampai bab6/ sudah bisa dimainkan)
+data/                 empat misteri, tokoh, linimasa, pelat, ending dan epilog, tempat standar rilis
 test/                 uji node --test
 tools/smoke.mjs       uji end-to-end Chrome headless
 docs/                 dokumentasi

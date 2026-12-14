@@ -2,12 +2,12 @@
  * Panel Pengaturan: volume, teks suara, kurangi gerakan, petunjuk hotspot, teks besar, hapus simpanan.
  * Bisa dibuka dari layar judul dan saat bermain (standar rilis Ciptasa no. 3).
  *
- * Slot rilis: di bawah ada tempat kosong untuk komponen standar rilis (pemberitahuan pencatat kunjungan,
- * nama panggilan, tombol Trakteer dan Ko-fi, form review). Selama RELEASE.enabled false, slot tidak
+ * Slot rilis: di bawah ada tempat untuk komponen standar rilis (nama panggilan, Trakteer dan Ko-fi, form review,
+ * pemberitahuan pencatatan). Isinya digambar src/ui/releaseSlot.js; selama RELEASE.enabled false slot tidak
  * menggambar apa pun, jadi tidak ada tombol palsu. Lihat docs/roadmap.md bagian "Syarat sebelum rilis".
  */
 import { h } from './dom.js';
-import { RELEASE, featureOn } from '../../data/release.js';
+import { renderReleaseSlot } from './releaseSlot.js';
 
 const SLIDERS = [
   { key: 'master', label: 'Volume utama' },
@@ -15,22 +15,7 @@ const SLIDERS = [
   { key: 'effects', label: 'Efek suara (ketukan, langkah, suara)' },
 ];
 
-// Titik sambung standar rilis. Sengaja kosong sampai Fikar meminta rilis pertama.
-export function renderReleaseSlot(slot) {
-  slot.replaceChildren();
-  if (!RELEASE.enabled) {
-    slot.hidden = true;
-    return;
-  }
-  slot.hidden = false;
-  // Contoh pola saat fitur nanti diaktifkan:
-  //   if (featureOn('visitLog')) slot.append(renderVisitNotice());
-  //   if (featureOn('support')) slot.append(renderSupportLinks());   // Trakteer dan Ko-fi selalu berdua
-  //   if (featureOn('review')) slot.append(renderReviewForm());
-  void featureOn;
-}
-
-export function createSettingsPanel({ settings, director, game }) {
+export function createSettingsPanel({ settings, director, game, release, nicknameCard, reviewForm }) {
   const slot = h('div', { class: 'release-slot', hidden: true });
   const deleteBox = h('div', { class: 'delete-box' });
   const form = h('div', { class: 'settings-body' });
@@ -47,6 +32,9 @@ export function createSettingsPanel({ settings, director, game }) {
     slot,
   );
   let confirmingDelete = false;
+
+  // Review hanya ditawarkan sesudah pernah main: ada permainan berjalan, simpanan, atau ending yang pernah dicapai.
+  const hasPlayed = () => game.started || game.hasSave() || game.store.readEndings().length > 0;
 
   function slider(def, value) {
     const id = `vol-${def.key}`;
@@ -139,7 +127,25 @@ export function createSettingsPanel({ settings, director, game }) {
       h('section', { class: 'group' }, h('h3', null, 'Data'), deleteBox),
     );
     deleteSection();
-    renderReleaseSlot(slot);
+    renderReleaseSlot(slot, {
+      release,
+      hasPlayed,
+      openNickname: () =>
+        nicknameCard.open({
+          required: false,
+          onDone: () => {
+            render();
+            const back = slot.querySelector('.nick-open');
+            if (back) back.focus();
+          },
+        }),
+      openReview: () =>
+        reviewForm.open(() => {
+          render();
+          const back = slot.querySelector('.review-open');
+          if (back) back.focus();
+        }),
+    });
   }
 
   dialog.addEventListener('close', () => {

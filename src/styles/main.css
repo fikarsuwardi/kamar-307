@@ -65,6 +65,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .btn-quiet { background: transparent; }
 .btn-danger { background: #4a1818; border-color: #a33a33; }
 .btn-big { min-height: 52px; font-size: 1.1rem; width: 100%; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .btn[aria-pressed="true"] { border-color: var(--accent); }
 
 /* ---------- Layar judul ---------- */
@@ -138,7 +139,7 @@ h1, h2, h3, h4, p { margin-top: 0; }
 .opt-no { color: var(--accent); font-weight: 700; min-width: 1rem; }
 
 /* ---------- Toast ---------- */
-.toasts { position: fixed; bottom: 0.7rem; right: 0.6rem; left: 0.6rem; display: grid; gap: 0.4rem; justify-items: end; pointer-events: none; z-index: 50; }
+.toasts { position: fixed; bottom: calc(0.7rem + var(--lokasi-h, 0px)); right: 0.6rem; left: 0.6rem; display: grid; gap: 0.4rem; justify-items: end; pointer-events: none; z-index: 50; }
 .toast { margin: 0; max-width: 26rem; padding: 0.55rem 0.8rem; background: var(--panel-2); border: 1px solid var(--line); border-left: 4px solid var(--muted); border-radius: 6px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); animation: toast-in 0.22s ease-out; }
 .toast.k-bukti { border-left-color: var(--accent); }
 .toast.k-status { border-left-color: var(--kontam); }
@@ -272,6 +273,41 @@ kbd { padding: 0.05rem 0.4rem; font: inherit; font-size: 0.85rem; background: va
 .confirm { display: grid; gap: 0.5rem; padding: 0.7rem; border: 1px solid #a33a33; border-radius: 8px; background: rgba(74, 24, 24, 0.4); }
 .confirm p { margin: 0; }
 
+/* ---------- Standar rilis Ciptasa: nama panggilan, dukungan, review, kartu lokasi ---------- */
+dialog.panel-small { width: min(26rem, calc(100vw - 1rem)); }
+.text-input { display: block; width: 100%; min-height: 44px; padding: 0.4rem 0.6rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; }
+.text-input:disabled { opacity: 0.5; }
+textarea.text-input { resize: vertical; }
+.nick-lead { margin-bottom: 0.7rem; }
+.nick-msg { min-height: 1.5em; margin: 0.4rem 0 0.2rem; color: var(--tidak); }
+.nick-note { margin: 0 0 0.9rem; font-size: 0.9rem; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; }
+.nick-current { font-weight: 600; overflow-wrap: anywhere; }
+.release-slot .help { flex-basis: auto; margin: 0 0 0.6rem; }
+.support-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.support-links .btn { flex: 1 1 8rem; }
+.rv-form { display: grid; gap: 0.2rem; }
+.rv-scores { margin: 0 0 0.6rem; padding: 0; border: 0; min-width: 0; }
+.rv-label { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+.rv-scores legend { padding: 0; }
+.rv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+.rv-pick { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.rv-pick input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--accent); }
+.rv-pick:has(input:checked) { border-color: var(--accent); background: #232a3c; }
+.rv-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rv-field { margin-top: 0.5rem; }
+.rv-check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.3rem; cursor: pointer; }
+.rv-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+.rv-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.rv-note { margin: 0.4rem 0; font-size: 0.9rem; }
+.rv-message { min-height: 1.5em; margin: 0.2rem 0 0.6rem; color: var(--tidak); }
+.loc-card { position: fixed; left: 0.6rem; right: 0.6rem; bottom: 0.7rem; z-index: 40; display: grid; gap: 0.6rem; max-width: 26rem; margin: 0 auto; padding: 0.7rem 0.8rem; font-size: 0.93rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5); }
+.loc-card p { margin: 0; }
+.loc-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.loc-actions .btn { min-width: 6rem; }
+/* Selama dialog atau kartu nama terbuka, kartu lokasi tidak tampil (JS juga menyembunyikannya). */
+body:has(dialog[open]) .loc-card { visibility: hidden; }
+
 /* ---------- Animasi gambar ---------- */
 .rain-line { animation: rain 0.9s linear infinite; }
 .rain-line.d1 { animation-duration: 1.15s; }
@@ -312,6 +348,9 @@ kbd { padding: 0.05rem 0.4rem; font: inherit; font-size: 0.85rem; background: va
   .ev-layout { grid-template-columns: minmax(13rem, 17rem) 1fr; }
   .tl-item { grid-template-columns: 1fr auto; align-items: center; }
   .hs-label { font-size: 0.85rem; }
+  .loc-card { right: auto; left: 0.9rem; bottom: 0.9rem; width: 22rem; margin: 0; }
+  .toasts { bottom: 0.7rem; }
+  .rv-grid { grid-template-columns: repeat(10, 1fr); }
 }
 
 /* Di layar yang cukup tinggi, panggung dan narasi harus muat bersama tanpa menggulir halaman. */
@@ -323,5 +362,5 @@ kbd { padding: 0.05rem 0.4rem; font: inherit; font-size: 0.85rem; background: va
   .toasts { justify-items: stretch; }
   .hud-btn { font-size: 0.88rem; padding: 0.35rem 0.2rem; }
   .btn-option { padding: 0.45rem 0.7rem; }
-  .toasts { bottom: 0.3rem; }
+  .toasts { bottom: calc(0.3rem + var(--lokasi-h, 0px)); }
 }

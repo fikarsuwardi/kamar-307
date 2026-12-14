@@ -10,6 +10,9 @@ import { createEvidencePanel } from './evidencePanel.js';
 import { createCasebookPanel } from './casebookPanel.js';
 import { createSettingsPanel } from './settingsPanel.js';
 import { createEndingPanel } from './endingPanel.js';
+import { createNicknameCard } from './nicknameCard.js';
+import { createReviewForm } from './reviewForm.js';
+import { createLocationCard } from './locationCard.js';
 import { renderTitleArt } from './art.js';
 import { captionLine, shortcutFor } from './model.js';
 import { shouldReduceMotion } from '../core/settings.js';
@@ -17,7 +20,7 @@ import { shouldReduceMotion } from '../core/settings.js';
 const TOAST_MS = 5200;
 const TOAST_MAX = 4;
 
-export function createApp({ root, game, bus, settings, director }) {
+export function createApp({ root, game, bus, settings, director, release }) {
   let screen = 'title';
   let lastHotspot = null;
   let roomChanged = false;
@@ -28,11 +31,16 @@ export function createApp({ root, game, bus, settings, director }) {
   // ---------- Panel ----------
   const evidence = createEvidencePanel({ game });
   const casebook = createCasebookPanel({ game });
-  const settingsPanel = createSettingsPanel({ settings, director, game });
+  // Standar rilis Ciptasa: kartu nama (wajib sebelum main), form review (dari Pengaturan), kartu lokasi (15 detik setelah main).
+  const nicknameCard = createNicknameCard({ release });
+  const reviewForm = createReviewForm({ release });
+  const settingsPanel = createSettingsPanel({ settings, director, game, release, nicknameCard, reviewForm });
   const endCard = h('dialog', { class: 'panel', 'aria-labelledby': 'end-title' });
   const endingPanel = createEndingPanel({ game });
-  const dialogs = [evidence.dialog, casebook.dialog, settingsPanel.dialog, endCard, endingPanel.dialog];
+  const dialogs = [evidence.dialog, casebook.dialog, settingsPanel.dialog, endCard, endingPanel.dialog, nicknameCard.dialog, reviewForm.dialog];
   const anyDialogOpen = () => dialogs.some((d) => d.open);
+  // Kartu lokasi hanya tampil saat tidak ada yang bisa terhalang: di layar bermain, tanpa dialog cerita, adegan, atau panel.
+  const locationCard = createLocationCard({ release, canShow: () => screen === 'play' && game.started && !game.busy && !game.dialogue && !anyDialogOpen() });
 
   // ---------- Komponen bermain ----------
   const stage = createStage({ onHotspot });
@@ -95,12 +103,28 @@ export function createApp({ root, game, bus, settings, director }) {
     ),
   );
 
-  root.append(titleScreen, playScreen, toasts, ...dialogs);
+  root.append(titleScreen, playScreen, locationCard.el, toasts, ...dialogs);
 
   // ---------- Aksi ----------
+  // Nama panggilan wajib sebelum main (Mulai, dan Lanjutkan bila belum ada nama). Simpanan permainan tidak disentuh.
+  function ensureNickname(then) {
+    if (!release.on('nickname') || release.nickname.load()) return then();
+    nicknameCard.open({
+      required: true,
+      onDone: (saved) => {
+        if (saved) then();
+      },
+    });
+  }
+
   function onStart() {
     director.unlock();
     titleMsg.textContent = '';
+    ensureNickname(startGame);
+  }
+
+  function startGame() {
+    director.unlock();
     if (!game.hasSave()) return game.newGame();
     overwrite.hidden = false;
     overwrite.replaceChildren(
@@ -136,6 +160,11 @@ export function createApp({ root, game, bus, settings, director }) {
   function onContinue() {
     director.unlock();
     overwrite.hidden = true;
+    ensureNickname(continueGame);
+  }
+
+  function continueGame() {
+    director.unlock();
     const res = game.loadGame();
     if (!res.ok) {
       titleMsg.textContent = 'Simpanan tidak bisa dibaca. Mulai permainan baru, atau hapus simpanan di Pengaturan.';
@@ -351,6 +380,7 @@ export function createApp({ root, game, bus, settings, director }) {
     newNotes = false;
     roomChanged = false;
     showScreen('play');
+    locationCard.arm();
   });
   bus.on('game:loaded', () => {
     endingPanel.close();
@@ -360,6 +390,7 @@ export function createApp({ root, game, bus, settings, director }) {
     newNotes = false;
     roomChanged = false;
     showScreen('play');
+    locationCard.arm();
   });
   bus.on('game:stop', () => {
     endingPanel.close();
@@ -418,14 +449,23 @@ export function createApp({ root, game, bus, settings, director }) {
     endingPanel.open(view);
   });
   bus.on('settings:changed', applySettings);
+  // Kartu lokasi menyesuaikan diri tiap keadaan yang menentukan boleh tidaknya ia tampil berubah.
+  const LOCATION_SYNC = new Set(['game:new', 'game:loaded', 'game:stop', 'busy', 'dialogue:start', 'dialogue:end']);
+  bus.onAny((type) => {
+    if (LOCATION_SYNC.has(type)) locationCard.sync();
+  });
 
   // ---------- Dokumen ----------
   document.addEventListener('k307:save-deleted', refreshTitle);
+  // Dialog tidak punya peristiwa "terbuka": atribut `open` diamati supaya kartu lokasi tahu kapan harus menyingkir.
+  const watchDialogs = typeof MutationObserver === 'function' ? new MutationObserver(() => locationCard.sync()) : null;
   for (const d of dialogs) {
     d.addEventListener('close', () => {
       if (pendingEnd && !anyDialogOpen()) openEndCard(pendingEnd);
       if (screen === 'title') refreshTitle();
+      locationCard.sync();
     });
+    if (watchDialogs) watchDialogs.observe(d, { attributes: true, attributeFilter: ['open'] });
   }
 
   const unlock = () => director.unlock();

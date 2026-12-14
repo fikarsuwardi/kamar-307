@@ -468,14 +468,15 @@ test('penjaga: Bu Ratna adalah Maya hanya di Ending Rahasia (urutan rahasia dan 
   assert.match(JSON.stringify(content.sequences.akhir_ungkap_rahasia_rekaman), /Ratna yang asli/);
 });
 
-test('penjaga: tanpa tanda pisah panjang atau pendek, tanpa standar rilis Ciptasa, tanpa kata-kata kekerasan visual', () => {
+test('penjaga: tanpa tanda pisah panjang atau pendek, tanpa standar rilis Ciptasa di layar ending dan data cerita, tanpa kata-kata kekerasan visual', () => {
   const periksa = [];
   for (const dir of ['story/bab6', 'data', 'src/ui', 'src/core', 'audio']) for (const f of readdirSync(join(root, dir))) if (f.endsWith('.js')) periksa.push([`${dir}/${f}`, readFileSync(join(root, dir, f), 'utf8')]);
   periksa.push(['teks cerita', semuaString([content.rooms, content.dialogues, content.sequences, content.notes, content.evidence]).join('\n')]);
   for (const id of ENDING_IDS) periksa.push([`epilog ${id}`, buildEpilog({ ending: id, flags: { keputusan_akhir: 'sebar_bukti', keputusan_bima: 'cari_rekaman' }, inti: 5, intiTotal: 8 }).paragraphs.join('\n')]);
   for (const [nama, t] of periksa) assert.equal(/[\u2013\u2014]/.test(t), false, nama);
-  // Standar rilis tidak dipasang di UI dan data Tahap B.
-  for (const f of ['src/ui/app.js', 'src/ui/endingPanel.js', 'data/epilog.js', 'data/ending.js', 'story/bab6/keputusan.js']) {
+  // Standar rilis (0.8.0) hidup di Pengaturan, kartu nama, dan kartu lokasi. Layar ending (tanpa form review dan tanpa
+  // tombol Trakteer atau Ko-fi: donasi cukup di Pengaturan) dan data cerita Tahap B tidak menyentuhnya.
+  for (const f of ['src/ui/endingPanel.js', 'data/epilog.js', 'data/ending.js', 'story/bab6/keputusan.js']) {
     assert.doesNotMatch(readFileSync(join(root, f), 'utf8'), /trakteer|ko-fi|nickname|nama panggilan|visitor|pencatat kunjungan|form review/i, f);
   }
   // Tanpa kejutan visual: tidak ada kata untuk monster, darah, atau jumpscare di teks cerita Tahap B.

@@ -661,9 +661,6 @@ test('penjaga: Tahap A (cerita sebelum lobi akhir) tidak memuat "Sekarang kamu t
   const lain = JSON.stringify({ rooms: content.rooms, chapters, intro: content.intro });
   assert.doesNotMatch(lain, /Sekarang kamu tahu\./);
   assert.doesNotMatch(lain, /Kebenaran Terbuka|Keadilan Pahit|Hotel Menang|Ending Rahasia/);
-  // Standar rilis Ciptasa tidak dipasang (deploy menunggu Fikar).
-  const app = readFileSync(join(root, 'src/ui/app.js'), 'utf8');
-  assert.doesNotMatch(app, /trakteer|ko-fi|nickname|nama panggilan|visit/i);
 });
 
 test('penjaga: pesan terakhir Bima ada di kedua jalur sebelum keputusan akhir, persis kalimat brief', () => {

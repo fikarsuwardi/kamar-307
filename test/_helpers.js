@@ -462,3 +462,54 @@ export function mainkanBab6(ctx, { ingatan = 'cerita', putar = null, tuduh = tru
   if (linimasa) susunLinimasaBenar(game);
   if (tuduh) game.accuse('maya', { suspect: 'arya', evidence: ['ev_rekaman_terakhir_rusak', 'ev_pengakuan_hadi', 'ev_buku_tamu'].filter((id) => game.state.evidence.found.includes(id)) });
 }
+
+// ---------- Standar rilis Ciptasa (dipakai test/release.*.test.js) ----------
+
+// Lingkungan palsu untuk src/release/env.js: fungsi yang mengembalikan { host, online, debug, rilis, hasGeolocation }.
+export function envOf(patch = {}) {
+  return () => ({ host: 'kamar-307.pages.dev', online: true, debug: false, rilis: false, hasGeolocation: true, ...patch });
+}
+
+// window palsu yang mencatat semua permintaan keluar (fetch dan sendBeacon). Tidak ada jaringan sungguhan.
+export function fakeWin({ host = 'kamar-307.pages.dev', search = '', online = true, status = 204, beacon = true, geolocation = null } = {}) {
+  const calls = { fetch: [], beacon: [] };
+  const win = {
+    location: { hostname: host, search },
+    navigator: {
+      onLine: online,
+      userAgent: 'UA-uji',
+      platform: 'MacIntel',
+      language: 'id-ID',
+      hardwareConcurrency: 8,
+      deviceMemory: 8,
+      maxTouchPoints: 0,
+      sendBeacon(url, blob) {
+        calls.beacon.push({ url, blob });
+        return beacon;
+      },
+      geolocation,
+    },
+    screen: { width: 1440, height: 900 },
+    innerWidth: 1100,
+    innerHeight: 800,
+    async fetch(url, init) {
+      calls.fetch.push({ url, init });
+      return { status };
+    },
+  };
+  if (!geolocation) delete win.navigator.geolocation;
+  return { win, calls };
+}
+
+// Penyimpanan yang menolak semuanya (mode privat ketat).
+export const blockedStorage = {
+  getItem() {
+    throw new Error('ditolak');
+  },
+  setItem() {
+    throw new Error('ditolak');
+  },
+  removeItem() {
+    throw new Error('ditolak');
+  },
+};

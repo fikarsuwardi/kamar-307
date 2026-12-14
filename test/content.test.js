@@ -103,15 +103,40 @@ test('bukti Bab 2: ada jebakan yang bisa dibongkar, ada yang bisa diverifikasi, 
   assert.deepEqual(shared, [['kaset_arsip', 3], ['salinan_jaringan', 2]]);
 });
 
-test('standar rilis Ciptasa: semua fitur mati dan tidak ada permintaan jaringan keluar di tahap fondasi', () => {
-  assert.equal(RELEASE.enabled, false);
-  for (const name of Object.keys(RELEASE.features)) assert.equal(featureOn(name), false, name);
-  assert.deepEqual(RELEASE.liveHosts, []);
+test('standar rilis Ciptasa (0.8.0): semua fitur menyala, versi sama dengan package.json, dan jaringan hanya ke laporan-game', () => {
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.equal(RELEASE.enabled, true);
+  assert.equal(RELEASE.version, '0.8.0');
+  assert.equal(RELEASE.version, pkg.version, 'versi yang dikirim sama dengan package.json');
+  assert.deepEqual(Object.keys(RELEASE.features).sort(), ['locationCard', 'nickname', 'review', 'support', 'visitLog']);
+  for (const name of Object.keys(RELEASE.features)) assert.equal(featureOn(name), true, name);
+  assert.equal(featureOn('visitLog', { ...RELEASE, enabled: false }), false, 'satu saklar besar mematikan semuanya');
+  assert.deepEqual([...RELEASE.liveHosts], ['kamar-307.pages.dev']);
+  assert.deepEqual([...RELEASE.itchHosts], ['html-classic.itch.zone']);
   assert.equal(RELEASE.links.trakteer, 'https://trakteer.id/fikarsuwardi/tip');
   assert.equal(RELEASE.links.kofi, 'https://ko-fi.com/freebenchtools/tip/');
+  assert.deepEqual(
+    Object.values(RELEASE.endpoints).sort(),
+    ['visit', 'nama', 'lokasi', 'review'].map((x) => `https://laporan-game.pages.dev/api/${x}`).sort(),
+  );
   const html = readFileSync(join(root, 'index.html'), 'utf8');
-  assert.match(html, /connect-src 'self'/);
-  assert.doesNotMatch(html, /https?:\/\/(?!trakteer|ko-fi)/, 'index.html tidak memuat sumber luar');
+  assert.match(html, /connect-src 'self' https:\/\/laporan-game\.pages\.dev;/, 'CSP mengizinkan hanya asal sendiri dan laporan-game');
+  assert.equal([...html.matchAll(/connect-src[^;]*;/g)].length, 1);
+  assert.doesNotMatch(html, /connect-src[^;]*\*/, 'tanpa kartu liar');
+  assert.doesNotMatch(html, /https?:\/\/(?!laporan-game\.pages\.dev)/, 'index.html tidak memuat sumber luar lain');
+});
+
+test('tidak ada tautan atau tujuan jaringan lain di kode game selain laporan-game, Trakteer, Ko-fi (dan namespace SVG)', () => {
+  const diizinkan = new Set(['laporan-game.pages.dev', 'trakteer.id', 'ko-fi.com', 'www.w3.org']);
+  const ditemukan = new Set();
+  for (const dir of ['src', 'audio', 'data', 'story']) {
+    for (const file of walk(join(root, dir))) {
+      if (extname(file) !== '.js') continue;
+      for (const m of readFileSync(file, 'utf8').matchAll(/https?:\/\/([a-z0-9.-]+)/gi)) ditemukan.add(m[1].toLowerCase());
+    }
+  }
+  assert.deepEqual([...ditemukan].filter((host) => !diizinkan.has(host)), []);
+  for (const host of ['laporan-game.pages.dev', 'trakteer.id', 'ko-fi.com']) assert.ok(ditemukan.has(host), host);
 });
 
 // Pemeriksa seluruh proyek untuk tanda pisah panjang dan pendek (aturan tetap pemilik).

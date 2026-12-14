@@ -32,7 +32,17 @@
  *     gerak dikurangi, tata letak 360 dan 1100 piksel, tangkapan layar), muat ulang dari simpanan ending, "Coba keputusan lain",
  *     ending kedua, "Kembali ke judul"
  *
+ *   - Standar rilis Ciptasa (bagian 0, dijalankan di awal tiap mode pada profil bersih): tanpa ?debug di 127.0.0.1 kartu nama wajib muncul sebelum
+ *     Mulai (tanpa Batal, Esc dan klik latar tidak menutupnya, satu karakter ditolak, emoji dihitung satu, maksimal 20), nama bisa diganti di
+ *     Pengaturan, kalimat pencatatan kunjungan, Trakteer dan Ko-fi berdua (target dan rel benar) hanya di Pengaturan, baris Review hanya sesudah
+ *     main dan form review (skor wajib, isi tidak hilang, jebakan tersembunyi, tidak terkirim dari luar situs resmi), kartu lokasi tidak muncul
+ *     dan tidak ada permintaan keluar. Dengan ?debug&rilis kartu lokasi dipaksa tampil: muncul sekitar 15 detik setelah main, tersembunyi saat
+ *     Pengaturan, kartu nama, atau dialog cerita terbuka, tidak modal dan tidak mengambil fokus, tidak menutupi hotspot atau tombol cerita,
+ *     muat di 360 piksel, ketukan tepat saat muncul diabaikan, Tidak tersimpan dan izin browser tidak diminta. Plus tata letak 360 piksel untuk
+ *     kartu nama, isi Pengaturan, dan form review. Mode --dari juga memeriksa simpanan lama tetap berbentuk sama sesudah nama diisi.
+ *
  * Pakai:  node tools/smoke.mjs            (butuh Google Chrome; lokasi lain: CHROME=/path/ke/chrome)
+ *         node tools/smoke.mjs --solo-rilis                 hanya bagian standar rilis (sekitar 100 detik), lalu selesai
  *         node tools/smoke.mjs --dari bab3                  mulai dari simpanan sungguhan akhir Bab 2 (test/fixtures), lewati Bab 1 dan 2
  *         node tools/smoke.mjs --dari bab3 --biarkan        memakai simpanan akhir Bab 2 jalur "biarkan" (bawaan: "hentikan")
  *         node tools/smoke.mjs --serahkan                   di Bab 3 menyerahkan isi ruang rekam ke Bu Ratna (bawaan: menyimpan dan menyalin)
@@ -108,6 +118,8 @@ const KEPUTUSAN_UJI = opsi('--ending', 'selamatkan_bima'); // selamatkan_bima | 
 const ULANG_UJI = opsi('--ulang', null); // keputusan kedua sesudah "Coba keputusan lain" (bawaan: tidak ada)
 const LEWATI_UJI = argv.includes('--lewati'); // pakai tombol "Lewati adegan" sesudah beberapa detik (bawaan: adegan diputar utuh)
 const LEBAR_UJI = Number(opsi('--lebar', 1100));
+const SOLO_RILIS = argv.includes('--solo-rilis'); // hanya bagian standar rilis (sekitar satu menit), lalu selesai
+const SELESAI = Symbol('selesai');
 // Simpanan akhir Tahap A menurut pilihan: lima bukti Ratna-Maya, bukti lemah (inti 0), atau (Bima naik atau rekaman) x (salin atau serahkan).
 const FIXTURE_BAB6B = argv.includes('--lima-bukti')
   ? 'save-v1-bab6a-lima-bukti.json'
@@ -227,7 +239,10 @@ async function main() {
 
   try {
     const targets = await (await fetch(`http://127.0.0.1:${chrome.port}/json/list`)).json();
-    const page = targets.find((t) => t.type === 'page');
+    // Chrome membuka tab bantu (misalnya chrome://settings/help). Tab yang diuji dijadikan tab depan, kalau tidak halamannya
+    // berstatus "hidden" dan peristiwa seperti `close` pada <dialog> tidak pernah dikirim.
+    const page = targets.find((t) => t.type === 'page' && !t.url.startsWith('chrome://')) || targets.find((t) => t.type === 'page');
+    await fetch(`http://127.0.0.1:${chrome.port}/json/activate/${page.id}`).catch(() => {});
     const ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((ok, bad) => {
       ws.addEventListener('open', ok);
@@ -274,7 +289,9 @@ async function main() {
     };
     const key = async (k) => {
       const vk = { Escape: 27, Enter: 13, Tab: 9 }[k] ?? (k.length === 1 ? k.toUpperCase().charCodeAt(0) : 0);
-      const base = { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk };
+      // Tanpa nativeVirtualKeyCode: di macOS kode 27 dibaca sebagai pintasan Chrome dan membuka tab chrome://settings/help, yang
+      // merebut tab depan sehingga halaman uji berstatus "hidden" dan peristiwa `close` pada <dialog> tidak pernah dikirim.
+      const base = { key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, windowsVirtualKeyCode: vk };
       await cdp.send('Input.dispatchKeyEvent', { type: k.length === 1 ? 'keyDown' : 'rawKeyDown', ...base, text: k.length === 1 ? k : undefined });
       await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...base });
       await sleep(120);
@@ -293,6 +310,41 @@ async function main() {
     const game = (expr) => evalJs(`(() => { const g = window.__k307.game; return ${expr}; })()`);
     const room = () => evalJs(`document.querySelector('.stage-title')?.textContent`);
     const hotspot = (id) => click(`[data-id="${id}"].hotspot`);
+
+    // Simpanan lama (test/fixtures) tetap termuat setelah kartu nama diisi: nama punya kunci sendiri dan simpanannya tidak disentuh.
+    const cekSimpananLama = async (raw, label) => {
+      const r = await evalJs(`(() => {
+        const sekarang = localStorage.getItem('k307:save');
+        const lama = ${JSON.stringify(raw)};
+        const nama = JSON.parse(localStorage.getItem('k307:nickname') || 'null');
+        return { persis: sekarang === lama, kunci: JSON.stringify(Object.keys(JSON.parse(sekarang))) === JSON.stringify(Object.keys(JSON.parse(lama))), nama: nama && nama.name };
+      })()`);
+      check(r.kunci && r.nama === NAMA_UJI, `${label}: nama panggilan tersimpan di kunci sendiri dan simpanan lama tetap berbentuk sama`, r);
+    };
+    // ---------- Standar rilis Ciptasa: nama panggilan wajib ----------
+    // Kartu nama muncul sekali sebelum Mulai atau Lanjutkan bila perangkat belum punya nama. Tombol judul ditekan lewat sini
+    // supaya semua jalur (baru dan --dari) mengisinya. Bila nama sudah ada, kartu tidak boleh muncul.
+    const NAMA_UJI = 'Penguji Uji';
+    const kartuNamaTerbuka = () => evalJs(`Boolean(document.querySelector('#nick-input')?.closest('dialog')?.open)`);
+    const ketik = (teks) => cdp.send('Input.insertText', { text: teks });
+    const kosongkanNama = () => evalJs(`(() => { const i = document.querySelector('#nick-input'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); })()`);
+    async function isiKartuNama(nama) {
+      await kosongkanNama();
+      await ketik(nama);
+      await click('dialog[open] .nick-save');
+      await waitFor(`!document.querySelector('#nick-input').closest('dialog').open`, 'kartu nama tertutup');
+    }
+    async function tekanJudul(sel, text) {
+      const adaNama = await evalJs(`localStorage.getItem('k307:nickname') !== null`);
+      await click(sel, text);
+      if (!adaNama) {
+        await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama wajib sebelum main', 4000);
+        await isiKartuNama(NAMA_UJI);
+      } else {
+        await sleep(100);
+        if (await kartuNamaTerbuka()) throw new Error('Kartu nama muncul lagi padahal nama sudah ada');
+      }
+    }
 
     async function playDialogue(picks) {
       for (let i = 0; i < 200; i++) {
@@ -548,7 +600,7 @@ async function main() {
         // Muat ulang: layar ending terbuka lagi dari simpanan. Lalu "Coba keputusan lain" membawa kembali ke lobi sebelum keputusan.
         await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
         await waitFor(`window.__k307 && !document.querySelector('#screen-title').hidden`, 'judul sesudah ending');
-        await click('.title-menu .btn', 'Lanjutkan');
+        await tekanJudul('.title-menu .btn', 'Lanjutkan');
         await waitFor(`document.querySelector('dialog.panel-ending[open]')`, 'layar ending dari simpanan', 8000);
         check(await evalJs(`document.querySelector('#ending-title').textContent === ${JSON.stringify(LABEL_ENDING[harap])} && !document.querySelector('#screen-play').hidden`), 'Lanjutkan dari simpanan ending membuka layar ending yang sama');
         await click('dialog.panel-ending .btn', 'Coba keputusan lain');
@@ -571,6 +623,278 @@ async function main() {
       check(await evalJs(`!document.querySelector('#screen-title').hidden && !document.querySelector('dialog.panel-ending')?.open && Boolean(${el('.title-menu .btn', 'Lanjutkan')})`), 'Kembali ke judul menutup layar ending dan menampilkan Lanjutkan');
     }
 
+
+    // ===== 0. Standar rilis Ciptasa: nama wajib, isi Pengaturan, review, kartu lokasi =====
+    // Dijalankan di awal tiap mode pada profil bersih; penyimpanan dikosongkan sesudahnya supaya mode utama mulai dari nol.
+    // Bagian A tanpa ?debug di 127.0.0.1 (bukan situs live): tidak ada yang boleh keluar. Bagian B dengan ?debug&rilis: kartu lokasi dipaksa
+    // tampil untuk diuji, tetapi tetap tidak ada yang dikirim.
+    async function ujiRilis() {
+      const jaringanAwal = problems.network.length;
+      const tapLatar = async () => {
+        await mouse('mouseMoved', 4, 4);
+        await mouse('mousePressed', 4, 4);
+        await mouse('mouseReleased', 4, 4);
+        await sleep(200);
+      };
+      const slotInfo = () =>
+        evalJs(`(() => {
+          const s = document.querySelector('.release-slot');
+          const a = s ? [...s.querySelectorAll('.support-links a')] : [];
+          return {
+            tampil: Boolean(s && !s.hidden && s.getClientRects().length),
+            nama: s?.querySelector('.nick-current')?.textContent ?? null,
+            tombolNama: s?.querySelector('.nick-open')?.textContent ?? null,
+            teks: s?.textContent || '',
+            review: s?.querySelector('.review-open')?.textContent ?? null,
+            tautan: a.map((x) => ({ t: x.textContent, href: x.getAttribute('href'), target: x.target, rel: x.rel })),
+          };
+        })()`);
+      const bukaPengaturan = async (dariJudul) => {
+        await click(dariJudul ? '.title-menu .btn' : '.hud-actions .hud-btn', 'Pengaturan');
+        await waitFor(`document.querySelector('dialog[open] #st-title')`, 'Pengaturan');
+      };
+
+      // --- A. Tanpa ?debug di 127.0.0.1 ---
+      await viewport(1100, 800);
+      await cdp.send('Page.navigate', { url: `${base}/index.html` });
+      await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden`, 'judul tanpa ?debug');
+      check(await evalJs(`window.__k307 === undefined`), 'Tanpa ?debug tidak ada jembatan uji (window.__k307)');
+      await bukaPengaturan(true);
+      const baru = await slotInfo();
+      check(baru.tampil && baru.nama === 'Belum diisi' && baru.tombolNama === 'Isi', 'Pengaturan dari judul (belum punya nama): slot rilis terisi, nama "Belum diisi" dengan tombol Isi', baru);
+      check(baru.teks.includes('Setiap kunjungan dihitung untuk statistik kami') && baru.teks.includes('Alamat IP tidak disimpan'), 'Kalimat pencatatan kunjungan ada di Pengaturan');
+      check(
+        baru.tautan.length === 2 &&
+          baru.tautan[0].t === 'Trakteer' &&
+          baru.tautan[0].href === 'https://trakteer.id/fikarsuwardi/tip' &&
+          baru.tautan[1].t === 'Ko-fi' &&
+          baru.tautan[1].href === 'https://ko-fi.com/freebenchtools/tip/' &&
+          baru.tautan.every((l) => l.target === '_blank' && l.rel === 'noopener noreferrer'),
+        'Trakteer dan Ko-fi tampil berdua sebagai tautan biasa (target _blank, rel noopener noreferrer) dengan alamat yang benar',
+        baru.tautan,
+      );
+      check(baru.review === null, 'Review belum tampil sebelum pemain pernah main (belum ada simpanan atau progres)');
+      await shot('R0-pengaturan-judul');
+      await key('Escape');
+      await sleep(150);
+      check(await evalJs(`[...document.querySelectorAll('a[href*="trakteer"], a[href*="ko-fi"]')].filter((a) => a.getClientRects().length).length === 0`), 'Di luar Pengaturan tidak ada tautan donasi di layar (tanpa pop-up)');
+
+      // Kartu nama wajib sebelum Mulai
+      await click('.title-menu .btn-primary');
+      await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama wajib');
+      check(
+        await evalJs(`(() => { const d = document.querySelector('#nick-input').closest('dialog'); const b = d.querySelector('.nick-cancel'); return d.open && b.hidden && b.getClientRects().length === 0 && document.activeElement === document.querySelector('#nick-input'); })()`),
+        'Mulai tanpa nama: kartu nama muncul tanpa tombol Batal dan fokus ada di isian',
+      );
+      check(await evalJs(`document.querySelector('#screen-play').hidden`), 'Permainan belum dimulai selama kartu nama terbuka');
+      await key('Escape');
+      await key('Escape');
+      check(await kartuNamaTerbuka(), 'Esc (dua kali) tidak menutup kartu nama wajib');
+      await tapLatar();
+      check(await kartuNamaTerbuka(), 'Klik di latar tidak menutup kartu nama wajib');
+      await shot('R1-kartu-nama');
+      for (const pendek of ['a', '😀']) {
+        await kosongkanNama();
+        await ketik(pendek);
+        await click('dialog[open] .nick-save');
+        check(
+          (await kartuNamaTerbuka()) && (await evalJs(`document.querySelector('#nick-msg').textContent.includes('2 sampai 20') && localStorage.getItem('k307:nickname') === null`)),
+          `Nama satu karakter ("${pendek}") ditolak: pesan tampil, kartu tetap terbuka, tidak ada yang tersimpan`,
+        );
+      }
+      await kosongkanNama();
+      await ketik('x'.repeat(30));
+      check(await evalJs(`document.querySelector('#nick-input').value.length === 20`), 'Isian nama dibatasi 20 karakter');
+      await isiKartuNama('😀😀');
+      await waitFor(`!document.querySelector('#screen-play').hidden`, 'permainan dimulai sesudah nama diisi');
+      const tMulaiA = Date.now();
+      check(await evalJs(`JSON.stringify(JSON.parse(localStorage.getItem('k307:nickname'))) === JSON.stringify({ v: 1, name: '😀😀', sent: false })`), 'Dua emoji dihitung dua karakter dan diterima; nama tersimpan di k307:nickname {v, name, sent} dan belum terkirim (bukan situs live)');
+      check((await room()) === 'Lobi Hotel Aruna', 'Sesudah kartu nama, permainan dimulai di lobi');
+
+      // Pengaturan sesudah main: nama bisa diubah, review muncul
+      await bukaPengaturan(false);
+      const main = await slotInfo();
+      check(main.nama === '😀😀' && main.tombolNama === 'Ubah' && main.review === 'Tulis review', 'Pengaturan sesudah main: nama tampil dengan tombol Ubah, baris Review muncul', main);
+      await click('.nick-open');
+      await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama dari Pengaturan');
+      check(await evalJs(`(() => { const d = document.querySelector('#nick-input').closest('dialog'); const b = d.querySelector('.nick-cancel'); return !b.hidden && b.getClientRects().length > 0 && d.querySelector('.nick-save').textContent === 'Simpan'; })()`), 'Ubah nama dari Pengaturan: kartu bisa dibatalkan (ada Batal), tombol bertuliskan Simpan');
+      await key('Escape');
+      await sleep(200);
+      check(!(await kartuNamaTerbuka()) && (await evalJs(`Boolean(document.querySelector('dialog[open] #st-title'))`)), 'Esc menutup kartu nama yang tidak wajib dan kembali ke Pengaturan');
+      await click('.nick-open');
+      await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama kedua');
+      await isiKartuNama(NAMA_UJI);
+      await sleep(150);
+      check((await evalJs(`document.querySelector('.nick-current').textContent`)) === NAMA_UJI && (await evalJs(`JSON.parse(localStorage.getItem('k307:nickname')).name === ${JSON.stringify(NAMA_UJI)}`)), 'Nama panggilan bisa diganti di Pengaturan dan tersimpan');
+
+      // Form review
+      await click('.review-open');
+      await waitFor(`document.querySelector('dialog[open] #rv-title')`, 'form review');
+      const rv = await evalJs(`(() => {
+        const trap = document.querySelector('.rv-trap input[name="website"]');
+        const b = trap.getBoundingClientRect();
+        return {
+          skor: document.querySelectorAll('input[name="rv-score"]').length,
+          teks: document.querySelector('#rv-text').maxLength,
+          nama: document.querySelector('#rv-name').maxLength,
+          trapSembunyi: b.right <= 0 || b.bottom <= 0 || b.left >= window.innerWidth || b.top >= window.innerHeight || b.width < 2,
+          trapTab: trap.tabIndex,
+        };
+      })()`);
+      check(rv.skor === 10 && rv.teks === 1000 && rv.nama === 30 && rv.trapSembunyi && rv.trapTab === -1, 'Form review: skor 1 sampai 10, teks maksimal 1000, nama maksimal 30, kolom jebakan tersembunyi dan tidak bisa difokus', rv);
+      await shot('R2-form-review');
+      await click('.rv-send');
+      await sleep(150);
+      check((await evalJs(`document.querySelector('.rv-message').textContent`)) === 'Pilih skor 1 sampai 10.', 'Review tanpa skor ditolak dengan pesan');
+      await click('.rv-pick', '8');
+      await click('#rv-text');
+      await ketik('Uji');
+      await click('.rv-send');
+      await sleep(250);
+      check((await evalJs(`document.querySelector('.rv-message').textContent`)) === 'Review hanya bisa dikirim dari situs resmi game ini.', 'Di luar situs resmi review tidak dikirim dan pemain diberi tahu');
+      await key('Escape');
+      await sleep(200);
+      await click('.review-open');
+      await waitFor(`document.querySelector('dialog[open] #rv-title')`, 'form review dibuka lagi');
+      check(await evalJs(`document.querySelector('#rv-text').value === 'Uji' && document.querySelector('input[name="rv-score"]:checked')?.value === '8'`), 'Isi review yang belum terkirim tidak hilang saat form ditutup dan dibuka lagi');
+      await key('Escape');
+      await sleep(150);
+      await key('Escape');
+      await sleep(150);
+
+      // Dua puluh detik pertama: kartu lokasi tidak muncul di luar situs live, dan tidak ada permintaan keluar
+      await sleep(Math.max(0, 16500 - (Date.now() - tMulaiA)));
+      check(await evalJs(`document.querySelector('.loc-card').hidden && localStorage.getItem('k307:location') === null`), 'Tanpa ?debug di 127.0.0.1: kartu lokasi tidak muncul sampai 16 detik setelah main');
+      check(problems.network.length === jaringanAwal, 'Tanpa ?debug di 127.0.0.1: tidak ada kunjungan, nama, atau review yang dikirim keluar', problems.network.slice(jaringanAwal));
+      await evalJs(`localStorage.clear()`);
+
+      // --- B. ?debug&rilis: kartu lokasi dipaksa tampil untuk diuji ---
+      await cdp.send('Page.navigate', { url: `${base}/index.html?debug&rilis` });
+      await waitFor(`window.__k307 && !document.querySelector('#screen-title').hidden`, 'judul ?debug&rilis');
+      await evalJs(`window.__geoCalls = 0; const g = navigator.geolocation; const asli = g.getCurrentPosition.bind(g); g.getCurrentPosition = (...a) => { window.__geoCalls++; return asli(...a); }`);
+      await tekanJudul('.title-menu .btn-primary');
+      await waitFor(`!document.querySelector('#screen-play').hidden`, 'main untuk uji kartu lokasi');
+      const tMulai = Date.now();
+      await sleep(2000);
+      check(await evalJs(`document.querySelector('.loc-card').hidden`), 'Kartu lokasi belum tampil 2 detik setelah main dimulai');
+      const fokusAwal = await evalJs(`document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : ''`);
+      await waitFor(`!document.querySelector('.loc-card').hidden`, 'kartu lokasi', 20000);
+      const lama = Date.now() - tMulai;
+      check(lama >= 14500 && lama <= 19000, `Kartu lokasi tampil sekitar 15 detik setelah main dimulai (terukur ${(lama / 1000).toFixed(1)} detik)`, lama);
+      const kartu = await evalJs(`(() => {
+        const c = document.querySelector('.loc-card');
+        return {
+          teks: c.textContent,
+          modal: Boolean(c.closest('dialog')) || Boolean(document.querySelector('dialog[open]')),
+          fokusDiKartu: c.contains(document.activeElement),
+          fokus: document.activeElement ? document.activeElement.tagName + '.' + document.activeElement.className : '',
+          tombol: [...c.querySelectorAll('button')].map((b) => b.textContent),
+        };
+      })()`);
+      check(kartu.teks.includes('Boleh tahu kira-kira lokasimu?') && kartu.tombol.join() === 'Tidak,Boleh', 'Kartu lokasi: satu kalimat penjelasan dengan tombol Tidak dan Boleh', kartu);
+      check(!kartu.modal && !kartu.fokusDiKartu && kartu.fokus === fokusAwal, 'Kartu lokasi tidak modal dan tidak mengambil fokus', { kartu, fokusAwal });
+      check((await evalJs(`window.__geoCalls`)) === 0, 'Izin lokasi browser belum diminta selama kartu hanya tampil');
+      const tumpang = (lebar) =>
+        evalJs(`(() => {
+          const c = document.querySelector('.loc-card').getBoundingClientRect();
+          const hit = [...document.querySelectorAll('.hotspot, .hud-btn, .hud-actions .btn, .dialogue .btn, .dialogue button')].filter((e) => e.getClientRects().length).filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top;
+          }).map((e) => e.className + ':' + (e.dataset.id || e.textContent.slice(0, 12)));
+          return { hit, kartu: { l: Math.round(c.left), r: Math.round(c.right), t: Math.round(c.top), b: Math.round(c.bottom) }, lebar: window.innerWidth };
+        })()`);
+      let t = await tumpang();
+      check(t.hit.length === 0, 'Kartu lokasi 1100 piksel tidak menutupi hotspot atau tombol cerita', t);
+      await shot('R3-kartu-lokasi-1100');
+      await viewport(360, 740);
+      await sleep(400);
+      t = await tumpang();
+      const k360 = await evalJs(`(() => {
+        const c = document.querySelector('.loc-card');
+        const r = c.getBoundingClientRect();
+        const kecil = [...c.querySelectorAll('button')].filter((b) => { const x = b.getBoundingClientRect(); return x.height < 44 || x.width < 44; }).length;
+        return { tampil: !c.hidden, dalam: r.left >= -0.5 && r.right <= window.innerWidth + 0.5, gulir: document.documentElement.scrollWidth > window.innerWidth, kecil };
+      })()`);
+      check(k360.tampil && k360.dalam && !k360.gulir && k360.kecil === 0, 'Kartu lokasi 360 piksel: muat, tanpa gulir samping, tombol minimal 44 piksel', k360);
+      check(t.hit.length === 0, 'Kartu lokasi 360 piksel tidak menutupi hotspot atau tombol cerita', t);
+      await shot('R4-kartu-lokasi-360');
+      await viewport(1100, 800);
+      await sleep(300);
+
+      // Tersembunyi selama Pengaturan atau kartu nama terbuka, muncul lagi sesudahnya
+      await bukaPengaturan(false);
+      check(await evalJs(`document.querySelector('.loc-card').hidden`), 'Kartu lokasi tersembunyi selama Pengaturan terbuka');
+      await click('.nick-open');
+      await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama untuk uji kartu lokasi');
+      check(await evalJs(`document.querySelector('.loc-card').hidden`), 'Kartu lokasi tersembunyi selama kartu nama terbuka');
+      await key('Escape');
+      await sleep(200);
+      check(await evalJs(`document.querySelector('.loc-card').hidden`), 'Kartu lokasi tetap tersembunyi selama Pengaturan masih terbuka');
+      await key('Escape');
+      await waitFor(`!document.querySelector('.loc-card').hidden`, 'kartu lokasi muncul lagi sesudah dialog tertutup', 3000);
+      check(true, 'Kartu lokasi muncul lagi begitu semua dialog tertutup');
+
+      // Tersembunyi selama dialog cerita
+      await hotspot('h_resepsionis');
+      await waitFor(`!document.querySelector('.dialogue').hidden`, 'dialog Dimas untuk uji kartu lokasi');
+      check(await evalJs(`document.querySelector('.loc-card').hidden`), 'Kartu lokasi tersembunyi selama dialog cerita berjalan, jadi tidak menutup tombol cerita');
+      await playDialogue(['Kamar 307.', 'Adik saya', 'Saya tidak menanyakan kamar lain', 'Telepon dia']);
+      await waitFor(`!document.querySelector('.loc-card').hidden`, 'kartu lokasi muncul lagi sesudah dialog cerita', 15000);
+      check(true, 'Kartu lokasi muncul lagi sesudah dialog cerita selesai');
+
+      // Ketukan yang jatuh tepat saat kartu muncul diabaikan 350 md (supaya tidak menjawab kartu yang dimaksudkan untuk tombol di baliknya).
+      await click('.loc-card .btn', 'Tidak');
+      await sleep(150);
+      check(await evalJs(`!document.querySelector('.loc-card').hidden && localStorage.getItem('k307:location') === null`), 'Ketukan tepat saat kartu muncul diabaikan: kartu belum dijawab');
+      await sleep(500);
+      // Tidak: tersimpan, tidak ada permintaan izin
+      await click('.loc-card .btn', 'Tidak');
+      await sleep(200);
+      check(await evalJs(`document.querySelector('.loc-card').hidden && localStorage.getItem('k307:location') === 'no' && window.__geoCalls === 0`), 'Tombol Tidak: kartu hilang, jawaban "no" tersimpan di k307:location, izin lokasi browser tidak pernah diminta');
+      check(await evalJs(`getComputedStyle(document.documentElement).getPropertyValue('--lokasi-h').trim() === '0px'`), 'Ruang untuk kartu lokasi dilepas sesudah dijawab');
+      check(problems.network.length === jaringanAwal, 'Uji kartu lokasi (?debug&rilis): tidak ada permintaan keluar', problems.network.slice(jaringanAwal));
+      await evalJs(`localStorage.clear()`);
+
+      // --- C. Layar 360 piksel: kartu nama, isi Pengaturan, dan form review ---
+      await viewport(360, 740);
+      await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
+      await waitFor(`window.__k307 && !document.querySelector('#screen-title').hidden`, 'judul 360 untuk uji rilis');
+      const kecil = (sel) => evalJs(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter((e) => e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((e) => e.className || e.tagName)`);
+      const meluap = () => evalJs(`document.documentElement.scrollWidth > window.innerWidth || [...document.querySelectorAll('dialog[open]')].some((d) => { const r = d.getBoundingClientRect(); return d.scrollWidth > d.clientWidth + 1 || r.left < -0.5 || r.right > window.innerWidth + 0.5; })`);
+      await click('.title-menu .btn-primary');
+      await waitFor(`document.querySelector('#nick-input')?.closest('dialog')?.open`, 'kartu nama 360');
+      const kecilNama = await kecil('dialog[open] input, dialog[open] button');
+      check(!(await meluap()) && kecilNama.length === 0, 'Kartu nama 360 piksel: muat tanpa gulir samping, isian dan tombol minimal 44 piksel', kecilNama);
+      await shot('R5-kartu-nama-360');
+      await isiKartuNama(NAMA_UJI);
+      await waitFor(`!document.querySelector('#screen-play').hidden`, 'main di 360 untuk uji rilis');
+      await bukaPengaturan(false);
+      await evalJs(`document.querySelector('.release-slot').scrollIntoView({ block: 'start' })`);
+      const kecilSlot = await kecil('.release-slot .btn');
+      check(!(await meluap()) && kecilSlot.length === 0, 'Isi Pengaturan 360 piksel: tanpa gulir samping, tombol nama, Trakteer, Ko-fi, dan review minimal 44 piksel', kecilSlot);
+      await shot('R6-pengaturan-slot-360');
+      await click('.review-open');
+      await waitFor(`document.querySelector('dialog[open] #rv-title')`, 'form review 360');
+      const kecilRv = await kecil('dialog[open] .rv-pick, dialog[open] .btn, dialog[open] .text-input, dialog[open] .rv-check');
+      check(!(await meluap()) && kecilRv.length === 0, 'Form review 360 piksel: tanpa gulir samping, tiap skor, isian, dan tombol minimal 44 piksel', kecilRv);
+      await shot('R7-form-review-360');
+      await key('Escape');
+      await sleep(150);
+      await key('Escape');
+      await sleep(150);
+      check(problems.network.length === jaringanAwal, 'Uji rilis 360 piksel: tidak ada permintaan keluar', problems.network.slice(jaringanAwal));
+      await evalJs(`localStorage.clear()`);
+    }
+
+    await ujiRilis();
+    if (SOLO_RILIS) {
+      check(problems.console.length === 0, 'Tidak ada galat atau peringatan konsol', problems.console);
+      check(problems.exceptions.length === 0, 'Tidak ada pengecualian JavaScript', problems.exceptions);
+      check(problems.network.length === 0, 'Tidak ada permintaan jaringan ke luar asal yang sama', problems.network);
+      check(problems.failed.length === 0, 'Tidak ada permintaan yang gagal atau berstatus 4xx/5xx', problems.failed);
+      throw SELESAI;
+    }
+
     if (!DARI_BAB3 && !DARI_BAB4 && !DARI_BAB5 && !DARI_BAB6 && !DARI_BAB6B) {
       // ===== 1. Layar judul =====
       await viewport(1100, 800);
@@ -583,7 +907,7 @@ async function main() {
       await shot('01-judul');
 
       // ===== 2. Mulai dan lobi =====
-      await click('.title-menu .btn-primary');
+      await tekanJudul('.title-menu .btn-primary');
       await waitFor(`document.querySelector('#screen-play') && !document.querySelector('#screen-play').hidden`, 'layar bermain');
       await evalJs(`window.__events = []; window.__k307.bus.onAny((t, p) => { if (['audio:played','audio:caption','audio:silence','toast','chapter:complete','evidence:status'].includes(t)) window.__events.push({ t, p }); })`);
       check((await room()) === 'Lobi Hotel Aruna', 'Mulai membuka lobi');
@@ -706,7 +1030,7 @@ async function main() {
       check(await evalJs(`window.__events.some((e) => e.t === 'audio:played' && e.p.source === 'uji' && e.p.played)`), 'Tombol "Coba suara" benar-benar memutar bunyi');
       check(await evalJs(`JSON.parse(localStorage.getItem('k307:settings')).volume.master === 0.35`), 'Pengaturan tersimpan di localStorage dengan prefiks k307:');
       check(await evalJs(`Object.keys(localStorage).every((k) => k.startsWith('k307:'))`), 'Semua kunci localStorage berprefiks k307:', await evalJs(`Object.keys(localStorage)`));
-      check(!(await evalJs(`document.querySelector('.release-slot') && !document.querySelector('.release-slot').hidden`)), 'Slot rilis kosong dan tersembunyi (tidak ada tombol palsu)');
+      check(await evalJs(`(() => { const s = document.querySelector('.release-slot'); return Boolean(s && !s.hidden && s.querySelector('.nick-current')?.textContent === ${JSON.stringify(NAMA_UJI)} && s.querySelectorAll('.support-links a').length === 2 && s.querySelector('.review-open') && s.textContent.includes('Setiap kunjungan dihitung')); })()`), 'Pengaturan sesudah main memuat nama panggilan, Trakteer dan Ko-fi, review, dan kalimat pencatatan');
       await shot('14-pengaturan');
       await key('Escape');
 
@@ -714,7 +1038,7 @@ async function main() {
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul setelah muat ulang');
       check(await evalJs(`Boolean(${el('.title-menu .btn', 'Lanjutkan')})`), 'Setelah muat ulang, tombol Lanjutkan muncul');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan');
       check((await room()) === 'Lobi Hotel Aruna', 'Lanjutkan memulihkan ruangan terakhir');
       check(await game(`g.state.evidence.status.ev_berkas_polisi === 'terverifikasi' && g.state.evidence.status.ev_catatan_checkout === 'palsu' && g.flag('malam1_selesai') === true`), 'Lanjutkan memulihkan status bukti dan flag cerita');
@@ -882,8 +1206,9 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw6b)})`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Tahap A');
+      await cekSimpananLama(raw6b, 'Simpanan akhir Bab 6 Tahap A');
       await installEvents();
       check(await game(`g.state.chapter === 6 && g.flag('tuntas_bab6') === true && g.pendingChapter() === null`), `Simpanan ${FIXTURE_BAB6B} (direkam sebelum keputusan akhir ada) terbaca: Bab 6 Tahap A tuntas`);
       check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bu Ratna')`), 'Tujuan HUD menyebut Bu Ratna', await evalJs(`document.querySelector('.hud-objective').textContent`));
@@ -898,8 +1223,9 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw6)})`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Bab 5');
+      await cekSimpananLama(raw6, 'Simpanan akhir Bab 5');
       await installEvents();
       check(await game(`g.pendingChapter()?.n === 6 && g.state.chapter === 5`), `Simpanan ${FIXTURE_BAB6} (direkam sebelum Bab 6 ada) terbaca dan menawarkan Bab 6`);
       check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bab 6 siap dimulai')`), 'Tujuan HUD menyebut Bab 6 siap dimulai', await evalJs(`document.querySelector('.hud-objective').textContent`));
@@ -915,8 +1241,9 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw5)})`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Bab 4');
+      await cekSimpananLama(raw5, 'Simpanan akhir Bab 4');
       await installEvents();
       check(await game(`g.pendingChapter()?.n === 5 && g.state.chapter === 4`), `Simpanan ${FIXTURE_BAB5} (direkam sebelum Bab 5 ada) terbaca dan menawarkan Bab 5`);
       check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bab 5 siap dimulai')`), 'Tujuan HUD menyebut Bab 5 siap dimulai', await evalJs(`document.querySelector('.hud-objective').textContent`));
@@ -932,8 +1259,9 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw4)})`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Bab 3');
+      await cekSimpananLama(raw4, 'Simpanan akhir Bab 3');
       await installEvents();
       check(await game(`g.pendingChapter()?.n === 4 && g.state.chapter === 3`), `Simpanan ${FIXTURE_BAB4} (direkam sebelum Bab 4 ada) terbaca dan menawarkan Bab 4`);
       check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bab 4 siap dimulai')`), 'Tujuan HUD menyebut Bab 4 siap dimulai', await evalJs(`document.querySelector('.hud-objective').textContent`));
@@ -949,8 +1277,9 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(raw)})`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul dengan simpanan');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan akhir Bab 2');
+      await cekSimpananLama(raw, 'Simpanan akhir Bab 2');
       await installEvents();
       check(await game(`g.pendingChapter()?.n === 3 && g.state.chapter === 2`), `Simpanan ${FIXTURE} (direkam sebelum Bab 3 ada) terbaca dan menawarkan Bab 3`);
       check(await evalJs(`document.querySelector('.hud-objective').textContent.includes('Bab 3 siap dimulai')`), 'Tujuan HUD menyebut Bab 3 siap dimulai', await evalJs(`document.querySelector('.hud-objective').textContent`));
@@ -1483,7 +1812,7 @@ async function main() {
     // Simpan dan muat ulang di tengah teka-teki
     await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
     await waitFor(`document.querySelector('#screen-title') && !document.querySelector('#screen-title').hidden && window.__k307`, 'judul untuk muat ulang di tengah teka-teki');
-    await click('.title-menu .btn', 'Lanjutkan');
+    await tekanJudul('.title-menu .btn', 'Lanjutkan');
     await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan di tengah teka-teki');
     await installEvents();
     check((await room()) === 'Pintu Sel Ketujuh' && (await game(`g.flag('ps_salah') === 1 && g.flag('ps_petunjuk') === 3 && g.flag('sel_terbuka') !== true && g.flag('papan_dilihat') === true`)), 'Muat ulang di tengah teka-teki: ruangan, salah, petunjuk, dan papan yang sudah dibaca tetap sama');
@@ -1928,7 +2257,7 @@ async function main() {
     await waitFor(`window.__k307 && !document.querySelector('#screen-title').hidden`, 'judul 360');
     check(await evalJs(`document.documentElement.scrollWidth <= window.innerWidth`), 'Layar judul 360 piksel tanpa gulir samping');
     await shot('15-judul-360');
-    await click('.title-menu .btn', 'Lanjutkan');
+    await tekanJudul('.title-menu .btn', 'Lanjutkan');
     await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan 360');
     const bab6 = await game(`g.state.chapter >= 6`);
     for (const [id, name, prep] of [
@@ -2056,7 +2385,7 @@ async function main() {
       await evalJs(`localStorage.setItem('k307:save', ${JSON.stringify(simpananTahapA)}); localStorage.removeItem('k307:rewind')`);
       await cdp.send('Page.navigate', { url: `${base}/index.html?debug` });
       await waitFor(`window.__k307 && !document.querySelector('#screen-title').hidden`, 'judul dengan simpanan Tahap A');
-      await click('.title-menu .btn', 'Lanjutkan');
+      await tekanJudul('.title-menu .btn', 'Lanjutkan');
       await waitFor(`!document.querySelector('#screen-play').hidden`, 'lanjutkan simpanan Tahap A');
       await tahapB({ pilih: KEPUTUSAN_UJI, lewati: LEWATI_UJI, ulang: ULANG_UJI, lebar: 360 });
     }
@@ -2091,6 +2420,9 @@ async function main() {
     check(problems.failed.length === 0, 'Tidak ada permintaan yang gagal atau berstatus 4xx/5xx', problems.failed);
     check(problems.strayText.length === 0, 'Tidak ada teks null, undefined, NaN, atau [object Object] di layar', problems.strayText);
   } catch (e) {
+    if (e === SELESAI) {
+      /* selesai lebih awal sesuai --solo-rilis */
+    } else {
     check(false, 'Skrip uji berhenti karena galat: ' + (e && e.message));
     console.error(e);
     try {
@@ -2098,6 +2430,7 @@ async function main() {
       console.error('Tab:', targets.map((t) => t.url));
     } catch (err) {
       /* abaikan */
+    }
     }
   } finally {
     await cleanup();
